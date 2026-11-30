@@ -922,3 +922,12 @@ Record per docs/ops-monitoring-checklist.md. Checker: Claude.
   have arrived (no repo-visible channel shows any).
 
 Pick up next: re-run check-feeds mid-December.
+
+## 2026-11-30 — Quarterly review (unattended, #lwbhl)
+
+All of it passed; details are in `docs/launch-signoff.md` under "Quarterly
+re-run". Pages, legal, robots/sitemap and `/v1/health` answer; live CSP equals
+`_headers`; the live Worker bindings match `wrangler.jsonc`. Two small
+findings: global wrangler is one patch behind (update before the next
+deploy), and terms.html still mentions "space data" (to-do added). The
+Egypt Independent fix from today's feed sweep is committed but not deployed.
