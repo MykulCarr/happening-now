@@ -1,6 +1,7 @@
 # Rollback Runbook (Happening Now)
 
-Last updated: 2026-04-09
+Last updated: 2026-11-30 (was written for Cloudflare Pages; the site has been
+Workers static assets since, so Pages steps are gone)
 
 ## Scope
 Use this when a production issue is visible on https://happening-now.net after deploy.
@@ -13,44 +14,49 @@ Use this when a production issue is visible on https://happening-now.net after d
 If P1 or high P2, roll back immediately.
 
 ## Fast Rollback Targets
-- Cloudflare Pages: restore previous successful deployment.
-- Cloudflare Worker: deploy previous known-good worker commit.
+Two Workers, rolled back independently:
+- `news-pages` (repo root `wrangler.jsonc`): the pages and assets.
+- `happening-now-sync` (`cloudflare-sync-worker/wrangler.jsonc`): every `/v1/*` route.
+
+Cloudflare keeps every uploaded version, so a rollback is one command and no
+rebuild. Checked 2026-11-30: both Workers list earlier versions.
 
 ## Preconditions
 - Confirm issue is reproducible on production URL.
 - Note timestamp and impacted pages/endpoints.
 - Capture one screenshot and one console/network symptom if possible.
 
-## Procedure A: Roll Back Cloudflare Pages
-1. Open Cloudflare Dashboard -> Workers & Pages -> your Pages project.
-2. Open Deployments.
-3. Select the last known-good deployment before the incident.
-4. Use Roll back / Promote deployment action.
-5. Wait for deployment status to show active.
-6. Verify:
+## Procedure A: Roll back the pages (`news-pages`)
+1. From the repo root: `npx wrangler deployments list --name news-pages`
+2. Pick the last version created before the incident.
+3. `npx wrangler rollback <version-id> --name news-pages`
+   (or Dashboard -> Workers & Pages -> news-pages -> Deployments -> Rollback).
+4. Verify:
    - https://happening-now.net/
    - https://happening-now.net/weather
-   - https://happening-now.net/stocks
+   - https://happening-now.net/markets
 
-## Procedure B: Roll Back Cloudflare Worker
-1. In local repo, identify prior known-good commit for worker files:
-   - cloudflare-sync-worker/wrangler.toml
-   - cloudflare-sync-worker/src/index.js
-2. Check out those files from the target commit (or reset branch to that commit if intended).
-3. Deploy worker from cloudflare-sync-worker folder:
-   - wrangler deploy
-4. Verify endpoint:
-   - https://happening-now.net/v1/health returns HTTP 200 and `"ok": true`.
+## Procedure B: Roll back the API (`happening-now-sync`)
+1. From `cloudflare-sync-worker/`: `npx wrangler deployments list`
+2. `npx wrangler rollback <version-id>`
+3. Verify https://happening-now.net/v1/health returns HTTP 200 and `"ok": true`.
+
+A rollback does not touch KV, D1 or secrets. If the bad deploy changed a D1
+schema or KV shape, check the older code still reads it.
+
+Afterwards, fix forward in git: the next `scripts/deploy-prod.ps1` deploys the
+working tree and overrides the rollback.
 
 ## Post-Rollback Verification Checklist
 - Homepage and key tabs load without fatal errors.
 - Legal and SEO files are reachable:
-  - /privacy.html
-  - /terms.html
-  - /sources.html
+  - /privacy
+  - /terms
+  - /sources
   - /robots.txt
   - /sitemap.xml
-- Worker endpoint returns JSON with updates and fetchedAt.
+- `/v1/health`, `/v1/markets/snapshot` and `/v1/stocks/quotes?symbols=NVDA`
+  answer 200 with `"ok": true`.
 
 ## Communications Template
 Issue: <short summary>
