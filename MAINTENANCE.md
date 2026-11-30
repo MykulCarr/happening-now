@@ -25,7 +25,7 @@ done by hand, so they have no `auto:`.
 - check: Weekly ops check-in — read the curation digest, Cloudflare analytics and error spikes, Search Console and Bing indexing, phone-width spot check (docs/ops-monitoring-checklist.md, Weekly) | every: weekly
 - check: Monthly check-in — CSP and headers still match what the pages call, rollback steps from docs/rollback-runbook.md, weather/RSS/market API behaviour and limits (docs/ops-monitoring-checklist.md, Monthly) | every: monthly
 - check: Quarterly review — launch checklist, legal pages and dates, tooling versions, Cloudflare config drift (docs/ops-monitoring-checklist.md, Quarterly) | every: 3m
-- check: Stock board count matches expected in /v1/markets/snapshot (a shortfall means a dead symbol, like the Bulgarian lev in 2026) | every: 3m
+- check: Stock board count matches expected in /v1/markets/snapshot (a shortfall means a dead symbol, like the Bulgarian lev in 2026) | every: 3m | last: 2026-11-30 | run: node scripts/check-board-count.mjs
 - check: Android widget app still installs and updates from /android on a real phone | every: 3m
 
 ## Dependencies
