@@ -12,9 +12,9 @@ may have been done, but nothing wrote it down.
 
 - check: Source integrity — every news feed still returns fresh, well-formed articles that the browser can parse (DEAD/STALE/unparseable), across both catalogs | every: 2w | last: 2026-11-30 | auto: daily 13:00 UTC cron in cloudflare-sync-worker (curate.js) sweeps 40 feeds a day with feed-health.mjs, verifies failures through /v1/rss/raw on a second day, and emails the digest; a full pass takes ~10 days
 - check: security.txt Expires is more than 60 days away (live: 2027-11-21) | every: 1y | last: 2026-11-21 | auto: reminders.mjs on the daily cron emails from 60 days out; every deploy re-stamps it a year ahead
-- check: Live pages and /v1 endpoints answer 200 (core, legal, robots, sitemap, snapshot, calendar, quotes) | every: weekly | last: 2026-11-30 | probe: https://happening-now.net/v1/health | auto: the dashboard probes the Worker health route; the full curl loop over the pages in docs/ops-monitoring-checklist.md is run by Claude on request
+- check: Live pages and /v1 endpoints answer 200 (core, legal, robots, sitemap, snapshot, calendar, quotes) | every: weekly | run: node scripts/check-live.mjs | auto: the dashboard runs the script, which GETs every public page plus robots, sitemap, security.txt and the /v1 health, snapshot, calendar and quotes routes and fails on anything but 200
 - check: Deploy tools are current (esbuild in package.json, wrangler installed globally) | every: 1m | run: pwsh -File scripts/check-deploy-tools.ps1 | auto: also run first by deploy-prod.ps1 (refuses) and deploy-beta.ps1 (warns)
-- check: Worker test suites pass (npm run test:rss-cache, test:reminders, test:reports, test:sync, test:calendar, test:admin) | every: 1m | last: 2026-11-21 | auto: scripts in package.json, run before touching the matching Worker file
+- check: Worker test suites pass (npm run test:rss-cache, test:reminders, test:reports, test:sync, test:calendar, test:admin) | every: 1m | run: npm test | auto: npm test runs all six in turn and stops at the first failure; each is also run before touching its Worker file
 
 ### By hand
 

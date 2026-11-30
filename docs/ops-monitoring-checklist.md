@@ -32,7 +32,7 @@ Last updated: 2026-04-09
   Patch coverage. Nothing in it is applied automatically — it's for you to
   approve or ignore.
 
-- Run endpoint status sweep for:
+- Run endpoint status sweep (`node scripts/check-live.mjs`; the dashboard also runs it weekly) for:
   - core pages
   - legal pages
   - robots/sitemap
