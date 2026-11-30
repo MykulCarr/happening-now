@@ -77,7 +77,9 @@ class ReaderActivity : Activity() {
             addView(host, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
             addView(barButton("Open in browser", "Open in browser") {
                 // The page being read now, which may not be the one first opened.
-                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(web.url ?: url))) }
+                // NO_USER_ACTION: leaving for the browser is not "done reading", so
+                // onUserLeaveHint stays quiet and Back from the browser returns here.
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(web.url ?: url)).addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION)) }
             }, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
         }
         setContentView(LinearLayout(this).apply {
@@ -95,6 +97,26 @@ class ReaderActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (::web.isInitialized && web.canGoBack()) web.goBack() else finish()
+    }
+
+    // Home (rather than ✕ or Back) used to leave this screen alive in its own
+    // hidden task with the page still running, and once the home screen
+    // stopped taking taps right after it (2026-11-26). Home now means "done
+    // reading", the same as ✕. Not on screen-off: that doesn't call this.
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        finish()
+    }
+
+    // A hidden page stops running scripts, video and timers.
+    override fun onPause() {
+        super.onPause()
+        if (::web.isInitialized) { web.onPause(); web.pauseTimers() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::web.isInitialized) { web.resumeTimers(); web.onResume() }
     }
 
     override fun onDestroy() {
