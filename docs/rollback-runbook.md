@@ -40,7 +40,7 @@ If P1 or high P2, roll back immediately.
 3. Deploy worker from cloudflare-sync-worker folder:
    - wrangler deploy
 4. Verify endpoint:
-   - https://happening-now.net/v1/artemis/updates returns HTTP 200 and JSON payload.
+   - https://happening-now.net/v1/health returns HTTP 200 and `"ok": true`.
 
 ## Post-Rollback Verification Checklist
 - Homepage and key tabs load without fatal errors.

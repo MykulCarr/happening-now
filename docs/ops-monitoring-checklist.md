@@ -21,7 +21,7 @@ Last updated: 2026-04-09
   (the .html forms now 301 to these; a 301 in a check is expected, not a fault)
 
 - Check worker health endpoint:
-  - <https://happening-now.net/v1/artemis/updates>
+  - <https://happening-now.net/v1/health> (answers `{"ok": true, ...}`; the old `/v1/artemis/updates` was removed)
 - Confirm no obvious stale data in weather/stocks news widgets.
 
 ## Weekly (15-20 minutes)

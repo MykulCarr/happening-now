@@ -20,7 +20,7 @@ python -m http.server 8080
 Then open <http://localhost:8080/>. The bundled VS Code launch config
 (`.vscode/launch.json`) points Chrome at the same port.
 
-The site calls the Worker at `/v1/artemis/updates` for feed data. Running the
+The site calls the Worker under `/v1/` (feeds through `/v1/rss/raw`, quotes, the market board). Running the
 static pages locally still hits the **production** Worker, so news widgets work
 without running anything else.
 

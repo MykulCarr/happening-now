@@ -12,7 +12,7 @@ may have been done, but nothing wrote it down.
 
 - check: Source integrity — every news feed still returns fresh, well-formed articles that the browser can parse (DEAD/STALE/unparseable), across both catalogs | every: 2w | last: 2026-11-30 | auto: daily 13:00 UTC cron in cloudflare-sync-worker (curate.js) sweeps 40 feeds a day with feed-health.mjs, verifies failures through /v1/rss/raw on a second day, and emails the digest; a full pass takes ~10 days
 - check: security.txt Expires is more than 60 days away (live: 2027-11-21) | every: 1y | last: 2026-11-21 | auto: reminders.mjs on the daily cron emails from 60 days out; every deploy re-stamps it a year ahead
-- check: Live pages and /v1 endpoints answer 200 (core, legal, robots, sitemap, snapshot, calendar, quotes) | every: weekly | last: 2026-11-21 | auto: run by Claude on request, a curl loop over the URLs in docs/ops-monitoring-checklist.md; not scheduled
+- check: Live pages and /v1 endpoints answer 200 (core, legal, robots, sitemap, snapshot, calendar, quotes) | every: weekly | last: 2026-11-30 | probe: https://happening-now.net/v1/health | auto: the dashboard probes the Worker health route; the full curl loop over the pages in docs/ops-monitoring-checklist.md is run by Claude on request
 - check: Worker test suites pass (npm run test:rss-cache, test:reminders, test:reports, test:sync, test:calendar, test:admin) | every: 1m | last: 2026-11-21 | auto: scripts in package.json, run before touching the matching Worker file
 
 ### By hand

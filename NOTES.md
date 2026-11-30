@@ -901,3 +901,24 @@ tokens, so domain auto-renew and the CF_ANALYTICS_TOKEN expiry are checked
 by Mike in the dashboard.
 
 Pick up next: first by-hand weekly check-in; re-run check-feeds mid-December.
+
+## 2026-11-30 — First weekly check-in, Claude's half (unattended, #6gqs8)
+
+Record per docs/ops-monitoring-checklist.md. Checker: Claude.
+- Pass: every public page, robots, sitemap, security.txt, /v1/health,
+  snapshot, calendar and quotes answered 200; /stocks 301s to /markets as
+  intended. Board snapshot count 148 of 148 expected. TLS valid to 2027-01-17
+  (Cloudflare edge cert, renews itself).
+- Anomaly: the checklist, rollback runbook and README still named
+  `/v1/artemis/updates` as the health endpoint. It was removed long ago and
+  answers 404. Now `/v1/health`. launch-signoff.md left as the historical record.
+- The "Live pages answer 200" check now carries `probe: /v1/health`, so the
+  dashboard runs it instead of waiting on Claude.
+- Not done, needs Mike (already on YOUR-TURN #1x43n): curation digest email,
+  Cloudflare analytics/error spikes, Search Console and Bing, and confirming
+  site-analytics /admin shows page `today` and `widget-*` taps (behind Access;
+  Mike ticked #pl24m, Claude cannot see it). So the weekly check's `last:` is
+  left unset. No real-world reports on the widget app, price pop-up or sync
+  have arrived (no repo-visible channel shows any).
+
+Pick up next: re-run check-feeds mid-December.
