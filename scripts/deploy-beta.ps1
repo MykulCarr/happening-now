@@ -15,6 +15,10 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 #    this only reports. deploy-prod.ps1 runs the same check and refuses.
 node (Join-Path $PSScriptRoot "check-real-data.mjs") --warn
 
+# 0b. Report stale deploy tools (deploy-prod.ps1 refuses on the same check).
+& (Join-Path $PSScriptRoot "check-deploy-tools.ps1")
+if ($LASTEXITCODE -ne 0) { Write-Warning "Deploy tools are behind; production will refuse until they are updated." }
+
 # 1. Same staging and minification as production, so beta tests what would ship.
 & (Join-Path $PSScriptRoot "stage-public-assets.ps1") -IncludeUnreleased   # beta shows what production holds back
 

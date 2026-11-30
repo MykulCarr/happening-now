@@ -8,6 +8,11 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 node (Join-Path $PSScriptRoot "check-real-data.mjs")
 if ($LASTEXITCODE -ne 0) { throw "Not deploying: made-up or placeholder data would ship (listed above)." }
 
+# 0b. Fresh deploy tools. A stale wrangler/esbuild goes to beta first after
+#     updating, never straight to production.
+& (Join-Path $PSScriptRoot "check-deploy-tools.ps1")
+if ($LASTEXITCODE -ne 0) { throw "Not deploying: update the tools above, re-test, deploy-beta, then retry." }
+
 # 1. Stage and deploy the static Pages site
 & (Join-Path $PSScriptRoot "stage-public-assets.ps1")
 
