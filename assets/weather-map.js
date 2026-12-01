@@ -120,12 +120,14 @@
     setMapLoadingState(false);
     // The frame now shows the view we asked for. Windy paints a moment after
     // its load event, so give it that moment before drawing.
+    // ringsPending stays set until the rings are drawn, so the shield keeps
+    // guarding the map through this last moment too.
     if(ringsPending){
       const view = ringsPending;
       const src = weatherMapFrame.dataset.loadedSrc;
-      ringsPending = null;
       setTimeout(() => {
         if(weatherMapFrame.dataset.loadedSrc !== src) return;   // view changed again meanwhile
+        ringsPending = null;
         ringsView = view;
         drawMapRings();
       }, 600);
@@ -180,7 +182,12 @@
     // on an <svg> assigning it just creates an expando while the attribute
     // stays put — the rings were invisible while reporting themselves shown.
     mapRings.toggleAttribute("hidden", !show);
-    setShield(!!show);
+    // The shield goes up while the map is still loading, not only once the
+    // rings are drawn. Windy is usable well before the frame's load event
+    // (which waits for every tile), and a zoom made in that gap used to go
+    // straight through: the rings then appeared sized for a view no longer
+    // on screen (#i5mzs). A gesture now, before or after, cancels them.
+    setShield(!!(on && loaded && S.lastGeo && (ringsView || ringsPending) && !ringsSuppressed));
     if(mapResetBtn){
       mapResetBtn.hidden = !loaded;
       // Say why the rings went, where the reader is already looking.
