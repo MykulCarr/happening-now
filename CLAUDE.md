@@ -459,29 +459,23 @@ requests, one request after the click, gated again on reload when the box was
 left unticked, auto-loading once ticked, and still unloaded when the radar card
 is hidden in Settings.
 
-### Map pin, zoom and distance rings (2026-10-18)
+### Map pin and zoom (2026-10-18)
 
-The Windy URL now asks for `marker=true`, and zoom **10** when the location
+The Windy URL asks for `marker=true`, and zoom **10** when the location
 came from the device GPS (`lastGeo.precise`, from `resolvePreferredLocation`'s
 `device-*` sources) versus **8** for a ZIP or city, which only knows the town
 centre. The consent text and privacy policy say plainly that a GPS location
 reaches Windy exactly.
 
-The ◎ rings (`drawMapRings` in `weather.js`) are an SVG over the frame,
-sized by Web Mercator: metres per CSS px = 156543.03 · cos(lat) / 2^zoom,
-verified against Jackson to Napoleon, MI (predicted 140 px, measured 139).
-Three rules that each fixed a real bug:
-
-- **Use `toggleAttribute("hidden")` on the SVG, not `.hidden`.** `hidden` is
-  an HTMLElement property; on SVG it silently creates an expando, the
-  attribute stays, and the rings were invisible while reporting "shown".
-- **Rings wait for the frame's `load` event** (plus a moment for Windy to
-  paint). The frame keeps showing the *previous* view while the new URL
-  loads, so rings drawn on `src` change were sized for a view not on screen.
-- **We can't see Windy pan or zoom** (cross-origin). A transparent shield
-  takes the reader's first touch or wheel, hides the rings and steps aside;
-  Recenter restores them. Don't remove the shield to "fix" the swallowed
-  gesture without another way to know the view moved.
+**Distance rings were removed on 2026-12-01 (#i5mzs).** They were an SVG
+over the frame, sized for the view we *asked* Windy for. Windy is
+cross-origin, so we can never see its pan or zoom: a transparent shield
+tried to hide the rings on the first gesture, but Windy is usable before its
+`load` event, and Mike zoomed out to the whole US with the rings still
+reading 3 / 5 / 10 mi around the wrong spot, on phone and desktop. Don't bring
+them back unless there is a way to read the map's real view (Windy's own
+scale bar, or a map we draw ourselves). The old code is in git history
+before that date.
 
 ### Source icons: `/v1/favicon`
 

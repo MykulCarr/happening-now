@@ -1,12 +1,12 @@
-// Weather page: the radar map (Windy embed). Consent gate, layer picker, the
-// distance rings and their shield, Recenter, and Reset.
+// Weather page: the radar map (Windy embed). Consent gate, layer picker,
+// Recenter, and Reset.
 // Split out of weather.js on 2026-11-17; loaded just before it. The map's
 // privacy rules are in CLAUDE.md ("The weather map is gated"); they apply here.
 (() => {
   "use strict";
   const S = (window.App.weatherPage ||= {});
   // From the main script, looked up when called (it loads after this file).
-  const { cfg, getCurrentPositionAsync, saveConfig } = window.App;
+  const { cfg, getCurrentPositionAsync } = window.App;
 
 
   // Map type selector
@@ -74,11 +74,20 @@
     weatherMapWrap.classList.toggle("isPending", !!pending);
   }
 
-  // Distance-ring state (see drawMapRings below). Declared before updateMap,
-  // which writes it and can run during start-up.
-  let ringsView = null;          // { lat, zoom } of the view the frame is showing
-  let ringsPending = null;       // view requested, frame still loading it
-  let ringsSuppressed = false;   // the reader has moved the map since
+  // Reset, on the map itself once it has loaded. A tap inside Windy plants its
+  // pointer and a pop-up we cannot reach or close (cross-origin, and on a
+  // phone Windy offers no close button), so the way out is to load the map
+  // afresh: same place, same layer, pop-up gone. Unlike the pin in the card
+  // header it asks for no new GPS fix. Declared before updateMap, which shows
+  // it and can run during start-up.
+  //
+  // There used to be distance rings over the map too (2026-10-18 to
+  // 2026-12-01). Windy is cross-origin, so we could never see its pan or
+  // zoom, and after any move the rings lied about the scale (#i5mzs).
+  // Don't bring them back without a way to read the map's real view.
+  const mapResetBtn = document.getElementById("weatherMapResetBtn");
+  mapResetBtn?.addEventListener("click", () => updateMap(true));
+
   function updateMap(forceLoad = false) {
     if (!weatherMapFrame) return;
     if (!mapConsented) return;
@@ -104,127 +113,14 @@
 
     if(!forceLoad && weatherMapFrame.dataset.loadedSrc === windyUrl) return;
 
-    // A fresh view. Rings wait for it to load: until then the frame still
-    // shows the previous view, and rings sized for the new one would lie.
-    ringsView = null;
-    ringsPending = { lat, zoom };
-    ringsSuppressed = false;
     weatherMapFrame.dataset.loadedSrc = windyUrl;
     setMapLoadingState(true);
     weatherMapFrame.src = windyUrl;
     mapHasLoaded = true;
-    drawMapRings();   // hides the old rings
+    if(mapResetBtn) mapResetBtn.hidden = false;
   }
 
-  weatherMapFrame?.addEventListener("load", () => {
-    setMapLoadingState(false);
-    // The frame now shows the view we asked for. Windy paints a moment after
-    // its load event, so give it that moment before drawing.
-    // ringsPending stays set until the rings are drawn, so the shield keeps
-    // guarding the map through this last moment too.
-    if(ringsPending){
-      const view = ringsPending;
-      const src = weatherMapFrame.dataset.loadedSrc;
-      setTimeout(() => {
-        if(weatherMapFrame.dataset.loadedSrc !== src) return;   // view changed again meanwhile
-        ringsPending = null;
-        ringsView = view;
-        drawMapRings();
-      }, 600);
-    }
-  });
-
-  // ── Distance rings over the radar map ────────────────────────────────
-  // Windy is a cross-origin iframe, so we can't draw inside it or see it pan.
-  // What we do know is the view we asked for (centre + zoom), and Windy uses
-  // standard Web Mercator: metres per CSS pixel = 156543.03 * cos(lat) / 2^zoom.
-  // Checked against real towns (Jackson -> Napoleon, MI: 15.9 km, predicted
-  // 140 px, measured 139). So rings are exact while the map sits where we put
-  // it. The moment the reader moves the map we can't follow, so the first
-  // touch / drag / scroll on the map hides them (a transparent shield takes
-  // that one gesture, then steps aside); the Reset button on the map, or
-  // Recenter in the header, brings them back.
-  const mapRings = document.getElementById("weatherMapRings");
-  // On the map itself, once it has loaded. A tap inside Windy plants its
-  // pointer and a pop-up we cannot reach or close (cross-origin, and on a
-  // phone Windy offers no close button), so the way out is to load the map
-  // afresh: same place, same layer, pop-up gone, rings back. Unlike the pin
-  // in the card header it asks for no new GPS fix.
-  const mapResetBtn = document.getElementById("weatherMapResetBtn");
-  mapResetBtn?.addEventListener("click", () => updateMap(true));
-  const mapRingsBtn = document.getElementById("mapRingsBtn");
-  const RING_STEPS = [0.5, 1, 2, 3, 5, 10, 15, 25, 50, 100, 250];
-
-  let ringsShield = null;
-  function setShield(on){
-    if(!weatherMapWrap) return;
-    if(!ringsShield){
-      ringsShield = document.createElement("div");
-      ringsShield.className = "weatherMapRingsShield";
-      const hide = () => { ringsSuppressed = true; drawMapRings(); };
-      ringsShield.addEventListener("pointerdown", hide);
-      ringsShield.addEventListener("wheel", hide, { passive: true });
-      weatherMapWrap.appendChild(ringsShield);
-    }
-    ringsShield.hidden = !on;
-  }
-
-  function drawMapRings(){
-    if(!mapRings) return;
-    const on = cfg.weatherMapRings !== false;
-    if(mapRingsBtn){
-      mapRingsBtn.setAttribute("aria-pressed", String(on));
-      mapRingsBtn.classList.toggle("isOn", on);
-    }
-    const loaded = mapHasLoaded && weatherMapFrame && weatherMapFrame.src !== "about:blank";
-    const show = on && loaded && S.lastGeo && ringsView && !ringsSuppressed;
-    // toggleAttribute, not .hidden: `hidden` is an HTMLElement property, and
-    // on an <svg> assigning it just creates an expando while the attribute
-    // stays put — the rings were invisible while reporting themselves shown.
-    mapRings.toggleAttribute("hidden", !show);
-    // The shield goes up while the map is still loading, not only once the
-    // rings are drawn. Windy is usable well before the frame's load event
-    // (which waits for every tile), and a zoom made in that gap used to go
-    // straight through: the rings then appeared sized for a view no longer
-    // on screen (#i5mzs). A gesture now, before or after, cancels them.
-    setShield(!!(on && loaded && S.lastGeo && (ringsView || ringsPending) && !ringsSuppressed));
-    if(mapResetBtn){
-      mapResetBtn.hidden = !loaded;
-      // Say why the rings went, where the reader is already looking.
-      mapResetBtn.textContent = on && ringsSuppressed ? "↺ Reset map · rings come back" : "↺ Reset map";
-    }
-    if(!show) return;
-
-    const w = weatherMapFrame.clientWidth, h = weatherMapFrame.clientHeight;
-    const cx = w / 2, cy = h / 2;
-    const mpp = 156543.03392 * Math.cos(ringsView.lat * Math.PI / 180) / Math.pow(2, ringsView.zoom);
-    // Distance unit follows the wind-speed setting: mph reads in miles.
-    const miles = (cfg.weatherWindUnit || "mph") === "mph";
-    const unitM = miles ? 1609.344 : 1000;
-    const maxR = Math.min(w, h) / 2 - 10;
-    const rings = RING_STEPS.map(d => ({ d, r: d * unitM / mpp })).filter(x => x.r >= 22 && x.r <= maxR).slice(-3);
-
-    mapRings.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    mapRings.style.height = `${h}px`;
-    // White on a dark halo: readable on Windy's grey basemap and on every
-    // radar colour from blue to purple.
-    mapRings.innerHTML = rings.map(({ d, r }) => {
-      const label = `${d} ${miles ? "mi" : "km"}`;
-      const lw = label.length * 6.4 + 12;
-      return `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" class="ringHalo"/>
-        <circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" class="ringLine"/>
-        <rect x="${(cx - lw / 2).toFixed(1)}" y="${(cy - r - 9).toFixed(1)}" width="${lw.toFixed(1)}" height="18" rx="9" class="ringPill"/>
-        <text x="${cx}" y="${(cy - r + 4).toFixed(1)}" class="ringText">${label}</text>`;
-    }).join("");
-  }
-
-  mapRingsBtn?.addEventListener("click", () => {
-    cfg.weatherMapRings = cfg.weatherMapRings === false;
-    saveConfig(cfg);
-    ringsSuppressed = false;
-    drawMapRings();
-  });
-  window.addEventListener("resize", () => drawMapRings());
+  weatherMapFrame?.addEventListener("load", () => setMapLoadingState(false));
 
   weatherMapFrame?.addEventListener("error", () => {
     setMapLoadingState(false);

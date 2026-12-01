@@ -2932,17 +2932,6 @@ html:has(#newsGrid) { overscroll-behavior-x: none; }
   background: #111;
 }
 
-/* Distance rings over the Windy frame (weather.js, drawMapRings). White on a
-   dark halo so they read on the grey basemap and every radar colour. */
-.weatherMapRings { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
-.weatherMapRings[hidden] { display: none; }
-.weatherMapRings .ringHalo { fill: none; stroke: rgba(0, 0, 0, .55); stroke-width: 4; }
-.weatherMapRings .ringLine { fill: none; stroke: #fff; stroke-width: 1.6; stroke-dasharray: 6 4; }
-.weatherMapRings .ringPill { fill: rgba(0, 0, 0, .65); }
-.weatherMapRings .ringText { fill: #fff; font: 600 11px system-ui, sans-serif; text-anchor: middle; }
-/* Takes the reader's first touch/scroll so the rings can hide before the map moves. */
-.weatherMapRingsShield { position: absolute; inset: 0; background: transparent; cursor: grab; touch-action: none; }  /* a pinch here must not zoom the page */
-.weatherMapRingsShield[hidden] { display: none; }
 /* Reset button on the map. Top-left under Windy's logo: the one corner its
    own controls leave free (layer name and zoom are right, the timeline is
    along the bottom). A real button, finger-sized. */
@@ -2954,7 +2943,6 @@ html:has(#newsGrid) { overscroll-behavior-x: none; }
 }
 .weatherMapResetBtn:hover, .weatherMapResetBtn:focus-visible { background: rgba(0, 0, 0, .88); }
 .weatherMapResetBtn[hidden] { display: none; }
-#mapRingsBtn.isOn { border-color: var(--accent); color: var(--accent); }
 
 .weatherCardHeadInline {
   display: flex;
@@ -2975,10 +2963,10 @@ html:has(#newsGrid) { overscroll-behavior-x: none; }
 @media (max-width: 560px) {
   .card[data-section="radar"] .weatherCardHeadInline { flex-wrap: wrap; gap: 8px; }
   .card[data-section="radar"] .weatherHeadTitleGrow { flex: 1 1 100%; }
-  /* Layer menu gets its own full row; the four buttons share the next. */
+  /* Layer menu gets its own full row; the buttons share the next. */
   .card[data-section="radar"] .weatherMapTypeSelect { flex: 1 1 100%; max-width: none; order: 1; }
   .card[data-section="radar"] .weatherCardHeadInline > .btn { order: 2; min-height: 44px; }
-  #mapRecenterBtn, #mapRingsBtn { flex: none; width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  #mapRecenterBtn { flex: none; width: 44px; min-width: 44px; padding: 0; justify-content: center; }
 }
 
 

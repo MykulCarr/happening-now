@@ -164,7 +164,6 @@
           <div class="cardHead weatherCardHeadInline">
             <h2 class="weatherHeadTitleGrow">Weather Map</h2>
             <button id="mapRecenterBtn" class="btn" data-analytics="recenter" type="button" title="Recenter map on my location" aria-label="Recenter map on my location">📍</button>
-            <button id="mapRingsBtn" class="btn" data-analytics="rings" type="button" title="Distance rings" aria-label="Distance rings" aria-pressed="true">◎</button>
             <button id="radarOpenBtn" class="btn" data-analytics="radar-open" type="button">NOAA Radar</button>
             <select id="mapTypeSelect" data-analytics="layer" class="input weatherMapTypeSelect" aria-label="Select weather map layer">
               <option value="radar" selected>Radar</option>
@@ -204,13 +203,10 @@
                 loading="lazy"
                 src="about:blank">
               </iframe>
-              <!-- Distance rings drawn over the Windy frame (weather.js, drawMapRings).
-                   pointer-events:none so the map underneath stays usable. -->
-              <svg id="weatherMapRings" class="weatherMapRings" aria-hidden="true" hidden></svg>
               <!-- Reloads the map where it started. It is the only way to close
                    Windy's own pop-up (the pointer a tap plants, and its "more"
                    panel): that lives inside their frame, out of our reach, and
-                   on a phone it has no close button. Also brings the rings back. -->
+                   on a phone it has no close button. -->
               <button id="weatherMapResetBtn" class="weatherMapResetBtn" type="button" data-analytics="map-reset" hidden>↺ Reset map</button>
             </div>
             <div class="weatherMapAttribution">
