@@ -341,12 +341,6 @@
         },
         "entries": [
           {
-            "name": "Inland Empire Community News",
-            "rss": "https://iecn.com/feed/",
-            "site": "https://iecn.com",
-            "type": "paper"
-          },
-          {
             "name": "KTLA 5 (LA/Inland Empire)",
             "rss": "https://ktla.com/feed/",
             "site": "https://ktla.com",
