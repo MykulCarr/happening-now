@@ -1,7 +1,10 @@
 # Plan: Markets off Yahoo's unofficial endpoints (#splk3 / #9e9vu)
 
-Written 2026-11-30. **Plan only, nothing built yet.** Waiting on Mike's choice
-below (YOUR-TURN.md).
+Written 2026-11-30. **Decided 2026-12-01: C, keep Yahoo.** Mike chose to
+leave Markets as it is. Nothing below was built. Don't re-propose A or B
+unless Yahoo starts blocking the Worker or the site starts making money (paid
+display rights would then matter). The risk is known and accepted: Yahoo's terms
+don't allow this use, and the endpoints can stop working any day.
 
 ## What uses Yahoo today
 
