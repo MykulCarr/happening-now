@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Tablet proposal for the Today widget (#eeu2i), drawn over a real
+     emulator screenshot (tablet-now.png: 2560x1600 at 320 dpi = 1280x800 dp).
+     The widget sits in the exact cells today's widget uses (488x347 dp).
+     Headlines are Bridge Michigan's real ones on 2026-11-30; the weather
+     and watchlist values are copied from the screenshot. -->
+<meta charset="utf-8">
+<style>
+  body{margin:0;width:1280px;height:800px;background:url(tablet-now.png) 0 0/1280px 800px;font-family:Roboto,"Segoe UI",sans-serif;position:relative;overflow:hidden}
+  .cover{position:absolute;left:668px;top:302px;width:496px;height:355px;background:#12121c;border-radius:30px}
+  .w{position:absolute;left:672px;top:306px;width:488px;height:347px;box-sizing:border-box;background:#99B19C;border-radius:28px;padding:8px 8px 2px;display:flex;flex-direction:column;color:rgba(0,0,0,.87)}
+  .top{display:flex;align-items:center;padding:0 8px 4px}
+  .time{font-weight:700;font-size:30px;transform:scaleX(1.25);transform-origin:left;margin-right:20px}
+  .ampm{font-size:12px;font-weight:700;color:rgba(0,0,0,.64)}
+  .brand{flex:1;text-align:center;color:#14532D;font-size:10px;font-weight:700;line-height:1}
+  .date{font-weight:700;font-size:15px}
+  .cols{flex:1;display:flex;gap:6px;min-height:0}
+  .left{width:196px;display:flex;flex-direction:column;gap:6px}
+  .p{background:rgba(255,255,255,.65);border-radius:14px;padding:7px 10px}
+  .place{font-weight:600;font-size:14px}.sub{font-size:11px;color:rgba(0,0,0,.64)}
+  .wx{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+  .temp{font-size:28px;font-weight:600}.moon{font-size:26px}
+  .wl{font-size:10px;font-weight:700;color:#A0450A;letter-spacing:.08em;margin-bottom:3px}
+  .q{display:flex;font-size:12px;line-height:20px}.q b{flex:1;font-weight:600}.q span{width:62px;text-align:right}.dn{color:#B91C1C}.up{color:#166534}
+  .news{flex:1;display:flex;flex-direction:column;min-width:0}
+  .strip{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;color:rgba(0,0,0,.44);height:24px}
+  .strip .on{color:#A0450A;font-weight:700;font-size:13px;letter-spacing:.06em}.strip .n{color:rgba(0,0,0,.64)}
+  .pos{text-align:center;font-size:10px;color:rgba(0,0,0,.64);margin-bottom:2px}
+  .h{flex:1;display:flex;flex-direction:column;justify-content:center;border-top:1px solid rgba(0,0,0,.14);padding:0 4px}
+  .h .t{font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .h .s{font-size:10px;color:rgba(0,0,0,.64)}
+  .foot{display:flex;align-items:center;font-size:10px;color:rgba(0,0,0,.64);height:20px;padding-left:8px}
+  .foot span:first-child{flex:1}.foot span{margin-left:14px}
+  .note{position:absolute;left:672px;top:668px;width:488px;color:#fff;font:600 13px/1.3 Roboto,sans-serif;text-shadow:0 1px 3px #000}
+</style>
+<div class="cover"></div>
+<div class="w">
+  <div class="top"><span class="time">8:26</span><span class="ampm">PM</span><span class="brand">HAPPENING<br>NOW!</span><span class="date">Mon, Nov 30</span></div>
+  <div class="cols">
+    <div class="left">
+      <div class="p"><div class="place">Jackson, MI</div><div class="sub">Clear</div>
+        <div class="wx"><span class="moon">☾</span><span class="temp">45°</span><span class="sub">56° / 31° ▾</span></div></div>
+      <div class="p" style="flex:1"><div class="wl">WATCHLIST ▾</div>
+        <div class="q"><b>AAPL</b><span>351.91</span><span class="dn">▼ 0.25%</span></div>
+        <div class="q"><b>MSFT</b><span>506.24</span><span class="dn">▼ 2.27%</span></div>
+        <div class="q"><b>BTC-USD</b><span>65,010</span><span class="up">▲ 0.28%</span></div></div>
+    </div>
+    <div class="p news">
+      <div class="strip"><span>‹</span><span class="n">LOCAL</span><span class="on">REGIONAL</span><span class="n">NATIONAL</span><span>›</span></div>
+      <div class="pos">Michigan</div>
+      <div class="h"><div class="t">MEDC board agrees to settlement with Gotion over failed EV battery deal</div><div class="s">Bridge Michigan</div></div>
+      <div class="h"><div class="t">Democratic socialism gains ground in Detroit, from city hall to congress</div><div class="s">Bridge Michigan</div></div>
+      <div class="h"><div class="t">Michigan needs health workers. This program taps immigrants ready to step in</div><div class="s">Bridge Michigan</div></div>
+      <div class="h"><div class="t">911 emergency? Michigan counties turning to voters to keep services running</div><div class="s">Bridge Michigan</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Updated 8:19 PM</span><span>⚙</span><span>↻</span></div>
+</div>
+<div class="note">PROPOSAL (mock-up): when the widget is wider than it is tall, weather + watchlist go in a left column and the headlines get the full height on the right.</div>
