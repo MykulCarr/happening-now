@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- News panel. Takes all the spare height. A frame, so the two edge
+     zones at the bottom of it can lie over the content. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_marginTop="8dp"
+    android:layout_weight="1"
+    android:background="@drawable/bar_bg">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="8dp">
+
+    <!-- Category strip: the current category in the middle, its neighbours
+         either side, the next ones out fading into the panel edges. A
+         widget cannot detect swipes, so you tap a neighbour or the
+         chevrons to move. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="36dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/cat_m2"
+                android:layout_height="match_parent"
+                android:maxLines="1"
+                android:paddingHorizontal="9dp"
+                android:textSize="12sp"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:ellipsize="start"
+                android:gravity="end|center_vertical"
+                android:textColor="@color/faint" />
+
+            <TextView
+                android:id="@+id/cat_m1"
+                android:layout_height="match_parent"
+                android:maxLines="1"
+                android:paddingHorizontal="9dp"
+                android:textSize="12sp"
+                android:layout_width="wrap_content"
+                android:gravity="center_vertical"
+                android:textColor="@color/muted" />
+
+            <TextView
+                android:id="@+id/cat"
+                android:layout_height="match_parent"
+                android:maxLines="1"
+                android:paddingHorizontal="9dp"
+                android:textSize="14sp"
+                android:layout_width="wrap_content"
+                android:gravity="center_vertical"
+                android:letterSpacing="0.06"
+                android:textColor="@color/accent"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/cat_p1"
+                android:layout_height="match_parent"
+                android:maxLines="1"
+                android:paddingHorizontal="9dp"
+                android:textSize="12sp"
+                android:layout_width="wrap_content"
+                android:gravity="center_vertical"
+                android:textColor="@color/muted" />
+
+            <TextView
+                android:id="@+id/cat_p2"
+                android:layout_height="match_parent"
+                android:maxLines="1"
+                android:paddingHorizontal="9dp"
+                android:textSize="12sp"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="start|center_vertical"
+                android:textColor="@color/faint" />
+
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="64dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="start"
+            android:id="@+id/fade_l"
+            android:background="@drawable/fade_left" />
+
+        <FrameLayout
+            android:layout_width="64dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:id="@+id/fade_r"
+            android:background="@drawable/fade_right" />
+
+        <TextView
+            android:id="@+id/prev"
+            android:layout_width="40dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="start"
+            android:contentDescription="Previous category"
+            android:gravity="start|center_vertical"
+            android:text="‹"
+            android:textColor="@color/text"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/next"
+            android:layout_width="40dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:contentDescription="Next category"
+            android:gravity="end|center_vertical"
+            android:text="›"
+            android:textColor="@color/text"
+            android:textSize="24sp" />
+    </FrameLayout>
+
+    <!-- Where Local / Regional cover, or "3 of 14" for the rest -->
+    <TextView
+        android:id="@+id/catpos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:textColor="@color/muted"
+        android:textSize="11sp" />
+
+    <!-- Each row inside has weight 1, which spreads the headlines evenly
+         from the switcher down to the bottom of the panel. -->
+    <LinearLayout
+        android:id="@+id/headlines"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="4dp" />
+
+    <!-- Android 12+: the same headlines as a scrolling list, when there
+         are more than fit. Render.kt shows this or the one above. -->
+    <ListView
+        android:id="@+id/headlines_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:fadingEdgeLength="18dp"
+        android:requiresFadingEdge="vertical"
+        android:fadeScrollbars="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:scrollbarSize="3dp"
+        android:scrollbarStyle="outsideOverlay"
+        android:scrollbarThumbVertical="@drawable/scroll_thumb"
+        android:scrollbars="vertical"
+        android:visibility="gone" />
+</LinearLayout>
+
+    <!-- Edge zones: the whole left edge of the panel is "previous
+         category", the whole right edge "next". The nearest a widget
+         gets to a sideways swipe, which the launcher keeps for itself.
+         They start below the category strip, which has its own arrows. -->
+    <TextView
+        android:id="@+id/edge_prev"
+        android:layout_width="28dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:layout_marginTop="44dp"
+        android:contentDescription="Previous category"
+        android:gravity="center"
+        android:text="‹"
+        android:textColor="@color/faint"
+        android:textSize="22sp" />
+
+    <TextView
+        android:id="@+id/edge_next"
+        android:layout_width="28dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:layout_marginTop="44dp"
+        android:contentDescription="Next category"
+        android:gravity="center"
+        android:text="›"
+        android:textColor="@color/faint"
+        android:textSize="22sp" />
+</FrameLayout>

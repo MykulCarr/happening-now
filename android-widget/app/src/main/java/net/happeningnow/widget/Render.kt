@@ -10,6 +10,7 @@ import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.os.Build
 import android.provider.AlarmClock
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import java.text.SimpleDateFormat
@@ -244,8 +245,29 @@ object Render {
         return v
     }
 
+    /**
+     * Today, at whatever shape it was dragged to. Android 12+ tells us every
+     * size the widget can appear at (usually one per screen orientation), so
+     * we draw one for each and the launcher shows the one that matches: a
+     * tablet turned sideways switches between the tall and the wide layout by
+     * itself. Older Android gives only the portrait width and height.
+     */
     private fun large(c: Context, widgetId: Int): RemoteViews {
-        val v = RemoteViews(c.packageName, R.layout.widget_large)
+        val options = AppWidgetManager.getInstance(c).getAppWidgetOptions(widgetId)
+        if (Build.VERSION.SDK_INT >= 31) {
+            @Suppress("DEPRECATION") // the typed version needs Android 13; this one works from 12
+            val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+            if (!sizes.isNullOrEmpty()) return RemoteViews(sizes.associateWith { large(c, it.width.toInt(), it.height.toInt()) })
+        }
+        return large(c, options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0))
+    }
+
+    /** Sizes are in dp; 0 means the launcher didn't say, so assume a full phone page. */
+    private fun large(c: Context, width: Int, height: Int): RemoteViews {
+        // Wider than tall: weather and watchlist in a left column, headlines on the right.
+        val wide = width > 0 && height > 0 && width > height
+        val v = RemoteViews(c.packageName, if (wide) R.layout.widget_large_wide else R.layout.widget_large)
         val cache = Store.cache(c)
         weather(c, v, R.id.weather)
         alertBanner(c, v)
@@ -278,7 +300,9 @@ object Render {
                 v.addView(R.id.hours, cell(it.optString("t"), it.optInt("code"), it.optBoolean("day", true), deg(it.optDouble("temp"))))
             }
             for (k in 0 until (days?.length() ?: 0)) days!!.getJSONObject(k).let {
-                v.addView(R.id.days, cell(it.optString("name"), it.optInt("code"), true, "${deg(it.optDouble("hi"))} / ${deg(it.optDouble("lo"))}"))
+                // The wide layout's column is too narrow for "44° / 31°" on one line.
+                v.addView(R.id.days, cell(it.optString("name"), it.optInt("code"), true,
+                    "${deg(it.optDouble("hi"))}${if (wide) "\n" else " / "}${deg(it.optDouble("lo"))}"))
             }
         }
 
@@ -305,20 +329,24 @@ object Render {
         for (id in intArrayOf(R.id.prev, R.id.cat_m1, R.id.cat_m2, R.id.edge_prev)) v.setOnClickPendingIntent(id, action(c, ACTION_PREV))
         for (id in intArrayOf(R.id.next, R.id.cat_p1, R.id.cat_p2, R.id.edge_next)) v.setOnClickPendingIntent(id, action(c, ACTION_NEXT))
 
-        // How many rows fit depends on how tall the widget was dragged. Heights
-        // are in dp; 0 means the launcher didn't say, so assume a full page.
-        val height = AppWidgetManager.getInstance(c).getAppWidgetOptions(widgetId)
-            .getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+        // How many rows fit depends on how tall the widget was dragged.
         val quotes = cache.optJSONArray("quotes")
         // How many watchlist rows the height allows; none shown while it is folded.
-        val fitRows = if (Store.flag(c, "hideWatch")) 0
-            else minOf(quotes?.length() ?: 0, when { height == 0 || height >= 520 -> 5; height >= 400 -> 3; else -> 0 })
+        // Wide: what the left column has left after the clock and footer
+        // (~100dp), the stacked weather (~95dp), the forecast and the
+        // watchlist header with its padding (~60dp), at about 24dp a row.
+        val roomForQuotes = if (wide) maxOf(0, (height - 255 - (if (forecastOpen) 160 else 0)) / 24)
+            else when { height == 0 || height >= 520 -> 5; height >= 400 -> 3; else -> 0 }
+        val fitRows = if (Store.flag(c, "hideWatch")) 0 else minOf(quotes?.length() ?: 0, roomForQuotes)
         val collapsed = Store.watchCollapsed(c)
         val quoteRows = if (collapsed) 0 else fitRows
         // Everything that isn't a headline (clock, weather, switcher, footer,
         // padding) is about 250dp, plus the watchlist; a two-line headline
-        // needs about 58dp, or 84dp as a roomy tile.
-        val fixedHeight = 250 + (if (forecastOpen) 150 else 0) + when { fitRows == 0 -> 0; collapsed -> 44; else -> 36 + quoteRows * 24 }
+        // needs about 58dp, or 84dp as a roomy tile. Wide, the news panel has
+        // the full height beside the other panels: only the clock, switcher
+        // and footer (~190dp) are not headlines.
+        val fixedHeight = if (wide) 190 else
+            250 + (if (forecastOpen) 150 else 0) + when { fitRows == 0 -> 0; collapsed -> 44; else -> 36 + quoteRows * 24 }
         val roomy = Store.flag(c, "roomy")
         val headlineRows = if (height == 0) (if (roomy) 4 else 6) else ((height - fixedHeight) / (if (roomy) 84 else 58)).coerceIn(1, 10)
         val rowLayout = if (roomy) R.layout.row_headline_roomy else R.layout.row_headline
@@ -373,7 +401,9 @@ object Render {
             val flat = Math.abs(pct) < 0.005
             val row = RemoteViews(c.packageName, R.layout.row_quote)
             row.setTextViewText(R.id.sym, q.optString("sym"))
-            row.setTextViewText(R.id.price, String.format(Locale.US, "%,.2f", q.optDouble("price")))
+            // The wide layout's narrow column drops the cents from five-figure prices.
+            val price = q.optDouble("price")
+            row.setTextViewText(R.id.price, String.format(Locale.US, if (wide && price >= 10000) "%,.0f" else "%,.2f", price))
             row.setTextViewText(R.id.move, (if (flat) "" else if (pct > 0) "▲ " else "▼ ") + String.format(Locale.US, "%.2f%%", Math.abs(pct)))
             row.setTextColor(R.id.move, c.getColor(if (flat) R.color.muted else if (pct > 0) R.color.up else R.color.down))
             row.setOnClickPendingIntent(R.id.row, openQuote(c, q.optString("sym")))

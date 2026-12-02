@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One watchlist line: symbol, price, move. A tap opens that stock's quote card. -->
+<!-- One watchlist line: symbol, price, move. A tap opens that stock's quote card.
+     The symbol keeps its full width and the price takes what is left, so a
+     narrow column (the wide layout's) squeezes the price, never "BTC-USD". -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/row"
     android:layout_width="match_parent"
@@ -9,9 +11,8 @@
 
     <TextView
         android:id="@+id/sym"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
         android:maxLines="1"
         android:textColor="@color/text"
         android:textSize="13sp"
@@ -19,15 +20,22 @@
 
     <TextView
         android:id="@+id/price"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="end"
+        android:maxLines="1"
+        android:paddingStart="8dp"
         android:textColor="@color/text"
         android:textSize="13sp" />
 
     <TextView
         android:id="@+id/move"
-        android:layout_width="72dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="end"
+        android:maxLines="1"
+        android:minWidth="64dp"
+        android:paddingStart="6dp"
         android:textSize="12sp" />
 </LinearLayout>

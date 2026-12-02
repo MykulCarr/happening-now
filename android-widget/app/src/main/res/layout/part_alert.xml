@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown only while there is an active weather warning for the saved place. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/alert"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/alert_bg"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="6dp"
+    android:textColor="@color/text"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:visibility="gone" />

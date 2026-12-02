@@ -64,7 +64,11 @@ browser: the settings live in Chrome's storage.
 - `Store.kt` — saved settings, cached data, current category, small flags
 - `Fetch.kt` — Open-Meteo, `/v1/rss/raw`, `/v1/stocks/quotes`; tolerant feed parsing
 - `RefreshJob.kt` — background refresh and pre-caching, through the job scheduler
-- `Render.kt` — draws each size from the cache (never touches the network); the tap map
+- `Render.kt` — draws each size from the cache (never touches the network); the tap map.
+  Today has two layouts built from the same `part_*.xml` panels: `widget_large`
+  (tall) and `widget_large_wide` (wider than tall, e.g. tablets: weather and
+  watchlist on the left, headlines full height on the right). On Android 12+
+  one is drawn per size the launcher reports, so rotating switches by itself
 - `Widgets.kt` — the widget classes and what the taps do
 - `Site.kt` — opens site pages in the installed PWA
 - `OpenActivity.kt` — invisible; opens the link of a tapped row in the scrolling list

@@ -21,8 +21,8 @@ android {
         applicationId = "net.happeningnow.widget"
         minSdk = 28
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.4"
+        versionCode = 8
+        versionName = "1.5"
     }
 
     signingConfigs {
