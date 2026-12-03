@@ -1,0 +1,123 @@
+<!doctype html>
+<!-- First-round mock-up for #r548t (from #pcqla): grow the Android widget app
+     into a full app with News, Weather and Markets screens, keeping the
+     website. Nothing is built yet; this is for Mike to react to first
+     (see the "Decisions" panel). Every headline, temperature and price below
+     is SAMPLE TEXT for layout only, not real data. Open it in a browser. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happening Now app: first mock-up</title>
+<style>
+  body{margin:0;padding:24px;background:#e9ece9;font-family:Roboto,"Segoe UI",sans-serif;color:rgba(0,0,0,.87)}
+  h1{font-size:20px;margin:0 0 4px}.lead{max-width:900px;margin:0 0 20px;color:rgba(0,0,0,.7);line-height:1.45}
+  .row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+  .phone{width:360px;height:740px;background:#f6f7f4;border-radius:28px;box-shadow:0 2px 12px rgba(0,0,0,.18);overflow:hidden;display:flex;flex-direction:column;border:6px solid #12121c}
+  .cap{font-size:13px;font-weight:700;margin:0 0 8px;color:#14532D}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;background:#99B19C}
+  .bar b{font-size:18px}.bar .g{font-size:20px}
+  .tabs{display:flex;gap:6px;padding:8px 12px;overflow:hidden;background:#99B19C}
+  .chip{font-size:12px;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.55);white-space:nowrap}.chip.on{background:#14532D;color:#fff}
+  .body{flex:1;overflow:hidden;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .card{background:#fff;border-radius:14px;padding:10px 12px}
+  .k{font-size:10px;font-weight:700;letter-spacing:.08em;color:#A0450A;margin-bottom:4px}
+  .h{padding:8px 0;border-top:1px solid rgba(0,0,0,.08);font-size:14px;line-height:1.3}.h:first-of-type{border-top:0}
+  .h small{display:block;color:rgba(0,0,0,.55);font-size:11px;margin-top:2px}
+  .big{font-size:44px;font-weight:600}.sub{font-size:12px;color:rgba(0,0,0,.6)}
+  .days{display:flex;justify-content:space-between;font-size:12px;text-align:center}
+  .q{display:flex;font-size:14px;line-height:30px;border-top:1px solid rgba(0,0,0,.06)}.q b{flex:1;font-weight:600}.q span{width:80px;text-align:right}
+  .up{color:#166534}.dn{color:#B91C1C}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tile{background:#fff;border-radius:10px;padding:8px;font-size:12px}.tile b{display:block;font-size:14px}
+  .nav{display:flex;justify-content:space-around;padding:8px 0 12px;background:#fff;border-top:1px solid rgba(0,0,0,.1)}
+  .nav div{font-size:11px;text-align:center;color:rgba(0,0,0,.55);width:72px}.nav div i{display:block;font-style:normal;font-size:20px}.nav .on{color:#14532D;font-weight:700}
+  .note{max-width:900px;background:#fff;border-radius:12px;padding:16px 20px;margin-top:24px;line-height:1.5}
+  .note h2{font-size:16px;margin:0 0 8px}.note li{margin:4px 0}
+  .sample{font-size:11px;color:#A0450A;font-weight:700;text-align:center;padding:4px}
+</style>
+
+<h1>Happening Now for Android: from widget app to full app (first mock-up)</h1>
+<p class="lead">The widget stays exactly as it is. Opening the app today shows a settings list; in this proposal it opens to four tabs along the bottom, and the current settings list moves behind the gear. The website stays live and unchanged. <b>Every headline, temperature and price drawn here is sample text for layout, not real data.</b></p>
+
+<div class="row">
+  <div><p class="cap">1 · Today (opens here)</p>
+  <div class="phone">
+    <div class="bar"><b>Happening Now</b><span class="g">⚙</span></div>
+    <div class="body">
+      <div class="sample">sample values</div>
+      <div class="card"><div class="k">WEATHER · LANSING</div><div style="display:flex;justify-content:space-between;align-items:center"><span class="big">41°</span><span class="sub">Cloudy · H 44 L 31</span></div></div>
+      <div class="card"><div class="k">TOP STORIES</div>
+        <div class="h">Sample headline one for layout only<small>Outlet · 1h</small></div>
+        <div class="h">Sample headline two, a little longer so it wraps to a second line<small>Outlet · 2h</small></div>
+        <div class="h">Sample headline three<small>Outlet · 3h</small></div></div>
+      <div class="card"><div class="k">WATCHLIST</div>
+        <div class="q"><b>AAA</b><span>100.00</span><span class="up">+0.0%</span></div>
+        <div class="q"><b>BBB</b><span>100.00</span><span class="dn">−0.0%</span></div></div>
+    </div>
+    <div class="nav"><div class="on"><i>◉</i>Today</div><div><i>☰</i>News</div><div><i>☁</i>Weather</div><div><i>↗</i>Markets</div></div>
+  </div></div>
+
+  <div><p class="cap">2 · News</p>
+  <div class="phone">
+    <div class="bar"><b>News</b><span class="g">⚙</span></div>
+    <div class="tabs"><span class="chip on">Local</span><span class="chip">State</span><span class="chip">National</span><span class="chip">World</span><span class="chip">Tech</span></div>
+    <div class="body">
+      <div class="sample">sample values</div>
+      <div class="card">
+        <div class="h">Sample local headline<small>Outlet · 20m</small></div>
+        <div class="h">Sample local headline that runs onto two lines<small>Outlet · 45m</small></div>
+        <div class="h">Sample local headline<small>Outlet · 1h</small></div>
+        <div class="h">Sample local headline<small>Outlet · 2h</small></div>
+        <div class="h">Sample local headline<small>Outlet · 3h</small></div>
+        <div class="h">Sample local headline<small>Outlet · 4h</small></div>
+        <div class="h">Sample local headline<small>Outlet · 5h</small></div>
+      </div>
+    </div>
+    <div class="nav"><div><i>◉</i>Today</div><div class="on"><i>☰</i>News</div><div><i>☁</i>Weather</div><div><i>↗</i>Markets</div></div>
+  </div></div>
+
+  <div><p class="cap">3 · Weather</p>
+  <div class="phone">
+    <div class="bar"><b>Weather</b><span class="g">⚙</span></div>
+    <div class="body">
+      <div class="sample">sample values</div>
+      <div class="card"><div class="k">LANSING · NOW</div><span class="big">41°</span><div class="sub">Cloudy · feels 36° · wind 12 mph</div></div>
+      <div class="card"><div class="k">NEXT 7 DAYS</div><div class="days"><div>Thu<br>☁<br>44/31</div><div>Fri<br>☀<br>47/30</div><div>Sat<br>🌧<br>45/38</div><div>Sun<br>☁<br>40/29</div><div>Mon<br>❄<br>33/22</div><div>Tue<br>☀<br>35/20</div><div>Wed<br>☀<br>39/25</div></div></div>
+      <div class="card"><div class="k">ALERTS</div><div class="sub">None right now (from weather.gov)</div></div>
+      <div class="card"><div class="k">RADAR</div><div class="sub">Opens the site's radar map, still click-to-load (Windy gets your location only after you ask).</div></div>
+    </div>
+    <div class="nav"><div><i>◉</i>Today</div><div><i>☰</i>News</div><div class="on"><i>☁</i>Weather</div><div><i>↗</i>Markets</div></div>
+  </div></div>
+
+  <div><p class="cap">4 · Markets</p>
+  <div class="phone">
+    <div class="bar"><b>Markets</b><span class="g">⚙</span></div>
+    <div class="body">
+      <div class="sample">sample values</div>
+      <div class="card"><div class="k">BOARD</div><div class="tiles">
+        <div class="tile">Index A<b>1,000.0</b><span class="up">+0.0%</span></div><div class="tile">Index B<b>1,000.0</b><span class="dn">−0.0%</span></div>
+        <div class="tile">Index C<b>1,000.0</b><span class="up">+0.0%</span></div><div class="tile">Currency D<b>1.000</b><span class="dn">−0.0%</span></div></div></div>
+      <div class="card"><div class="k">WATCHLIST</div>
+        <div class="q"><b>AAA</b><span>100.00</span><span class="up">+0.0%</span></div>
+        <div class="q"><b>BBB</b><span>100.00</span><span class="dn">−0.0%</span></div>
+        <div class="q"><b>CCC</b><span>100.00</span><span class="up">+0.0%</span></div>
+        <div class="sub" style="margin-top:6px">Tap a row: the same price-and-charts card the widget opens today.</div></div>
+    </div>
+    <div class="nav"><div><i>◉</i>Today</div><div><i>☰</i>News</div><div><i>☁</i>Weather</div><div class="on"><i>↗</i>Markets</div></div>
+  </div></div>
+</div>
+
+<div class="note">
+  <h2>How it would be built</h2>
+  <ul>
+    <li><b>Native screens, still no libraries.</b> Plain Android views like the current settings screen. Each tab reads the same cache the widget already keeps (`Store`), so the app opens instantly and works offline; pull down to refresh. The data comes from the same places the widget already uses: Open-Meteo, weather.gov alerts, <code>/v1/rss/raw</code>, <code>/v1/stocks/quotes</code>, plus <code>/v1/markets/snapshot</code> for the board.</li>
+    <li><b>Not a wrapped website.</b> A web view of happening-now.net would only repeat the installable PWA you already have.</li>
+    <li><b>Stories open in the existing reader screen</b>; a watchlist row opens the existing quote card.</li>
+    <li><b>Same app, same id.</b> It updates over the installed widget app (keeping your settings), released from <code>/android</code> as now. The beta debug build installs beside it.</li>
+    <li><b>Order:</b> the bottom tabs and Today first, then News, Weather, Markets, one release each, so each can be tried on your phone before the next.</li>
+  </ul>
+  <h2>Decisions for Mike</h2>
+  <ol>
+    <li>Is this layout the right direction (four bottom tabs, opening on Today)? Change anything you like; this is round one.</li>
+    <li>Rename the app from "Happening Now Widget" to "Happening Now"? (Display name only; the install id stays, so updates still work.)</li>
+    <li>Weather radar: link out to the site's map (as drawn), or leave radar out of the app?</li>
+  </ol>
+</div>
