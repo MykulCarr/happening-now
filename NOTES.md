@@ -931,3 +931,25 @@ re-run". Pages, legal, robots/sitemap and `/v1/health` answer; live CSP equals
 findings: global wrangler is one patch behind (update before the next
 deploy), and terms.html still mentions "space data" (to-do added). The
 Egypt Independent fix from today's feed sweep is committed but not deployed.
+
+## 2026-12-03 — Weekly check-in and real-world reports (unattended, #6gqs8)
+
+Record per docs/ops-monitoring-checklist.md. Checker: Claude.
+- Pass: `node scripts/check-live.mjs`, 18 of 18 answered 200. TLS valid to
+  2027-01-17 (Google Trust Services, renews itself); domain expires 2027-04-09
+  per RDAP.
+- Real-world reports, read-only from production D1 `hn-reports`: zero ⚑
+  reports on record, one survey answer in total (2026-11-04), and **zero
+  sync copies** stored. Mike's 2026-11-18 sync test was presumably stopped
+  (Stop syncing deletes the copy); nobody else is syncing yet. Nothing came
+  in about the widget app or the price pop-up through any channel the repo
+  can see.
+- Mike's half (digest, Cloudflare analytics, Search Console/Bing, the
+  site-analytics `today` / `widget-*` check) is ticked on YOUR-TURN
+  (#1x43n, #pl24m); Claude cannot see behind Access. With both halves done
+  this week, the weekly check's `last:` is set to today.
+- Found: widget app 1.5 is built locally (APK + version.json uncommitted)
+  but production still serves 1.4, although YOUR-TURN #m15ob is ticked.
+  Left untouched: releasing is Mike's step.
+
+Pick up next: re-run check-feeds mid-December.
