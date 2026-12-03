@@ -1,0 +1,40 @@
+# Commands
+
+Commands for working on happening-now. The Projects Dashboard reads only the
+`- cmd:` lines. All run from the repo root (`C:\TEMP\Projects\happening-now`)
+unless the command itself changes folder.
+
+## Run locally
+- cmd: Serve the site with clean URLs (port 8080 is the only one the Worker's CORS allows) | where: OEMMEO, PowerShell | run: python scripts/dev-server.py 8080
+- cmd: Build the deploy bundle into .deploy-public without deploying, to inspect what would ship | where: OEMMEO, PowerShell | run: pwsh -File scripts/stage-public-assets.ps1
+
+## Test
+- cmd: Run all six Worker test suites (rss-cache, reminders, reports, sync, calendar, admin) | where: OEMMEO, PowerShell | run: npm test
+- cmd: Refuse-to-ship check for placeholder or made-up data | where: OEMMEO, PowerShell | run: npm run check-real-data
+- cmd: Compare every element's computed style against the last commit after moving CSS (dev server on 8091 first) | where: OEMMEO, PowerShell | run: node scripts/css-compare.mjs
+
+## Deploy
+- cmd: Check deploy tools (esbuild, wrangler) are current | where: OEMMEO, PowerShell | run: pwsh -File scripts/check-deploy-tools.ps1
+- cmd: Deploy the working tree to beta.happening-now.net (pages + beta API) | where: OEMMEO, PowerShell | run: pwsh -File scripts/deploy-beta.ps1
+- cmd: Deploy pages and API to live happening-now.net (beta first) | where: OEMMEO, PowerShell | run: pwsh -File scripts/deploy-prod.ps1
+- cmd: Deploy only the /v1 API Worker (happening-now-sync) to live | where: OEMMEO, PowerShell | run: pwsh -File scripts/deploy-worker.ps1
+- cmd: Build and sign the Android widget APK into assets/widget-app (bump versionCode first) | where: OEMMEO, PowerShell | run: pwsh -File scripts/release-widget.ps1
+
+## Health and logs
+- cmd: Check every live page and /v1 endpoint answers 200 | where: OEMMEO, PowerShell | run: node scripts/check-live.mjs
+- cmd: Check the live market board has every tile priced | where: OEMMEO, PowerShell | run: node scripts/check-board-count.mjs
+- cmd: Quick look at the API Worker's health route | where: OEMMEO, PowerShell | run: curl -s https://happening-now.net/v1/health
+- cmd: Stream live logs from the API Worker | where: OEMMEO, PowerShell | run: cd cloudflare-sync-worker; npx wrangler tail happening-now-sync
+- cmd: Stream live logs from the pages Worker | where: OEMMEO, PowerShell | run: npx wrangler tail news-pages
+
+## Rollback (docs/rollback-runbook.md)
+- cmd: List recent pages deployments, to find a version to roll back to | where: OEMMEO, PowerShell | run: npx wrangler deployments list --name news-pages
+- cmd: Roll the pages Worker back to a version id from the list | where: OEMMEO, PowerShell | run: npx wrangler rollback <version-id> --name news-pages
+- cmd: List recent API Worker deployments | where: OEMMEO, PowerShell | run: cd cloudflare-sync-worker; npx wrangler deployments list
+- cmd: Roll the API Worker back to a version id from the list | where: OEMMEO, PowerShell | run: cd cloudflare-sync-worker; npx wrangler rollback <version-id>
+
+## Maintenance by hand
+- cmd: Full feed sweep of both catalogs (10+ min; re-probe 429s slowly before dropping a feed) | where: OEMMEO, PowerShell | run: npm run check-feeds
+- cmd: Curation report: broken feeds plus working replacements to consider | where: OEMMEO, PowerShell | run: npm run curate
+- cmd: Regenerate the coverage list on sources.html after editing data/local-stations.json | where: OEMMEO, PowerShell | run: npm run coverage
+- cmd: Count rows in the live reports database (read-only) | where: OEMMEO, PowerShell | run: cd cloudflare-sync-worker; npx wrangler d1 execute hn-reports --remote --command "SELECT COUNT(*) FROM reports"
