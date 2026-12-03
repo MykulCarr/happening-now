@@ -18,7 +18,7 @@ unless the command itself changes folder.
 - cmd: Deploy the working tree to beta.happening-now.net (pages + beta API) | where: OEMMEO, PowerShell | run: pwsh -File scripts/deploy-beta.ps1
 - cmd: Deploy pages and API to live happening-now.net (beta first) | where: OEMMEO, PowerShell | run: pwsh -File scripts/deploy-prod.ps1
 - cmd: Deploy only the /v1 API Worker (happening-now-sync) to live | where: OEMMEO, PowerShell | run: pwsh -File scripts/deploy-worker.ps1
-- cmd: Build and sign the Android widget APK into assets/widget-app (bump versionCode first) | where: OEMMEO, PowerShell | run: pwsh -File scripts/release-widget.ps1
+- cmd: Build and sign the Android widget APK into assets/widget-app (bump versionCode first; signing settings come from ~/.secrets/news-pages/) | where: OEMMEO, PowerShell | run: pwsh -File scripts/release-widget.ps1
 
 ## Health and logs
 - cmd: Check every live page and /v1 endpoint answers 200 | where: OEMMEO, PowerShell | run: node scripts/check-live.mjs

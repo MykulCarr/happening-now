@@ -16,8 +16,11 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $app = Join-Path $repoRoot "android-widget"
 $out = Join-Path $repoRoot "assets/widget-app"
 
-if (-not (Test-Path (Join-Path $app "keystore.properties"))) {
-  throw "android-widget/keystore.properties is missing. It holds the signing key's location and password and is not in git; restore it from your backup."
+# The signing settings live in ~/.secrets/news-pages/ (since 2026-12-03);
+# android-widget/keystore.properties is the one-release fallback.
+$secrets = Join-Path $HOME ".secrets/news-pages/keystore.properties"
+if (-not (Test-Path $secrets) -and -not (Test-Path (Join-Path $app "keystore.properties"))) {
+  throw "keystore.properties is missing from $secrets. It holds the signing key's location and password and is not in git; restore it from LastPass ('happening-now - widget signing')."
 }
 
 # Android Studio ships the JDK the build needs.

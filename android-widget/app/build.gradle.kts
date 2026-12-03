@@ -6,11 +6,17 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Release signing reads a git-ignored keystore.properties (storeFile,
-// storePassword, keyAlias, keyPassword). Without it only debug builds work.
+// Release signing reads keystore.properties (storeFile, storePassword,
+// keyAlias, keyPassword) from the central secrets folder,
+// ~/.secrets/news-pages/. The old git-ignored android-widget/keystore.properties
+// is a fallback for one release (moved 2026-12-03); drop it after that.
+// Without either, only debug builds work.
 val keystore = Properties().apply {
-    val f = rootProject.file("keystore.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
+    val f = listOf(
+        File(System.getProperty("user.home"), ".secrets/news-pages/keystore.properties"),
+        rootProject.file("keystore.properties"),
+    ).firstOrNull { it.exists() }
+    f?.inputStream()?.use { load(it) }
 }
 
 android {
