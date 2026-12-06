@@ -34,7 +34,7 @@
         "AP": "no public RSS",
         "Straight Arrow News": "discontinued service on 2026-11-06; its feed address now serves a farewell page — removed 2026-11-17",
         "PBS NewsHour, ESPN, NHK World, Japan Today, Rest of World, Global Voices, Hong Kong Free Press, Mail & Guardian, The Wire, Brazilian Report, RFE/RL, Inquirer.net, Asia Times, Yahoo Finance": "empty or 502 through the Worker proxy on 2026-10-18",
-        "Taipei Times, Hindustan Times": "feeds carry no dates, so freshness can't be shown"
+        "Arab News":"403 to Worker IPs under both user agents, three digests running; fine from a home IP — removed 2026-12-06","Taipei Times, Hindustan Times": "feeds carry no dates, so freshness can't be shown"
       }
     }
   },
@@ -102,7 +102,6 @@
 
     { "id": "timesofisrael", "scope": "international", "name": "The Times of Israel", "rss": "https://www.timesofisrael.com/feed/", "site": "https://www.timesofisrael.com", "kind": "commercial", "regions": ["middle-east"], "beats": ["general"], "blurb": "Israel's largest English-language news site." },
     { "id": "mee", "scope": "international", "name": "Middle East Eye", "rss": "https://www.middleeasteye.net/rss", "site": "https://www.middleeasteye.net", "kind": "commercial", "regions": ["middle-east"], "beats": ["general"], "blurb": "London-based outlet covering the Arab world, often critical of regional governments." },
-    { "id": "arabnews", "scope": "international", "name": "Arab News", "rss": "https://www.arabnews.com/rss.xml", "site": "https://www.arabnews.com", "kind": "commercial", "regions": ["middle-east"], "beats": ["general"], "blurb": "Saudi English-language daily, close to the government's line." },
     { "id": "thenational", "scope": "international", "name": "The National", "rss": "https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml", "site": "https://www.thenationalnews.com", "kind": "commercial", "regions": ["middle-east"], "beats": ["general", "business"], "blurb": "Abu Dhabi-owned English daily. Gulf news, business and world." },
     { "id": "egyptindependent", "scope": "international", "name": "Egypt Independent", "rss": "https://www.egyptindependent.com/feed/", "site": "https://www.egyptindependent.com", "kind": "commercial", "regions": ["middle-east", "africa"], "beats": ["general"], "blurb": "English edition of Egypt's Al-Masry Al-Youm." },
 
