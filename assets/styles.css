@@ -3194,9 +3194,10 @@ html:has(#newsGrid) { overscroll-behavior-x: none; }
 /* On phones the categories are one swipeable row rather than four wrapped
    ones: pinned, four rows would take a quarter of the screen. Centred when
    they fit; `safe` keeps the first button reachable when they don't. Tabs
-   get a finger-sized hit area. */
+   get a finger-sized hit area, and bigger text: at 10px they had to be held
+   too close to read in the installed app (2026-12-06). */
 @media (max-width:720px) {
-  .tickerScopeBtn { flex: none; padding: 7px 8px; }
+  .tickerScopeBtn { flex: none; padding: 7px 10px; font-size: 12.5px; }
 }
 
 
