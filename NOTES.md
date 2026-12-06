@@ -953,3 +953,22 @@ Record per docs/ops-monitoring-checklist.md. Checker: Claude.
   Left untouched: releasing is Mike's step.
 
 Pick up next: re-run check-feeds mid-December.
+
+## 2026-12-06 — Digest, monthly check-in, widget 1.5 out, bigger news tabs
+
+- Feed digest: Arab News dropped (403 to Worker IPs under both user agents),
+  recorded in `_meta.excluded`; Balkan Insight's timeouts didn't reproduce, kept.
+- December monthly check-in: headers/CSP, robots, security.txt, weather/geo
+  APIs, board 148/148, quotes, legal dates, deploy history all fine. Rollback
+  drill not re-run.
+- Widget app 1.5 released (beta then prod). wrangler 4.171.0 came out mid-day;
+  the deploy check reads the **global** wrangler, so `npm install -g` it.
+- Ticker on Mike's 4x2 widget never advances under Smart Launcher; it flips
+  fine on the emulator's Pixel launcher. To-do added (tap-to-step proposed).
+  Reinstalling (uninstall first) wiped the app's settings, which is expected.
+- Mike sees an occasional Wait/Close (not responding) popup; app not yet
+  identified. If it is ours, read the ANR record over USB.
+- News category tabs: 10px to 12.5px at phone width; deployed.
+- Desktop Electron widget (#pcqla) dropped: Mike no longer needs it.
+
+Next: the ticker fix, and the Android full-app mock-up (#r548t).
