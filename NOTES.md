@@ -964,11 +964,11 @@ Pick up next: re-run check-feeds mid-December.
 - Widget app 1.5 released (beta then prod). wrangler 4.171.0 came out mid-day;
   the deploy check reads the **global** wrangler, so `npm install -g` it.
 - Ticker on Mike's 4x2 widget never advances under Smart Launcher; it flips
-  fine on the emulator's Pixel launcher. To-do added (tap-to-step proposed).
+  fine on the emulator's Pixel launcher. Mike chose to leave it (to-do dropped).
   Reinstalling (uninstall first) wiped the app's settings, which is expected.
 - Mike sees an occasional Wait/Close (not responding) popup; app not yet
   identified. If it is ours, read the ANR record over USB.
 - News category tabs: 10px to 12.5px at phone width; deployed.
 - Desktop Electron widget (#pcqla) dropped: Mike no longer needs it.
 
-Next: the ticker fix, and the Android full-app mock-up (#r548t).
+Next: the Android full-app mock-up (#r548t).
