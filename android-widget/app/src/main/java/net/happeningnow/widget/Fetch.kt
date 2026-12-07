@@ -167,7 +167,10 @@ object Fetch {
     }
 
     private fun parseFeed(xml: String, source: String): List<JSONObject> =
-        ITEM.findAll(xml).take(8).mapNotNull { m ->
+        // Every item, not the first few: some feeds aren't in date order. Taking
+        // 8 before sorting showed the Guardian's world feed as one fresh story
+        // and three from days before (2026-12-07). The site proxy sends at most 30.
+        ITEM.findAll(xml).mapNotNull { m ->
             val block = m.value
             val title = tag(block, "title")?.let(::clean).orEmpty()
             val link = tag(block, "link")?.let(::clean)?.takeIf { it.startsWith("http") }
