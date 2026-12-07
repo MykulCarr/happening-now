@@ -4,11 +4,13 @@ Read by the Projects Dashboard's sync and used to rank what to work on next.
 Only the `key: value` lines below are parsed; prose around them is ignored, so
 write freely.
 
-updated: 2026-12-06
+updated: 2026-12-07
 health: ok
-next: react to the full Android app mock-up (docs/android-full-app-mockup/proposal.html, #r548t); re-run check-feeds mid-December; drop the old android-widget/keystore.properties fallback; if the Wait/Close (not responding) popup names the widget app, read the ANR record over USB
+next: deploy the newest-first feed sort (beta, then prod); react to the full Android app mock-up (docs/android-full-app-mockup/proposal.html, #r548t); re-run check-feeds mid-December; drop the old android-widget/keystore.properties fallback; if the Wait/Close (not responding) popup names the widget app, read the ANR record over USB
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
+
+2026-12-07: news cards now sort each feed newest-first before taking the top N (Guardian World, ABC, CBC, ScienceDaily listed days-old stories near the top). Freshness sweep: ESA, Black Vault, Sci.News, Roads & Kingdoms, Paris Review post slowly but are not broken.
 
 2026-12-06: widget app 1.5 released (tablet two-column Today layout, reader Home-button fix) and Arab News removal deployed; wrangler 4.171.0.
 

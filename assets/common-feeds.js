@@ -373,10 +373,23 @@
             // keep showing months-old headlines as if they were current. Undated
             // items are kept; we can't tell they're old.
             const cutoff = Date.now() - MAX_ITEM_AGE_MS;
+            const itemTime = it => Date.parse(firstText(it, "pubDate", "updated", "published", "dc:date").trim());
             items = items.filter(it => {
-              const t = Date.parse(firstText(it, "pubDate", "updated", "published", "dc:date").trim());
+              const t = itemTime(it);
               return Number.isNaN(t) || t >= cutoff;
             });
+
+            // Newest first, before taking the first `limit`. Not every feed is
+            // in date order: Guardian World, ABC News, CBC and ScienceDaily
+            // put days-old (CBC: year-old) stories near the top (sweep of
+            // 2026-12-07), so a card showed them as if current while fresher
+            // ones sat below the cut. Undated items sort last; the sort is
+            // stable, so an all-undated feed keeps its own order.
+            const stamp = new Map(items.map(it => {
+              const t = itemTime(it);
+              return [it, Number.isNaN(t) ? -Infinity : t];
+            }));
+            items.sort((a, b) => (stamp.get(b) > stamp.get(a)) - (stamp.get(b) < stamp.get(a)));
 
             const result = annotateNewsItems(items.slice(0, limit).map(it => {
               const title = (firstText(it, "title", "dc:title") || "Untitled").trim();
