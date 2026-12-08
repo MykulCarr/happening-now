@@ -6,11 +6,11 @@ write freely.
 
 updated: 2026-12-07
 health: ok
-next: re-run check-feeds mid-December; if the Wait/Close (not responding) popup names the widget app, read the ANR record over USB
+next: re-run check-feeds mid-December
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
-2026-12-07 (later): WFPL, WUNC and NHPR recovered; Buffalo Rising dropped (SiteGround captcha wall). Old keystore fallback removed. Beta and production redeployed. Widget build moved to Gradle 9.7.1 (release build verified, same signing key). The full Android app idea (#r548t) is declined: the site plus the widget is enough.
+2026-12-07 (later): WFPL, WUNC and NHPR recovered; Buffalo Rising dropped (SiteGround captcha wall). Old keystore fallback removed. Beta and production redeployed. Widget build moved to Gradle 9.7.1 (release build verified, same signing key). The full Android app idea (#r548t) is declined: the site plus the widget is enough. The phone's not-responding popup was Outlook and OneDrive, not the widget app.
 
 2026-12-07: widget app 1.6 and the site deployed with newest-first feed sorting. News cards now sort each feed newest-first before taking the top N (Guardian World, ABC, CBC, ScienceDaily listed days-old stories near the top). Freshness sweep: ESA, Black Vault, Sci.News, Roads & Kingdoms, Paris Review post slowly but are not broken.
 
