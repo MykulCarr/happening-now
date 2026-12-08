@@ -972,3 +972,20 @@ Pick up next: re-run check-feeds mid-December.
 - Desktop Electron widget (#pcqla) dropped: Mike no longer needs it.
 
 Next: the Android full-app mock-up (#r548t).
+
+## 2026-12-07 (evening): feeds, keystore, Gradle, decisions
+
+- Re-probed the four 502ing local feeds: WFPL, WUNC and NHPR recovered (fresh
+  items through the proxy). Buffalo Rising is behind a SiteGround captcha wall
+  even from home, so it was dropped; Buffalo keeps Investigative Post, WIVB,
+  WKBW. Coverage now 122 cities, 295 feeds.
+- Newest-first feed sort deployed to beta, then production (verified live).
+- Old `android-widget/keystore.properties` fallback removed from the build and
+  release script, and the file deleted; signing reads only `~/.secrets/news-pages/`.
+- Widget build moved to Gradle 9.7.1 (Android Studio's upgrade). Release build
+  works and is signed with the same key. Warnings: Gradle 10 deprecations and
+  R8 not knowing Kotlin 2.2 metadata; both go away with a newer AGP than 8.9.1.
+- Decisions: the full Android app (#r548t) is declined; site plus widget is
+  enough. The not-responding popup was Outlook and OneDrive, not the widget.
+
+Next: re-run check-feeds mid-December.
