@@ -37,9 +37,8 @@ its `versionCode` is higher than their own.
 
 Signing needs `~/.secrets/news-pages/keystore.properties` (`storeFile`,
 `storePassword`, `keyAlias`, `keyPassword`) and the key file it points to,
-`~/.secrets/news-pages/happening-now-widget.jks`. Until the next release the
-build still falls back to the old git-ignored `android-widget/keystore.properties`
-(moved 2026-12-03); copies of both are in LastPass. **Neither is in git. Lose the key
+`~/.secrets/news-pages/happening-now-widget.jks` (moved there 2026-12-03);
+copies of both are in LastPass. **Neither is in git. Lose the key
 and no installed copy can ever be updated**, only uninstalled and replaced.
 
 ## How settings get in

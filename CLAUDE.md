@@ -98,9 +98,9 @@ runbook and an ops monitoring checklist in `docs/`. Treat changes accordingly.
   and `version.json` live in `assets/widget-app/`, written there by
   `scripts/release-widget.ps1` and committed on purpose (a deploy from a fresh
   clone must ship the same file; the signing key is not in the repo: it and
-  its `keystore.properties` live in `~/.secrets/news-pages/`, read first by
-  `android-widget/app/build.gradle.kts`, with the old git-ignored
-  `android-widget/keystore.properties` as a one-release fallback). The
+  its `keystore.properties` live in `~/.secrets/news-pages/`, read by
+  `android-widget/app/build.gradle.kts`; the old in-repo fallback was
+  dropped 2026-12-07). The
   service worker skips that folder. Launched 2026-11-15. The holding
   mechanism it used is still there for the next thing: anything listed in
   `$unreleased` in `scripts/stage-public-assets.ps1` is stripped by

@@ -2179,12 +2179,6 @@
         },
         "entries": [
           {
-            "name": "Buffalo Rising",
-            "rss": "https://www.buffalorising.com/feed/",
-            "site": "https://www.buffalorising.com",
-            "type": "community"
-          },
-          {
             "name": "Investigative Post",
             "rss": "https://www.investigativepost.org/feed/",
             "site": "https://www.investigativepost.org",
