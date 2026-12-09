@@ -1401,8 +1401,11 @@ button.hn-nav-link {
   font-size: 9px;
 }
 
+/* Still a step below the page links, but readable in the menu. */
 .hn-mobile-nav .hn-nav-link.hn-nav-action {
-  font-size: 10px;
+  display: flex;
+  gap: 7px;
+  font-size: 13px;
 }
 
 .hn-nav-link:hover {
@@ -1569,9 +1572,30 @@ header#topbar {
   border-radius: 4px;
 }
 
-.hn-nav-section .hn-settings-link,
-.hn-mobile-nav .hn-settings-link {
-  font-size: 22.75px;
+/* Desktop: "⚙ SETTINGS" as a word like the other page links, with a gear
+   about the height of the letters. The phone menu keeps the larger gear
+   alone. (2026-12-09) */
+.hn-nav-section .hn-settings-link {
+  gap: 5px;
+  font-size: 13px;
+  opacity: 1;
+}
+
+.hn-nav-section .hn-settings-gear {
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* In the phone menu every entry is a word; the gear sits beside it. */
+.hn-mobile-nav .hn-nav-link.hn-settings-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+}
+
+.hn-mobile-nav .hn-settings-gear {
+  font-size: 13px;
   line-height: 1;
 }
 
@@ -1618,6 +1642,24 @@ header#topbar {
   max-width: 340px;
   padding: 0 0 0 16px;
   margin-left: auto;
+}
+
+/* Laptop widths: centred over the whole bar, the clock landed on top of the
+   page links below about 1400px (seen 2026-12-09 at 1024-1366). There it
+   sits in line between the links and the weather instead, and below 1120px,
+   where the row has no room for it, it steps aside. */
+@media (min-width: 981px) and (max-width: 1439px) {
+  .hn-time-section {
+    position: static;
+    transform: none;
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 981px) and (max-width: 1119px) {
+  .hn-time-section {
+    display: none;
+  }
 }
 
 .hn-search {
@@ -2034,36 +2076,43 @@ header#topbar>.infoBar .infoBarRight {
     display: none !important;
   }
 
-  /* Adjust row for mobile layout */
+  /* Phone header, like an app bar: menu on the left, the name with the time
+     and date on a line beneath it, weather on the right. It used to be four
+     columns side by side, which wrapped the name onto two lines and pushed
+     the weather against the edge. */
   .hn-rowTop {
-    display: flex;
-    gap: 0;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    grid-template-rows: 1fr 1fr;
+    column-gap: 4px;
     width: 100%;
     max-width: 100%;
     margin: 0;
     padding: 0;
     height: 70px;
     align-items: center;
-    justify-content: space-between;
   }
+
+  .hn-hamburger { grid-column: 1; grid-row: 1 / 3; }
+  .hn-host-weather { grid-column: 3; grid-row: 1 / 3; }
 
   /* Brand: Left section */
   .hn-brand {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 0px;
-    padding: 2px 2px;
+    justify-content: flex-start;
+    padding: 0 0 1px;
     text-decoration: none !important;
     color: #4ade80;
     border-radius: 0;
     background: transparent;
-    height: 100%;
+    height: auto;
     border-right: none;
-    flex: 0 0 auto;
-    min-width: auto;
-    white-space: normal;
+    min-width: 0;
+    white-space: nowrap;
     width: auto;
   }
 
@@ -2072,58 +2121,55 @@ header#topbar>.infoBar .infoBarRight {
   }
 
   .hn-title {
-    font-size: 13px;
+    font-size: 17px;
     font-weight: 900;
-    text-align: center;
     line-height: 1.1;
-    word-wrap: break-word;
-    max-width: 100px;
+    max-width: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
     text-decoration: none !important;
-    letter-spacing: -0.4px;
+    letter-spacing: 0;
     color: #4ade80;
   }
 
-  /* Time display: vertical on mobile with date below */
+  /* Time and date: one small line under the name. */
   .hn-time-section {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-    flex-direction: column;
-    padding: 2px 0px;
-    height: 100%;
+    justify-content: flex-start;
+    padding: 2px 0 0;
+    height: auto;
     border-right: none;
-    flex: 0 0 auto;
     position: static;
     transform: none;
     min-width: 0;
-    margin: 0 auto 0 8px;
+    margin: 0;
   }
 
   .hn-time-display {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    gap: 0px;
-    width: 100%;
-  }
-
-  .hn-time-display .time-value {
-    font-size: 16px;
-    font-weight: 900;
-    line-height: 1.0;
-    letter-spacing: -0.5px;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 7px;
     white-space: nowrap;
   }
 
+  .hn-time-display .time-value {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0;
+  }
+
   .hn-time-display .time-date {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
     font-weight: 600;
-    line-height: 1.0;
-    margin-top: 0px;
+    line-height: 1.1;
+    margin-top: 0;
   }
 
   /* Search: hide on tiny mobile */
@@ -2138,10 +2184,10 @@ header#topbar>.infoBar .infoBarRight {
     align-items: center;
     justify-content: center;
     height: 100%;
-    flex: 0 1 auto;
     border-left: none;
-    margin-left: auto;
-    max-width: 110px;
+    margin: 0;
+    padding-right: 12px !important;
+    max-width: 130px;
     overflow: hidden;
   }
 
@@ -2212,10 +2258,10 @@ header#topbar>.infoBar .infoBarRight {
   /* Mobile menu styles */
   .hn-mobile-menu {
     position: fixed;
-    top: 56px;
+    top: 70px; /* the phone bar's height, so the menu opens below it */
     left: 0;
     right: 0;
-    max-height: calc(100vh - 56px);
+    max-height: calc(100vh - 70px);
     overflow-y: auto;
     background: var(--panel);
     border-bottom: 1px solid var(--border);

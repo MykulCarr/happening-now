@@ -29,7 +29,7 @@
       navLinkHtml('news', '/', 'NEWS') +
       navLinkHtml('weather', '/weather', 'WEATHER') +
       navLinkHtml('stocks', '/markets', 'MARKETS') +
-      '<a href="/settings" class="hn-nav-link hn-settings-link" title="Settings" aria-label="Settings">⚙️</a>' +
+      '<a href="/settings" class="hn-nav-link hn-settings-link" title="Settings" aria-label="Settings"><span class="hn-settings-gear" aria-hidden="true">⚙️</span><span class="hn-settings-word">SETTINGS</span></a>' +
       '<button type="button" class="hn-nav-link hn-nav-action hn-location-nav-btn" aria-label="Change location"><span class="hn-nav-action-icon" aria-hidden="true">📍</span> LOCATION</button>';
     mount.innerHTML = `
       <div class="hn-inner">
@@ -120,28 +120,24 @@
     root.style.setProperty('--hn-separator-pad', `${finalPad.toFixed(2)}px`);
   }
 
+  // Highlight the link for the page being shown. Matched by each link's
+  // data-nav-key, not its href: the links became clean paths ("/weather",
+  // "/") on 2026-09-21, which no longer equal the page names ("weather",
+  // "index"), and the highlight had quietly stopped working since.
+  const PAGE_TO_NAV_KEY = { index: 'news', weather: 'weather', markets: 'stocks', stocks: 'stocks' };
   function setActiveNav(pathname = window.location.pathname) {
     const currentPage = normalizePageFromPath(pathname);
-    
-    // Find all nav links (regular ones)
-    const navLinksLocal = mount.querySelectorAll('.hn-nav-link:not(.hn-settings-link)');
-    navLinksLocal.forEach(link => {
-      const href = (link.getAttribute('href') || '').trim().toLowerCase();
-      const normalizedHref = href.replace(/\.html$/i, '');
-      
-      // Match if normalized values are equal OR both resolve to index
-      const isActive = normalizedHref === currentPage || 
-                       (normalizedHref === 'index' && (currentPage === 'index' || currentPage === ''));
-      
-      link.classList.toggle('active', isActive);
+    const key = PAGE_TO_NAV_KEY[currentPage];
+    mount.querySelectorAll('.hn-nav-link[data-nav-key]').forEach(link => {
+      const on = link.dataset.navKey === key;
+      link.classList.toggle('active', on);
+      if (on) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
     });
-
-    // Handle settings link separately
-    const settingsLinkLocal = mount.querySelector('.hn-settings-link');
-    if (settingsLinkLocal) {
-      const isSettingsActive = currentPage === 'settings';
-      settingsLinkLocal.classList.toggle('active', isSettingsActive);
-    }
+    mount.querySelectorAll('.hn-settings-link').forEach(link => {
+      const on = currentPage === 'settings';
+      link.classList.toggle('active', on);
+      if (on) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+    });
   }
 
   // Mobile menu functionality
