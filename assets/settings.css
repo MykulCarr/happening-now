@@ -820,6 +820,14 @@
   opacity: 1;
 }
 
+/* Switched-off controls (file sync in Firefox and Safari, say) must look
+   switched off, not just ignore the tap. */
+.settingsLayout .btn:disabled,
+.settingsLayout .toggleSwitch:has(.toggleInput:disabled) {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
 /* A sync section's state beside its menu entry. The desktop menu is too
    narrow for the word, so there it is a dot (green on, amber look at it,
    grey off) with the word as its hover hint; the phone menu shows the word. */

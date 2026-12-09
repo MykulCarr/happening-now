@@ -286,8 +286,9 @@
     const s = await state();
 
     if (!s.supported) {
-      setNote("This browser (Firefox and Safari are like this) can't keep a file up to date by itself. Use Save backup file above to back up, or a transfer link to move your settings to another browser.", "muted", "Chrome only");
-      [ui.choose, ui.open, ui.now, ui.restore, ui.stop].forEach(b => { if (b) b.disabled = true; });
+      setNote("This browser (Firefox and Safari are like this) can't keep a file up to date by itself, so everything here is switched off. To keep devices the same, use Sync across devices; to back up or move settings by hand, use Backup & transfer.", "muted", "Chrome only");
+      // The switches too: flipping them here would change nothing.
+      [ui.choose, ui.open, ui.now, ui.restore, ui.stop, ui.autoWrite, ui.autoRestore].forEach(b => { if (b) b.disabled = true; });
       return;
     }
 
