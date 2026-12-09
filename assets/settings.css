@@ -1445,12 +1445,32 @@
   font-size: 14px;
 }
 
-/* Categories: the tab-order list under the picker, compact on desktop to
-   match it (faint row lines, 32px arrows; phones keep 44px). */
+/* Categories: the tab order, as a row of pills that wraps, read left to
+   right like the news page's tab bar (it used to be one tall row per tab). */
 .topicGrid + .sourceCardHint { margin-top: 16px; }
-@media (min-width: 761px) {
-  .topicOrder { gap: 0; }
-  .topicOrder li { padding: 3px 0; border-bottom: 1px solid rgba(127, 127, 127, .16); font-size: 14px; }
-  .topicOrder li:last-child { border-bottom: 0; }
-  .topicOrder button { min-width: 32px; min-height: 32px; }
+.topicOrder {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.topicOrder li {
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid rgba(127, 127, 127, .28);
+  border-radius: 8px;
+  background: rgba(127, 127, 127, .06);
+  font-size: 13px;
+}
+.topicOrder .topicEmoji { font-size: 15px; }
+.topicOrder .topicOrderName { flex: none; padding-right: 2px; }
+.topicOrder button {
+  min-width: 28px;
+  min-height: 28px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.topicOrder button:not(:disabled):hover { background: rgba(127, 127, 127, .2); }
+@media (pointer: coarse) {
+  .topicOrder button { min-width: 40px; min-height: 40px; } /* finger-sized */
 }

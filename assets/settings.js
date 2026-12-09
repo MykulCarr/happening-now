@@ -705,10 +705,12 @@
       ids.forEach((id, i) => {
         const t = byId.get(id);
         const li = document.createElement("li");
-        li.innerHTML = `<span class="topicEmoji">${escapeHtmlSafe(t.emoji)}</span>
+        // Laid out left to right like the news page's tab bar, so the arrows
+        // point the way the tab moves.
+        li.innerHTML = `<button type="button" data-dir="-1" aria-label="Move ${escapeHtmlSafe(t.label)} earlier" ${i === 0 ? "disabled" : ""}>◀</button>
+          <span class="topicEmoji">${escapeHtmlSafe(t.emoji)}</span>
           <span class="topicOrderName">${escapeHtmlSafe(t.label)}</span>
-          <button type="button" data-dir="-1" aria-label="Move ${escapeHtmlSafe(t.label)} earlier" ${i === 0 ? "disabled" : ""}>▲</button>
-          <button type="button" data-dir="1" aria-label="Move ${escapeHtmlSafe(t.label)} later" ${i === ids.length - 1 ? "disabled" : ""}>▼</button>`;
+          <button type="button" data-dir="1" aria-label="Move ${escapeHtmlSafe(t.label)} later" ${i === ids.length - 1 ? "disabled" : ""}>▶</button>`;
         li.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
           const order = [...ids];
           const j = i + Number(btn.dataset.dir);
