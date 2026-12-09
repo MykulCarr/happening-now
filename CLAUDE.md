@@ -198,6 +198,12 @@ Two traps that both produce confident, wrong answers:
   silently never reaches production.
 - **`sw.js` and `.well-known/security.txt` contain placeholders** (`__BUILD_ID__`,
   `__EXPIRES__`) that are substituted at stage time. Don't "fix" them in source.
+- **Page assets are stamped with the build id at stage time (2026-12-09).**
+  `stage-public-assets.ps1` turns `assets/common.js` into
+  `assets/common.js?v=<build>` in every staged page, so a browser holding an
+  hour-cached old file can't mix it with a new page script (that blanked the
+  Weather forecasts once). Source HTML stays unstamped; `sw.js` stores the
+  files without `?v`. A script one page adds at run time is not stamped.
 - **`/v1/rss/raw` identifies honestly first, then retries as Chrome.** It
   used to send only a Chrome User-Agent, and on 2026-10-18 that was what got
   39 feeds blocked: the WordPress-hosted nonprofits (Texas Tribune,

@@ -126,8 +126,16 @@ self.addEventListener('fetch', (event) => {
 // added a new copy that was never read again: about 4 MB per page view,
 // growing until the next deploy. Stored without it, a feed's newest copy
 // replaces the last, and is still there to show when the reader is offline.
+//
+// Page assets carry the build id (?v=<build>, stamped at deploy) so a browser
+// never mixes old and new files. Stored without it, they match the
+// precached copies above and replace them, one copy per file.
 function cacheKey(request) {
   const url = new URL(request.url);
+  if (url.pathname.startsWith('/assets/') && url.searchParams.has('v')) {
+    url.searchParams.delete('v');
+    return url.toString();
+  }
   const feed = url.pathname === '/v1/rss/raw' && url.searchParams.get('url');
   if (!feed || !feed.includes('_hn=')) return request;
   try {

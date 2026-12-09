@@ -109,6 +109,18 @@ if (Test-Path $stagedSw) {
   (Get-Content -Path $stagedSw -Raw).Replace("__BUILD_ID__", $buildId) | Set-Content -Path $stagedSw -Encoding UTF8
 }
 
+# Stamp every page's own scripts and stylesheets with the build id
+# (assets/common.js -> assets/common.js?v=<build>). Assets are cached by
+# address for an hour, so without it a browser could run a new page script
+# against an old common.js after a deploy; on 2026-12-09 that blanked the
+# Weather forecasts. A link that already carries a ?query is left alone.
+$assetRef = '((?:src|href)="/?assets/[^"?#]+\.(?:js|css))"'
+Get-ChildItem -Path $target -Filter *.html | ForEach-Object {
+  $html = [System.IO.File]::ReadAllText($_.FullName)
+  $stamped = [regex]::Replace($html, $assetRef, ('$1?v=' + $buildId + '"'))
+  if ($stamped -ne $html) { [System.IO.File]::WriteAllText($_.FullName, $stamped) }
+}
+
 # Auto-renew the security.txt Expires field on every deploy. RFC 9116 requires
 # a future date; rather than hand-manage it once a year, set it to midnight
 # UTC one year from today on each stage. As long as we deploy at least
