@@ -6,7 +6,7 @@ write freely.
 
 updated: 2026-12-09
 health: ok
-next: nothing open in TODO; watch the first deploys with stamped asset links (assets/x.js?v=<build>) for anything that fails to load
+next: trim the three files over 1,500 lines (styles.css, weather.js, settings.css) when next touched; check-file-sizes.mjs runs monthly
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
