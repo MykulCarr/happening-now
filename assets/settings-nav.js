@@ -53,6 +53,27 @@
   // Labels go in as text, not HTML.
   allSections.forEach((s) => { navList.querySelector(`[data-goto="${s.name}"]`).textContent = s.label; });
 
+  // A section whose status panel carries data-badge (the three sync
+  // sections) shows that one word beside its menu entry, so their states
+  // can be seen together. The panels' own scripts keep it current.
+  function paintBadges(){
+    allSections.forEach((s) => {
+      const panel = s.el.querySelector("[data-badge]");
+      const item = navList.querySelector(`[data-goto="${s.name}"]`);
+      let badge = item.querySelector(".navBadge");
+      if(!panel){ badge?.remove(); return; }
+      if(!badge){ badge = document.createElement("span"); badge.className = "navBadge"; item.appendChild(badge); }
+      // Only on a real change: the observer below must not hear its own writes.
+      if(badge.textContent !== panel.dataset.badge){ badge.textContent = panel.dataset.badge; badge.title = panel.dataset.badge; }
+      const tone = panel.dataset.tone || "muted";
+      if(badge.dataset.tone !== tone) badge.dataset.tone = tone;
+    });
+  }
+  paintBadges();
+  // Watch the sections, not the menu, so painting a badge never re-triggers it.
+  const watch = new MutationObserver(paintBadges);
+  allSections.forEach((s) => watch.observe(s.el, { subtree: true, attributes: true, attributeFilter: ["data-badge", "data-tone"] }));
+
   function refreshAvailability(){
     if(layout.classList.contains("isSearching")) return; // the search owns the menu while it is in use
     allSections.forEach((s) => { navList.querySelector(`[data-goto="${s.name}"]`).hidden = !available(s); });

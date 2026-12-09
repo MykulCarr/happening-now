@@ -29,18 +29,30 @@
 
   const settings = () => App.normalizeConfig(App.cfg);
   const fingerprint = (text) => { let h = 5381; for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0; return h.toString(36); };
+  // { at, sig, file, linkAt, loadedAt, loadedFrom }: the last backup saved
+  // (when, what it held, its file name), the last transfer link made, and the
+  // last settings loaded here from a file or link.
   const remembered = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const remember = (p) => { try { localStorage.setItem(KEY, JSON.stringify({ ...remembered(), ...p })); } catch { /* private window */ } };
 
   // ---- status line ----------------------------------------------------------
   function showStatus(message) {
     const last = remembered();
     const changed = last.sig && last.sig !== fingerprint(JSON.stringify(settings()));
-    const when = last.at ? new Date(last.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+    const fmt = (t) => new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    const file = last.file ? ` (${last.file})` : "";
+    const extra = [
+      last.linkAt ? `Last transfer link made: ${fmt(last.linkAt)}.` : "",
+      last.loadedAt ? `Last loaded here from a ${last.loadedFrom || "file"}: ${fmt(last.loadedAt)}.` : "",
+    ].filter(Boolean).join(" ");
     ui.status.textContent = message
-      || (!last.at ? "No backup saved from this browser yet."
-        : changed ? `Your settings have changed since your last backup (${when}).`
-          : `Backed up ${when}. Nothing has changed since.`);
+      || [(!last.at ? "No backup saved from this browser yet."
+        : changed ? `Your settings have changed since your last backup, ${fmt(last.at)}${file}.`
+          : `Backed up ${fmt(last.at)}${file}. Nothing has changed since.`), extra].filter(Boolean).join(" ");
     ui.status.className = `syncStatusPanel is-${message ? "ok" : changed || !last.at ? "warn" : "ok"}`;
+    // Shown beside this section in the Settings menu.
+    Object.assign(ui.status.dataset, !last.at ? { badge: "None yet", tone: "warn" }
+      : changed ? { badge: "Changed", tone: "warn" } : { badge: "Saved", tone: "ok" });
   }
   window.addEventListener("hn:config-saved", () => showStatus());
 
@@ -60,6 +72,7 @@
     const incoming = App.normalizeConfig(raw);
     if (!confirm(`Replace this browser's settings with the ones from that ${from}?\n\n${describe(incoming)}\n\nOnly continue if the ${from} is one you made yourself.`)) return;
     App.saveConfig(incoming);
+    remember({ loadedAt: Date.now(), loadedFrom: from });
     location.reload(); // every control on the page re-reads the new settings
   }
 
@@ -74,7 +87,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), sig: fingerprint(JSON.stringify(settings())) })); } catch { /* private window */ }
+    remember({ at: Date.now(), sig: fingerprint(JSON.stringify(settings())), file: a.download });
     showStatus();
   });
 
@@ -117,6 +130,8 @@
     ui.box.style.display = "";
     ui.share.style.display = typeof navigator.share === "function" ? "" : "none";
     ui.link.select();
+    remember({ linkAt: Date.now() });
+    showStatus();
   });
   ui.copy.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(ui.link.value); showStatus("Link copied. Open it in the other browser."); }

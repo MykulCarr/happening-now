@@ -273,10 +273,12 @@
 
   const hasUi = !!(ui.status && ui.choose);
 
-  function setNote(msg, kind = "default") {
+  // badge: the one-word state the Settings menu shows beside this section.
+  function setNote(msg, kind = "default", badge) {
     if (!ui.status) return;
     ui.status.textContent = msg;
     ui.status.className = `syncStatusPanel is-${kind}`;
+    if (badge) Object.assign(ui.status.dataset, { badge, tone: kind });
   }
 
   async function renderUi() {
@@ -284,7 +286,7 @@
     const s = await state();
 
     if (!s.supported) {
-      setNote("This browser (Firefox and Safari are like this) can't keep a file up to date by itself. Use Save backup file above to back up, or a transfer link to move your settings to another browser.", "muted");
+      setNote("This browser (Firefox and Safari are like this) can't keep a file up to date by itself. Use Save backup file above to back up, or a transfer link to move your settings to another browser.", "muted", "Chrome only");
       [ui.choose, ui.open, ui.now, ui.restore, ui.stop].forEach(b => { if (b) b.disabled = true; });
       return;
     }
@@ -295,19 +297,23 @@
     if (ui.autoRestore) ui.autoRestore.checked = s.autoRestore;
 
     if (!s.connected) {
-      setNote("Not syncing. \"New sync file…\" writes your settings to a file you name and keeps it up to date. \"Use existing file…\" reconnects to one you already have — it reads that file, never overwrites it.");
+      setNote("Not syncing. \"New sync file…\" writes your settings to a file you name and keeps it up to date. \"Use existing file…\" reconnects to one you already have — it reads that file, never overwrites it.", "muted", "Off");
       return;
     }
+    // The file's name and when it was last written show in every state.
+    // Browsers never tell a page which folder a picked file is in.
+    const written = s.lastSync
+      ? `Last written ${new Date(s.lastSync).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}.`
+      : "Not written yet.";
     if (s.paused) {
-      setNote(`Paused — ${s.fileName} holds settings that aren't the ones loaded here. Restore from file to load them, or Sync now to overwrite them with what's on screen.`, "warn");
+      setNote(`Paused: ${s.fileName} holds settings that aren't the ones loaded here. ${written} Restore from file to load them, or Sync now to overwrite them with what's on screen.`, "warn", "Paused");
       return;
     }
     if (s.permission !== "granted") {
-      setNote(`Reconnect needed — click Sync now to let this browser write to ${s.fileName} again.`, "warn");
+      setNote(`Reconnect needed: click Sync now to let this browser write to ${s.fileName} again. ${written}`, "warn", "Reconnect");
       return;
     }
-    const when = s.lastSync ? new Date(s.lastSync).toLocaleString() : "not yet";
-    setNote(`Syncing to ${s.fileName}. Last written: ${when}.`, "ok");
+    setNote(`Syncing to ${s.fileName}. ${written}`, "ok", "On");
   }
 
   async function run(action, busyLabel) {

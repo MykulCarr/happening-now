@@ -6,11 +6,11 @@ write freely.
 
 updated: 2026-12-09
 health: ok
-next: Mike to try My order and synced pins on beta, then deploy to production; re-run check-feeds mid-December
+next: Mike to try My order, synced pins and the sync status on beta, then deploy to production; re-run check-feeds mid-December
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
-2026-12-09 (night): watchlist pins moved into the settings (cfg.stocks[i].pinned; the old jas_stock_pins_v1 key is folded in once and removed), so they sync and back up. The default sort is now My order: pinned first, then the Settings ↑/↓ order (was A–Z, which made the arrows do nothing). Today view and phone widget list pinned first too. On beta, not production yet.
+2026-12-09 (night): watchlist pins moved into the settings (cfg.stocks[i].pinned; the old jas_stock_pins_v1 key is folded in once and removed), so they sync and back up. The default sort is now My order: pinned first, then the Settings ↑/↓ order (was A–Z, which made the arrows do nothing). Today view and phone widget list pinned first too. Sync status: each sync panel says what it syncs with and when (file name and last written; last sent, received and checked; last backup file, link and load), and the Settings menu shows each sync section's state (dot on desktop, word on phone). On beta, not production yet.
 
 2026-12-09 (evening): Markets page on desktop is rows (watchlist + calendar, three movers side by side, news full width). Market strip picker is one toggle list in catalog order (no reorder; the strip always follows catalog order). Settings watchlist rows can pin. Then: strip picker condensed (7 a row on desktop), All / None on each strip group, World Currencies and News Categories, and World Currencies is a full-width grid with code and full name. Sync to a File and the About page now point two-computer users to Sync across devices; Settings footer no longer claims no server storage. Live on production.
 

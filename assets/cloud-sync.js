@@ -37,7 +37,9 @@
   const VIEW_STATE = ["newsScope", "newsTickerScope", "marketGroup"];
 
   // ---- what this browser remembers --------------------------------------------
-  // { code, rev, sig, at, dirty, paused, error }  — or { ended: true } once.
+  // { code, rev, sig, at, sentAt, gotAt, dirty, paused, error }  — or { ended: true } once.
+  // at = last contact with the server; sentAt / gotAt = last change sent
+  // from here / received from another device (shown in the status line).
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const write = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window */ } };
   const patch = (p) => write({ ...read(), ...p });
@@ -123,7 +125,7 @@
     if (!s.code || s.paused) return;
     const k = await keys(s.code);
     const r = await call({ op: "put", id: k.id, auth: k.auth, ...(await seal(k, lasting(App.cfg))) });
-    if (r.status === 200) patch({ rev: r.rev, sig: fingerprint(App.cfg), at: Date.now(), dirty: false, error: "" });
+    if (r.status === 200) patch({ rev: r.rev, sig: fingerprint(App.cfg), at: Date.now(), sentAt: Date.now(), dirty: false, error: "" });
     else patch({ dirty: true, error: r.error || "Couldn't reach the sync service." });
   }
 
@@ -140,6 +142,7 @@
     const changed = fingerprint(incoming) !== fingerprint(App.cfg);
     patch({ rev: r.rev, sig: fingerprint(incoming), at: Date.now(), dirty: false, error: "" });
     if (!changed) return "same";
+    patch({ gotAt: Date.now() });
     applying = true;
     App.saveConfig(incoming);
     applying = false;
@@ -193,7 +196,7 @@
     const incoming = withLocalView(await unseal(k, r.iv, r.data));
     const sources = (incoming.widgets || []).length, stocks = (incoming.stocks || []).length;
     if (!confirm(`Replace this browser's settings with your synced ones?\n\n${sources} news sources, ${stocks} watchlist stocks.\n\nFrom then on this browser stays in step with your other devices.`)) return false;
-    write({ code, rev: r.rev, sig: fingerprint(incoming), at: Date.now() });
+    write({ code, rev: r.rev, sig: fingerprint(incoming), at: Date.now(), gotAt: Date.now() });
     applying = true;
     App.saveConfig(incoming);
     applying = false;
@@ -222,16 +225,24 @@
     const state = s.code ? (s.paused ? "paused" : "on") : "off";
     section.dataset.state = state;
     for (const el of section.querySelectorAll("[data-when]")) el.style.display = el.dataset.when.split(" ").includes(state) ? "" : "none";
-    const when = s.at ? new Date(s.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-    const [text, kind] =
-      s.ended ? ["Sync has ended for this browser: your synced copy was deleted from another device, or went unused for six months. Your settings here are untouched.", "warn"]
-        : state === "off" ? ["Not syncing. Settings stay in this browser only.", "muted"]
-          : state === "paused" ? ["Paused: this browser's settings were reset. Choose which settings to keep.", "warn"]
-            : s.error ? [`Syncing, but the last attempt failed (${String(s.error).replace(/\.+$/, "")}). It will try again when a page next opens.`, "warn"]
-              : s.dirty ? ["Syncing. A change is waiting to be sent.", "ok"]
-                : [`Syncing. Last checked ${when}.`, "ok"];
+    const fmt = (t) => new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    // What went where and when. The code itself stays out of the status line:
+    // it is a password, and status lines end up in screenshots.
+    const times = [
+      s.sentAt ? `Last sent from this browser: ${fmt(s.sentAt)}.` : "Nothing sent from this browser yet.",
+      s.gotAt ? `Last change received: ${fmt(s.gotAt)}.` : "",
+      s.at ? `Last checked: ${fmt(s.at)}.` : "",
+    ].filter(Boolean).join(" ");
+    const [text, kind, badge] =
+      s.ended ? ["Sync has ended for this browser: your synced copy was deleted from another device, or went unused for six months. Your settings here are untouched.", "warn", "Ended"]
+        : state === "off" ? ["Not syncing. Settings stay in this browser only.", "muted", "Off"]
+          : state === "paused" ? ["Paused: this browser's settings were reset. Choose which settings to keep.", "warn", "Paused"]
+            : s.error ? [`Syncing, but the last attempt failed (${String(s.error).replace(/\.+$/, "")}). It will try again when a page next opens.`, "warn", "Failing"]
+              : s.dirty ? [`Syncing with your encrypted copy. A change is waiting to be sent. ${times}`, "ok", "On"]
+                : [`Syncing with your encrypted copy. ${times}`, "ok", "On"];
     $("cloudSyncStatus").textContent = text;
     $("cloudSyncStatus").className = `syncStatusPanel is-${kind}`;
+    Object.assign($("cloudSyncStatus").dataset, { badge, tone: kind }); // shown beside it in the Settings menu
     if (s.code) {
       $("cloudSyncCode").value = s.code;
       $("cloudSyncLink").value = `${location.origin}/settings#sync=${s.code}`;
