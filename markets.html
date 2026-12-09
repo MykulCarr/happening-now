@@ -134,24 +134,61 @@
     <!-- Market Indices Bar -->
     <section id="marketIndices" class="marketIndices" data-section="indices"><h2 class="marketIndicesLabel">Market Indices</h2>Loading indices...</section>
 
+    <!-- Desktop: watchlist beside the calendar, the three movers in one row,
+         news across the bottom. Phones stack them (order in markets.css). -->
     <section class="grid2">
-      <div class="card" data-section="watchlist">
-        <div class="cardHead stocksCardHeadRow">
-          <h2>Watchlist</h2>
-          <div class="stocksCardHeadActions">
-            <span id="lastUpdated" class="lastUpdated stocksLastUpdated"></span>
-            <select id="stocksSort" data-analytics="sort" class="select stocksSortSelect" aria-label="Sort watchlist">
-              <option value="pinned">Pinned first (A–Z)</option>
-              <option value="az">A–Z</option>
-              <option value="symbol">Symbol</option>
-            </select>
+      <div class="marketsRow">
+        <div class="card" data-section="watchlist">
+          <div class="cardHead stocksCardHeadRow">
+            <h2>Watchlist</h2>
+            <div class="stocksCardHeadActions">
+              <span id="lastUpdated" class="lastUpdated stocksLastUpdated"></span>
+              <select id="stocksSort" data-analytics="sort" class="select stocksSortSelect" aria-label="Sort watchlist">
+                <option value="pinned">Pinned first (A–Z)</option>
+                <option value="az">A–Z</option>
+                <option value="symbol">Symbol</option>
+              </select>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div id="stocksBody" class="stack">Loading…</div>
           </div>
         </div>
-        <div class="cardBody">
-          <div id="stocksBody" class="stack">Loading…</div>
+        <div class="card" data-section="econCalendar">
+          <div class="cardHead">
+            <h2>Economic Calendar</h2>
+          </div>
+          <div class="cardBody">
+            <div id="economicCalendar" class="stack">Loading…</div>
+          </div>
         </div>
       </div>
-
+      <div class="marketsRow">
+        <div class="card" data-section="gainers">
+          <div class="cardHead">
+            <h2>Top Gainers <span id="gainersSourceTag" class="dataSourceTag">Source: Loading</span></h2>
+          </div>
+          <div class="cardBody">
+            <div id="topGainers" class="stack">Loading…</div>
+          </div>
+        </div>
+        <div class="card" data-section="losers">
+          <div class="cardHead">
+            <h2>Top Losers <span id="losersSourceTag" class="dataSourceTag">Source: Loading</span></h2>
+          </div>
+          <div class="cardBody">
+            <div id="topLosers" class="stack">Loading…</div>
+          </div>
+        </div>
+        <div class="card" data-section="trending">
+          <div class="cardHead">
+            <h2>Trending Stocks <span id="moversSourceTag" class="dataSourceTag">Source: Loading</span></h2>
+          </div>
+          <div class="cardBody">
+            <div id="trendingStocks" class="stack">Loading…</div>
+          </div>
+        </div>
+      </div>
       <div class="card stocksNewsCard" data-section="news">
         <div class="cardHead stocksCardHeadRow">
           <h2>Market News</h2>
@@ -167,42 +204,6 @@
         </div>
         <div class="cardBody">
           <div id="stocksNews" class="stack">Loading…………</div>
-        </div>
-      </div>
-
-      <div class="card" data-section="gainers">
-        <div class="cardHead">
-          <h2>Top Gainers <span id="gainersSourceTag" class="dataSourceTag">Source: Loading</span></h2>
-        </div>
-        <div class="cardBody">
-          <div id="topGainers" class="stack">Loading…</div>
-        </div>
-      </div>
-
-      <div class="card" data-section="losers">
-        <div class="cardHead">
-          <h2>Top Losers <span id="losersSourceTag" class="dataSourceTag">Source: Loading</span></h2>
-        </div>
-        <div class="cardBody">
-          <div id="topLosers" class="stack">Loading…</div>
-        </div>
-      </div>
-
-      <div class="card" data-section="trending">
-        <div class="cardHead">
-          <h2>Trending Stocks <span id="moversSourceTag" class="dataSourceTag">Source: Loading</span></h2>
-        </div>
-        <div class="cardBody">
-          <div id="trendingStocks" class="stack">Loading…</div>
-        </div>
-      </div>
-
-      <div class="card" data-section="econCalendar">
-        <div class="cardHead">
-          <h2>Economic Calendar</h2>
-        </div>
-        <div class="cardBody">
-          <div id="economicCalendar" class="stack">Loading…</div>
         </div>
       </div>
     </section>

@@ -4,20 +4,57 @@
    styles.css. Moving a rule between the two files changes the cascade order,
    so re-run the computed-style comparison when you do (see CLAUDE.md). */
 
+/* Desktop: rows of cards sharing the width evenly (flex, so a card hidden
+   in Settings > Page sections leaves no hole), news across the bottom. */
 .grid2 {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--gap);
 }
 
-
-@media (max-width:980px) {
-  .grid2 {
-    grid-template-columns: 1fr;
-  }
+.marketsRow {
+  display: flex;
+  gap: var(--gap);
+  align-items: stretch;
 }
 
-.grid2 > [data-section="watchlist"] { min-height: var(--reserve-watchlist, 0); }
+.marketsRow > .card {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Full width leaves room for headlines side by side. */
+#stocksNews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+  align-content: start;
+}
+
+#stocksNews > :not(.newsArticle) {
+  grid-column: 1 / -1;
+}
+
+/* Phones and narrow windows: one column, in the order the page had before
+   the desktop rows (news straight after the watchlist). */
+@media (max-width:980px) {
+  .marketsRow {
+    display: contents;
+  }
+
+  /* Otherwise the even-width share above squeezes their height to nothing. */
+  .marketsRow > .card {
+    flex: none;
+  }
+
+  [data-section="watchlist"] { order: 1; }
+  .grid2 > [data-section="news"] { order: 2; }
+  [data-section="gainers"] { order: 3; }
+  [data-section="losers"] { order: 4; }
+  [data-section="trending"] { order: 5; }
+  [data-section="econCalendar"] { order: 6; }
+}
+
+.grid2 [data-section="watchlist"] { min-height: var(--reserve-watchlist, 0); }
 .grid2 > [data-section="news"] { min-height: var(--reserve-news, 0); }
 
 /* ===== STOCKS PAGE STYLES ===== */

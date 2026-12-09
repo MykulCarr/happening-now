@@ -995,20 +995,31 @@
   border-top: 0;
 }
 
+/* Unpinned reads as a faint outline of the pin; pinned is full colour on
+   an orange wash, so the pinned rows stand out down the list. */
+.watchActions .watchPin {
+  filter: grayscale(1);
+  opacity: .4;
+}
+
+.watchActions .watchPin[aria-pressed="true"] {
+  filter: none;
+  opacity: 1;
+  background: rgba(234, 120, 30, .16);
+}
+
 .watchNameInput {
   min-height: 34px !important;
   padding: 4px 10px !important;
   font-size: 14px !important;
 }
 
-.watchActions,
-.stripActions {
+.watchActions {
   display: flex;
   gap: 2px;
 }
 
-.watchActions .iconBtn,
-.stripActions .iconBtn {
+.watchActions .iconBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1022,29 +1033,19 @@
   font-size: 14px;
 }
 
-.watchActions .iconBtn:hover,
-.stripActions .iconBtn:hover {
+.watchActions .iconBtn:hover {
   background: var(--panel);
   color: var(--text);
 }
 
-.watchActions .iconBtn:disabled,
-.stripActions .iconBtn:disabled {
+.watchActions .iconBtn:disabled {
   opacity: .25;
   cursor: default;
 }
 
-/* ── Market strip: on-strip list beside the add list ── */
+/* ── Market strip: one list, the markets that are on highlighted in place ── */
 .stripPicker {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 14px;
-  align-items: start;
   margin: 6px 0 8px;
-}
-
-.stripPane {
-  min-width: 0;
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
@@ -1052,14 +1053,12 @@
 
 .stripPaneHead {
   display: flex;
-  align-items: baseline;
   gap: 8px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
   font-size: 14px;
 }
 
-.stripPaneNote,
 .stripMeta {
   font-size: 11px;
   color: var(--muted);
@@ -1098,42 +1097,10 @@
   font-weight: 700;
 }
 
-.stripOnList {
-  max-height: 460px;
+.stripList {
+  max-height: 560px;
   overflow: auto;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Faint rules between rows and between groups: they separate without
-   adding weight. */
-.stripRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 1px 6px 1px 12px;
-  border-top: 1px solid rgba(127, 127, 127, .16);
-}
-
-.stripRow:first-child {
-  border-top: 0;
-}
-
-.stripName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.stripAddList {
-  max-height: 460px;
-  overflow: auto;
-  padding-bottom: 6px;
+  padding-bottom: 8px;
 }
 
 .stripGroup + .stripGroup {
@@ -1143,7 +1110,7 @@
 .stripGroupHead {
   display: flex;
   justify-content: space-between;
-  padding: 10px 12px 2px;
+  padding: 12px 14px 6px;
   color: var(--muted);
   font-size: 11px;
   font-weight: 800;
@@ -1152,8 +1119,8 @@
 }
 
 .stripSubHead {
-  margin: 6px 12px 0;
-  padding-top: 6px;
+  margin: 8px 14px 4px;
+  padding-top: 8px;
   border-top: 1px solid rgba(127, 127, 127, .16);
   color: var(--muted);
   font-size: 11px;
@@ -1166,56 +1133,78 @@
   border-top: 0;
 }
 
-.stripAddRows {
+/* Even columns that fill the width; each market is a toggle. */
+.stripItems {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 0 8px;
-  padding: 2px 6px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px 10px;
+  padding: 2px 12px 4px;
 }
 
-.stripAddRow {
+.stripItem {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  min-height: 32px;
-  padding: 3px 6px;
-  border: 0;
-  border-radius: 7px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: none;
-  color: var(--text);
+  color: var(--muted);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.stripAddRow:hover {
+.stripItem:hover {
+  border-color: var(--border);
   background: var(--panel);
+  color: var(--text);
 }
 
-.stripAddRow .stripName {
-  flex: 0 1 auto;
+.stripItem[aria-pressed="true"] {
+  border-color: var(--orange-deep, #b6510c);
+  background: rgba(234, 120, 30, .16);
+  color: var(--text);
+}
+
+.stripCheck {
+  flex: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.stripItem[aria-pressed="true"] .stripCheck {
+  color: var(--accent);
+}
+
+.stripName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
   font-weight: 600;
 }
 
-.stripAddRow .stripMeta {
-  flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.stripItem[aria-pressed="true"] .stripName {
+  font-weight: 700;
 }
 
-.stripPlus {
-  margin-left: auto;
-  color: var(--accent);
-  font-size: 15px;
-  font-weight: 800;
+.stripItem .stripMeta {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
 }
 
 .stripEmpty {
   padding: 14px 12px;
   color: var(--muted);
   font-size: 13px;
-  list-style: none;
 }
 
 .chipToggles {
@@ -1259,12 +1248,6 @@
 }
 
 /* ── Narrower screens ── */
-@media (max-width: 1000px) {
-  .stripPicker {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 760px) {
   .settingsLayout {
     grid-template-columns: 1fr;
@@ -1374,14 +1357,19 @@
     width: 30px;
   }
 
-  .stripOnList,
-  .stripAddList {
+  .stripList {
     max-height: none;
   }
 
   /* Two narrow columns: half the scrolling of one wide one. */
-  .stripAddRows {
+  .stripItems {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 2px 8px 4px;
+  }
+
+  .stripItem .stripMeta {
+    display: none;
   }
 
   .chipToggles {

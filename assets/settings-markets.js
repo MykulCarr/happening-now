@@ -1,8 +1,10 @@
-// Settings > Markets > Market strip: two panes. "On your strip" lists what
-// the Markets page shows, in order (↑/↓, ✕); "Add markets" lists the rest,
-// filtered by group or by a search, each a tap to add. Plus the World
-// Currencies chips. Rebuilt 2026-12-09 from a grid of 101 checkbox cards
-// with sort modes. Loaded just before settings.js; reads and changes S.cfg.
+// Settings > Markets > Market strip: one list of every market, grouped by
+// kind (US stocks, Rates & VIX, World stocks by continent, ...). A tap turns
+// one on or off; the ones on are highlighted in place. The strip always shows
+// them in this same catalog order, so there is nothing to reorder. Search and
+// group filters narrow the list. Plus the World Currencies chips. Rebuilt
+// 2026-12-09 (Mike: no separate "On your strip" pane). Loaded just before
+// settings.js; reads and changes S.cfg.
 (() => {
   "use strict";
   const S = (window.App.settingsPage ||= {});
@@ -12,8 +14,8 @@
   const DEFS = Array.isArray(window.App.MARKET_INDEX_DEFS) ? window.App.MARKET_INDEX_DEFS : [];
   const DEF = new Map(DEFS.map((d) => [d.key, d]));
 
-  // Groups for the add list. Type and region come from the catalog itself
-  // (common.js), so a new instrument files itself.
+  // Type and region come from the catalog itself (common.js), so a new
+  // instrument files itself.
   const CONTINENT = {
     "Canada": "Americas", "Mexico": "Americas", "Brazil": "Americas", "Argentina": "Americas",
     "United Kingdom": "Europe", "Euro Area": "Europe", "Germany": "Europe", "France": "Europe",
@@ -48,145 +50,89 @@
 
   const esc = (s) => window.App.escapeHtml(String(s ?? ""));
 
-  // Every catalog key once, in saved order. A key the saved list has never
-  // seen is added hidden: the catalog grew from 23 to 101 and new entries
-  // must not appear uninvited (same rule as normalizeConfig in common.js).
+  // Every catalog key once, in catalog order, which is the order the strip
+  // shows. A key the saved list has never seen is added off: the catalog
+  // grew from 23 to 101 and new entries must not appear uninvited (same
+  // rule as normalizeConfig in common.js).
   function normalize(){
-    const seen = new Set();
-    const out = [];
+    const visible = new Map();
     (Array.isArray(S.cfg.marketIndices) ? S.cfg.marketIndices : []).forEach((e) => {
       const key = String(e?.key || "").trim().toLowerCase();
-      if(!DEF.has(key) || seen.has(key)) return;
-      seen.add(key);
-      out.push({ key, visible: e.visible !== false });
+      if(DEF.has(key) && !visible.has(key)) visible.set(key, e.visible !== false);
     });
-    DEFS.forEach((d) => { if(!seen.has(d.key)) out.push({ key: d.key, visible: false }); });
-    S.cfg.marketIndices = out;
+    S.cfg.marketIndices = DEFS.map((d) => ({ key: d.key, visible: visible.get(d.key) === true }));
   }
 
-  function changed(msg){
-    renderMarketIndices();
-    setStatus(msg, "unsaved");
-  }
-
-  // Order is the order of visible entries in cfg.marketIndices. Moving one
-  // swaps it with the visible neighbour; hidden entries keep their places.
-  function move(key, dir){
-    const list = S.cfg.marketIndices;
-    const shown = list.filter((e) => e.visible);
-    const i = shown.findIndex((e) => e.key === key);
-    const other = shown[i + dir];
-    if(!other) return;
-    const a = list.findIndex((e) => e.key === key);
-    const b = list.findIndex((e) => e.key === other.key);
-    [list[a], list[b]] = [list[b], list[a]];
-    changed("Market strip reordered");
-    ui.on.querySelector(`[data-key="${key}"] .${dir < 0 ? "stripUp" : "stripDown"}`)?.focus();
-  }
-
-  function setVisible(key, visible){
-    const list = S.cfg.marketIndices;
-    const i = list.findIndex((e) => e.key === key);
-    if(i < 0) return;
-    const [entry] = list.splice(i, 1);
-    entry.visible = visible;
-    // Added markets go to the end of the strip.
-    const lastShown = visible ? list.map((e) => e.visible).lastIndexOf(true) : i - 1;
-    list.splice(visible ? lastShown + 1 : i, 0, entry);
-    changed(visible ? "Added to market strip" : "Removed from market strip");
+  function toggle(key){
+    const entry = S.cfg.marketIndices.find((e) => e.key === key);
+    if(!entry) return;
+    entry.visible = !entry.visible;
+    renderList();
+    container.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
+    setStatus(entry.visible ? "Added to market strip" : "Removed from market strip", "unsaved");
   }
 
   function buildSkeleton(){
     container.innerHTML = `
-      <section class="stripPane">
-        <div class="stripPaneHead"><b>On your strip</b><span class="stripPaneNote">in this order</span></div>
-        <ol class="stripOnList"></ol>
-      </section>
-      <section class="stripPane">
-        <div class="stripPaneHead stripAddHead">
-          <label class="settingsSearchBox">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-            <input type="search" class="stripSearch" placeholder="Search markets, e.g. oil or Japan" aria-label="Search markets" autocomplete="off">
-          </label>
-          <div class="stripFilters" role="group" aria-label="Show markets from">
-            ${[{ id: "all", label: "All" }, ...GROUPS.filter((g) => g.id !== "other")].map((g) =>
-              `<button type="button" class="stripFilter" data-filter="${g.id}">${esc(g.label)}</button>`).join("")}
-          </div>
+      <div class="stripPaneHead stripAddHead">
+        <label class="settingsSearchBox">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <input type="search" class="stripSearch" placeholder="Search markets, e.g. oil or Japan" aria-label="Search markets" autocomplete="off">
+        </label>
+        <div class="stripFilters" role="group" aria-label="Show markets from">
+          ${[{ id: "all", label: "All" }, { id: "on", label: "On my strip" }, ...GROUPS.filter((g) => g.id !== "other")].map((g) =>
+            `<button type="button" class="stripFilter" data-filter="${g.id}">${esc(g.label)}</button>`).join("")}
         </div>
-        <div class="stripAddList"></div>
-      </section>`;
+      </div>
+      <div class="stripList"></div>`;
     ui = {
-      on: container.querySelector(".stripOnList"),
-      add: container.querySelector(".stripAddList"),
+      list: container.querySelector(".stripList"),
       search: container.querySelector(".stripSearch"),
       filters: container.querySelectorAll(".stripFilter"),
     };
-    ui.search.addEventListener("input", () => { query = ui.search.value.trim().toLowerCase(); renderAddList(); });
-    ui.filters.forEach((b) => b.addEventListener("click", () => { filter = b.dataset.filter; renderAddList(); }));
-    ui.on.addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      const key = btn?.closest("[data-key]")?.dataset.key;
-      if(!key) return;
-      if(btn.classList.contains("stripUp")) move(key, -1);
-      else if(btn.classList.contains("stripDown")) move(key, 1);
-      else if(btn.classList.contains("stripRemove")) setVisible(key, false);
-    });
-    ui.add.addEventListener("click", (e) => {
-      const key = e.target.closest("[data-add]")?.dataset.add;
-      if(key) setVisible(key, true);
+    ui.search.addEventListener("input", () => { query = ui.search.value.trim().toLowerCase(); renderList(); });
+    ui.filters.forEach((b) => b.addEventListener("click", () => { filter = b.dataset.filter; renderList(); }));
+    ui.list.addEventListener("click", (e) => {
+      const key = e.target.closest("[data-key]")?.dataset.key;
+      if(key) toggle(key);
     });
   }
 
-  function renderOnList(){
-    const shown = S.cfg.marketIndices.filter((e) => e.visible);
-    ui.on.innerHTML = shown.length ? shown.map((e, i) => {
-      const d = DEF.get(e.key);
-      return `<li class="stripRow" data-key="${esc(e.key)}">
-          <span class="stripName">${esc(d.name)}</span>
-          <span class="stripMeta">${esc(groupOf(d).label)}</span>
-          <span class="stripActions">
-            <button type="button" class="iconBtn stripUp" aria-label="Move ${esc(d.name)} up" ${i === 0 ? "disabled" : ""}>↑</button>
-            <button type="button" class="iconBtn stripDown" aria-label="Move ${esc(d.name)} down" ${i === shown.length - 1 ? "disabled" : ""}>↓</button>
-            <button type="button" class="iconBtn stripRemove" aria-label="Remove ${esc(d.name)}">✕</button>
-          </span>
-        </li>`;
-    }).join("") : `<li class="stripEmpty">Nothing on the strip yet. Add markets from the list.</li>`;
-    if(countEl) countEl.textContent = `${shown.length} of ${DEFS.length} on`;
-  }
-
-  // Hidden markets, by group then sub-group (continent, commodity type),
-  // with a faint rule between each.
-  function renderAddList(){
+  // Every market, by group then sub-group (continent, commodity type), with
+  // a faint rule between each. Ones on the strip are highlighted.
+  function renderList(){
+    const on = new Set(S.cfg.marketIndices.filter((e) => e.visible).map((e) => e.key));
+    if(countEl) countEl.textContent = `${on.size} of ${DEFS.length} on`;
     ui.filters.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === filter)));
-    const hidden = S.cfg.marketIndices.filter((e) => !e.visible).map((e) => DEF.get(e.key));
-    const matches = (d) => !query || `${d.name} ${d.region} ${d.type}`.toLowerCase().includes(query);
+    const matches = (d) => (!query || `${d.name} ${d.region} ${d.type}`.toLowerCase().includes(query))
+      && (filter !== "on" || on.has(d.key));
     let html = "";
     GROUPS.forEach((g) => {
-      if(!query && filter !== "all" && filter !== g.id) return;
-      const items = hidden.filter((d) => groupOf(d) === g && matches(d));
+      if(!query && filter !== "all" && filter !== "on" && filter !== g.id) return;
+      const items = DEFS.filter((d) => groupOf(d) === g && matches(d));
       if(!items.length) return;
-      html += `<div class="stripGroup"><div class="stripGroupHead">${esc(g.label)}<span>${items.length}</span></div>`;
+      const onHere = items.filter((d) => on.has(d.key)).length;
+      html += `<div class="stripGroup"><div class="stripGroupHead">${esc(g.label)}<span>${onHere ? `${onHere} on · ` : ""}${items.length}</span></div>`;
       const subs = g.sub ? [...new Set(items.map(g.sub))] : [""];
       subs.forEach((sub) => {
         if(sub) html += `<div class="stripSubHead">${esc(sub)}</div>`;
-        html += `<div class="stripAddRows">${items.filter((d) => !sub || g.sub(d) === sub).map((d) => `
-            <button type="button" class="stripAddRow" data-add="${esc(d.key)}" aria-label="Add ${esc(d.name)}">
+        html += `<div class="stripItems">${items.filter((d) => !sub || g.sub(d) === sub).map((d) => `
+            <button type="button" class="stripItem" data-key="${esc(d.key)}" aria-pressed="${on.has(d.key)}">
+              <span class="stripCheck" aria-hidden="true">${on.has(d.key) ? "✓" : "+"}</span>
               <span class="stripName">${esc(d.name)}</span>
               ${g.meta ? `<span class="stripMeta">${esc(g.meta(d))}</span>` : ""}
-              <span class="stripPlus" aria-hidden="true">+</span>
             </button>`).join("")}</div>`;
       });
       html += `</div>`;
     });
-    ui.add.innerHTML = html || `<div class="stripEmpty">${query ? "No markets match that search." : "Everything in this group is already on your strip."}</div>`;
+    ui.list.innerHTML = html || `<div class="stripEmpty">${query ? "No markets match that search." : filter === "on" ? "Nothing on the strip yet. Tap any market to add it." : "Nothing in this group."}</div>`;
   }
 
   function renderMarketIndices(){
     if(!container || !DEFS.length) return;
     normalize();
     if(!ui) buildSkeleton();
-    renderOnList();
-    renderAddList();
+    renderList();
   }
 
   // ── World Currencies ──────────────────────────────────────────────────

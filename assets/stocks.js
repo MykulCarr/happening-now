@@ -435,7 +435,10 @@
       return visibleByKey.size === 0;
     });
 
-    return [...orderedVisible, ...fallbackVisible];
+    // Always catalog order (2026-12-09): Settings no longer reorders the
+    // strip, so an order saved before then must not linger.
+    const rank = new Map(marketIndexCatalog.map((item, i) => [item.key, i]));
+    return [...orderedVisible, ...fallbackVisible].sort((a, b) => rank.get(a.key) - rank.get(b.key));
   }
 
   // One cached bundle from the Worker rather than a quote call per tile. The
