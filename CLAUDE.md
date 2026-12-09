@@ -254,7 +254,8 @@ Two traps that both produce confident, wrong answers:
   (≤760px) the menu is its own screen. The open section lives in
   `sessionStorage` (`hn_settings_section_v1`): kept for the visit, fresh next
   time. The address keeps `#news` / `#stocks` / ..., which other pages link
-  to. Transfer and sync links open their own System section. Lists on this
+  to; `#<data-section>` opens one section (the news page's Sources button
+  uses it), and the address then reads `#<group>` again. Transfer and sync links open their own System section. Lists on this
   page reorder with ↑/↓ buttons, never drag (touch has no drag-and-drop).
   General's controls are buttons with `data-cfg` + `data-value`, wired once
   in `settings.js` (the `configButtons` block).

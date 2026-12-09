@@ -688,16 +688,16 @@
       let hint;
       if (reason === "no-geo") {
         updateStatus("Set your location to see what's happening near you", true);
-        hint = `Set your location in <a class="subLink" href="settings.html#weather">SETTINGS</a> to see ${currentScope === "local" ? "what's happening near you" : "your state"}.`;
+        hint = `Set your location in <a class="subLink" href="/settings#weather-location">SETTINGS</a> to see ${currentScope === "local" ? "what's happening near you" : "your state"}.`;
       } else if (reason === "no-coverage") {
         updateStatus(`No ${currentScope} sources for your area yet`, true);
         hint = `We don't have built-in ${currentScope} sources for your area. <a class="subLink editSourcesLink" href="#" data-edit-scope="${currentScope}">Open the picker</a> to add custom RSS feeds or nearby cities we do cover.`;
       } else if (reason === "no-match") {
         updateStatus(`No sources tagged "${currentScope}"`, true);
-        hint = `None of your configured sources are tagged for the ${currentScope.toUpperCase()} scope. Adjust their tags in <a class="subLink" href="settings.html#news">SETTINGS</a>.`;
+        hint = `None of your configured sources are tagged for the ${currentScope.toUpperCase()} scope. Adjust their tags in <a class="subLink" href="/settings#news">SETTINGS</a>.`;
       } else {
         updateStatus("No news sources configured", true);
-        hint = `Please configure news sources in <a class="subLink" href="settings.html#news">SETTINGS</a>.`;
+        hint = `Please configure news sources in <a class="subLink" href="/settings#news">SETTINGS</a>.`;
       }
       newsGrid.innerHTML = `<div class="hint" style="grid-column:1/-1;text-align:center;padding:20px;">${hint}</div>`;
       newsGrid.setAttribute("aria-busy", "false");
@@ -963,21 +963,17 @@
     updatePageHeading(currentScope);
   });
 
-  // "Sources" button — opens the picker for the current scope (local/regional)
-  // or sends the user to Settings > News for national/international, where the
-  // existing News Sources editor manages the cfg.widgets list.
+  // "Sources" button: opens the Settings section that manages the tab being
+  // read (#<section name>, see settings-nav.js). Any other tab is a news
+  // category, and those are all chosen in one place.
+  const SOURCES_SECTION = {
+    local: "news-local-sources-body",
+    regional: "news-regional-sources-body",
+    national: "news-national",
+    international: "news-international",
+  };
   document.getElementById("manageSourcesBtn")?.addEventListener("click", () => {
-    if (currentScope === "local" || currentScope === "regional") {
-      // Clear skip flag so the picker opens fresh.
-      const next = { ...window.App.cfg };
-      if (currentScope === "local") next.localSourcesSkipped = false;
-      else next.regionalSourcesSkipped = false;
-      saveConfig(next);
-      window.App?.openSourcePicker?.(currentScope, () => render(true));
-    } else {
-      // For national/international, jump to the appropriate Settings panel.
-      window.location.href = `settings.html#news-${currentScope}-sources`;
-    }
+    window.location.href = `/settings#${SOURCES_SECTION[currentScope] || "news-topic-sources-body"}`;
   });
 
   // Initial render

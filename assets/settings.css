@@ -620,40 +620,89 @@
    (data-driven via each topic's "group" field). Chips sit side by side and
    wrap within a group, rather than one full-width row each: there are 17
    categories, and a column of them pushed everything else on the News tab
-   off the screen. */
+   off the screen.
+   Groups also sit side by side (2026-12-09: three lines on a wide desktop
+   instead of six). Groups and cards grow to fill each line, so every line
+   but the last is flush at both edges like justified text; the ::after
+   spacer soaks up the last line's room so it is not stretched. */
 .topicGrid {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 12px 22px;
   margin-top: 10px;
 }
 
+.topicGrid::after {
+  content: "";
+  flex: 999 1 0;
+}
+
+.topicGroup {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .topicGroupLabel {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  margin: 0 0 6px;
+  margin: 0 0 5px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(127, 127, 127, .16);
 }
 
 .topicGroupRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
+}
+
+.topicGroupRow .topicRow {
+  flex: 1 1 auto;
+  gap: 7px;
+  padding: 5px 12px 5px 10px;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* The card is the toggle (orange when on, like the currency chips); the
+   checkbox stays in the page for keyboards and screen readers but is not
+   drawn, which is what lets the groups fit three lines. */
+.topicGroupRow .topicRow input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.topicGroupRow .topicRow { position: relative; }
+.topicGroupRow .topicRow:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.topicGroupRow .topicRow:not(.isOn) { background: rgba(127, 127, 127, .06); }
+.topicGroupRow .topicRow:not(.isOn) .topicTitle { font-weight: 600; opacity: .85; }
+.topicGroupRow .topicRow:hover { border-color: var(--accent, #e08a3c); }
+
+@media (pointer: coarse) {
+  .topicGroupRow .topicRow { min-height: 44px; } /* finger-sized */
 }
 
 .topicEmoji { font-size: 18px; line-height: 1; }
+.topicGroupRow .topicEmoji { font-size: 15px; }
 
 .topicText { display: flex; flex-direction: column; min-width: 0; }
 
-.topicTitle { font-weight: 700; }
+.topicTitle { font-weight: 700; white-space: nowrap; }
 
 .topicMeta {
   color: var(--muted);
   font-size: calc(11px * var(--font-multiplier, 1));
   font-weight: 600;
 }
+.topicGroupRow .topicMeta { font-size: 10.5px; line-height: 1.2; }
 .topicOrderName { flex: 1; font-weight: 600; }
 /* ── Side menu + one section at a time (2026-12-09) ─────────────────────
    assets/settings-nav.js builds the menu and marks the open section
@@ -661,7 +710,7 @@
    menu is its own screen (data-view="menu"), a section replaces it. */
 .settingsLayout {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 184px minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -1394,4 +1443,14 @@
   min-height: 38px;
   padding: 6px 12px;
   font-size: 14px;
+}
+
+/* Categories: the tab-order list under the picker, compact on desktop to
+   match it (faint row lines, 32px arrows; phones keep 44px). */
+.topicGrid + .sourceCardHint { margin-top: 16px; }
+@media (min-width: 761px) {
+  .topicOrder { gap: 0; }
+  .topicOrder li { padding: 3px 0; border-bottom: 1px solid rgba(127, 127, 127, .16); font-size: 14px; }
+  .topicOrder li:last-child { border-bottom: 0; }
+  .topicOrder button { min-width: 32px; min-height: 32px; }
 }

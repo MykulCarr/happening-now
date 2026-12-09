@@ -6,9 +6,11 @@ write freely.
 
 updated: 2026-12-09
 health: ok
-next: re-run check-feeds mid-December; watch for any reports about the new Settings page
+next: Mike checks the Sources button and Categories picker on beta, then deploy to production; re-run check-feeds mid-December
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
+
+2026-12-09 (later): the news page's Sources button opens the Settings section for the tab being read (Local, Your state, National, International, or Categories). Categories picker is three lines on desktop: groups side by side, justified, cards are the toggles. Settings menu narrower (184px). On beta.
 
 2026-12-09: Settings re-work deployed to production (wrangler 4.172.1). The pop-up What's new card was removed at Mike's request (About page list stays). Settings is now a side menu showing one section at a time (a menu screen on phones) with a find-a-setting box; the watchlist is a compact table with search-as-you-type adding; the market strip picker is two panes (your strip, and everything you can add, grouped with faint separators); General has theme, text size (Smaller to Larger), spacing, effects, start page (now including Today) and a 24-hour clock. Text size uses CSS zoom, checked at 390px and 1440px on every page; the phone top bar keeps its normal size and the Weather page no longer overflows at larger sizes. Also fixed: the strip picker's overlapping region cards and the always-visible empty location confirm box.
 

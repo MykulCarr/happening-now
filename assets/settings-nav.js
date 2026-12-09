@@ -129,8 +129,13 @@
     .observe(layout, { attributes: true, attributeFilter: ["style"], subtree: true });
   refreshAvailability();
 
+  // #news opens a group's first section; #<section name> (a
+  // data-section value) opens that section, which is how the news page's
+  // Sources button lands on the right list.
   function fromHash(){
     const tab = location.hash.replace(/^#/, "").toLowerCase();
+    const section = find(tab);
+    if(section && available(section)){ show(section.name); return true; }
     const g = groups.find((x) => x.tab === tab);
     if(!g || g === current?.group) return false;
     const first = g.sections.find(available);
@@ -149,6 +154,7 @@
   const hashTab = location.hash.replace(/^#/, "").toLowerCase();
   const last = find(remembered);
   if(linkSection) show(linkSection);
+  else if(find(hashTab) && fromHash()){ /* a link to one section */ }
   else if(last && available(last) && (!hashTab || last.group.tab === hashTab)) show(last.name);
   else if(!fromHash()){
     show(allSections.find(available).name, { remember: false });
