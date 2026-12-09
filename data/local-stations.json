@@ -741,12 +741,6 @@
             "rss": "https://jaxtoday.org/feed/",
             "site": "https://jaxtoday.org",
             "type": "paper"
-          },
-          {
-            "name": "Patch Jacksonville",
-            "rss": "https://patch.com/feeds/florida/jacksonville",
-            "site": "https://patch.com/florida/jacksonville",
-            "type": "community"
           }
         ]
       },
@@ -3007,12 +3001,6 @@
         },
         "entries": [
           {
-            "name": "Patch Richmond",
-            "rss": "https://patch.com/feeds/virginia/richmond",
-            "site": "https://patch.com/virginia/richmond",
-            "type": "community"
-          },
-          {
             "name": "WRIC ABC 8 Richmond",
             "rss": "https://www.wric.com/news/feed/",
             "site": "https://www.wric.com",
@@ -3032,12 +3020,6 @@
           "lon": -76.2859
         },
         "entries": [
-          {
-            "name": "Patch Norfolk",
-            "rss": "https://patch.com/feeds/virginia/norfolk",
-            "site": "https://patch.com/virginia/norfolk",
-            "type": "community"
-          },
           {
             "name": "WAVY 10 Hampton Roads (NBC)",
             "rss": "https://www.wavy.com/feed/",
