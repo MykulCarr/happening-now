@@ -10,6 +10,8 @@
 - Sync: every sync panel says what it syncs with and when (file name/last written; last sent, received, checked; last backup file, link, load). The Settings menu shows each sync section's state (dot on desktop, word on phone). File sync in Firefox/Safari is fully switched off and looks it. Text now steers two-computer users to Sync across devices.
 - Clean-up (#cq88t): App.everyWhileVisible pauses page refresh timers in hidden tabs; removed invented fallback index values; deleted rebuildable caches; monthly clean-up check in MAINTENANCE.md.
 
+**Broke and fixed the same night:** the Weather page's 24-hour and daily forecasts showed "unavailable" on beta and live. Cause: weather.js called the new App.everyWhileVisible inside the refresh's try block, and a browser holding an hour-cached common.js from before the deploy didn't have it, so the catch blanked the tables. Fixed by a plain-timer fallback in all five callers and by scheduling outside that try. Root cause (assets cached by name, so old and new scripts mix) is a TODO.
+
 **Decisions:** Mike wants one production deploy at the end of a round of UI work (beta along the way). The strip has no custom order any more, by his choice.
 
 **Next:** re-run check-feeds mid-December (#19fvt); split styles.css and common.js (TODO).

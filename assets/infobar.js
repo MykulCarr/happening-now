@@ -371,7 +371,11 @@
     timeInterval = setInterval(updateTime, 1000);
 
     // Refresh weather every 5 minutes while the page is seen.
-    weatherInterval = window.App.everyWhileVisible(loadWeather, 5 * 60 * 1000);
+    // A plain timer if this browser still holds a common.js from before
+    // everyWhileVisible existed (assets may be cached for an hour; 2026-12-09
+    // that mismatch blanked the Weather page's forecasts).
+    const every = window.App.everyWhileVisible || ((fn, ms) => { const id = setInterval(fn, ms); return () => clearInterval(id); });
+    weatherInterval = every(loadWeather, 5 * 60 * 1000);
 
     // No timezone dropdown: city display is updated after geocode in loadWeather
   }

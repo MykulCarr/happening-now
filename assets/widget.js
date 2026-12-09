@@ -432,5 +432,6 @@
   document.head.appendChild(counter);
   // Cards fade in on first paint only; the 10-minute refresh swaps silently.
   run().finally(() => setTimeout(() => root.classList.add("wSettled"), 400));
-  App.everyWhileVisible(run, Math.max(2, +App.cfg.weatherRefreshMinutes || 10) * 60_000);
+  // A plain timer if a cached older common.js lacks everyWhileVisible.
+  (App.everyWhileVisible || ((fn, ms) => { const id = setInterval(fn, ms); return () => clearInterval(id); }))(run, Math.max(2, +App.cfg.weatherRefreshMinutes || 10) * 60_000);
 })();

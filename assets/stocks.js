@@ -1237,13 +1237,17 @@
     console.log("Initial refresh called");
     
     // Board every minute, movers every 5, only while the page is seen.
-    window.App.everyWhileVisible(() => {
+    // A plain timer if this browser still holds a common.js from before
+    // everyWhileVisible existed (assets may be cached for an hour; 2026-12-09
+    // that mismatch blanked the Weather page's forecasts).
+    const every = window.App.everyWhileVisible || ((fn, ms) => { const id = setInterval(fn, ms); return () => clearInterval(id); });
+    every(() => {
       renderIndices().catch((err) => {
         console.warn("Auto-refresh indices failed:", err);
       });
       updateLastUpdated();
     }, 60000);
-    window.App.everyWhileVisible(renderMovers, 5 * 60 * 1000);
+    every(renderMovers, 5 * 60 * 1000);
     
     // Update "last updated" every 10 seconds
     setInterval(updateLastUpdated, 10000);

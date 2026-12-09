@@ -1592,11 +1592,6 @@
       }
 
       await updateWeatherDiagnostics(weatherNewsMeta?.rssQuery || WEATHER_NEWS_PRIMARY_QUERY);
-
-      // schedule periodic refresh
-      // (intervalId holds the stop function; only while the page is seen)
-      if(intervalId) intervalId();
-      intervalId = window.App.everyWhileVisible(() => refresh(false), Math.max(2, Number(cfg.weatherRefreshMinutes || 10)) * 60_000);
     }catch(error){
       console.error("[weather] refresh error", error);
       weatherSub.textContent = "—";
@@ -1612,6 +1607,16 @@
     }finally{
       weatherCurrent?.classList.remove("isLoading");
       inFlight = false;
+      // The next refresh is scheduled here, outside the try: a problem with
+      // the timer must never land in the catch above, which blanks the
+      // forecasts. intervalId holds the stop function; it runs only while
+      // the page is seen.
+      // A plain timer if this browser still holds a common.js from before
+    // everyWhileVisible existed (assets may be cached for an hour; 2026-12-09
+    // that mismatch blanked the Weather page's forecasts).
+    const every = window.App.everyWhileVisible || ((fn, ms) => { const id = setInterval(fn, ms); return () => clearInterval(id); });
+      if(intervalId) intervalId();
+      intervalId = every(() => refresh(false), Math.max(2, Number(cfg.weatherRefreshMinutes || 10)) * 60_000);
     }
   }
 
