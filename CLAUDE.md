@@ -34,7 +34,8 @@ runbook and an ops monitoring checklist in `docs/`. Treat changes accordingly.
   feeds (News, Weather, Markets, Settings, Today); the cache it uses stays in
   `common.js` because stock quotes share it
 - **Page scripts split by feature (2026-11-17).** `settings.js` +
-  `settings-install.js`, `settings-markets.js`, `settings-stock-lookup.js`;
+  `settings-install.js`, `settings-markets.js`, `settings-stock-lookup.js`,
+  `settings-nav.js` (the menu; standalone, never touches cfg);
   `weather.js` + `weather-map.js`, `weather-alerts-ticker.js`; `stocks.js` +
   `markets-movers.js`, `markets-news.js` (`markets-calendar.js` is
   standalone and shares nothing; its data is `/v1/markets/calendar`,
@@ -244,14 +245,25 @@ Two traps that both produce confident, wrong answers:
   — `RSS_PROXY_BASE` plus a hand-written probe URL in `news.js`, `stocks.js` and
   `weather.js` and the `PROXY` const in `source-search.js`. They now all read
   `App.RSS_PROXY_BASE`; keep it that way rather than re-typing the path.
-- **Collapsible settings sections only actually collapse on the News tab.** Every
-  settings section uses the same `.collapsibleSection / .collapsibleHeader /
-  .collapsibleBody` markup, but the behaviour is scoped by
-  `.settingsTabContent[data-tab="news"]` in both `styles.css` and `settings.js`.
-  On the other tabs the arrow is hidden and the header is a plain label — that's
-  deliberate, not an oversight. The News sections' **default state is collapsed,
-  and it lives in the markup**: they ship without the `expanded` class. Don't
-  move that default into JS, and don't add `expanded` back "for consistency".
+- **Settings is a side menu, one section at a time (2026-12-09, Mike chose it
+  from mock-ups; it replaced five tabs of collapsible sections).**
+  `assets/settings-nav.js` builds the menu from the markup: each
+  `.settingsTabContent` is a group (`data-tab`, `data-label`) and each
+  section's `<h2 class="collapsibleHeader" data-section data-nav>` is one
+  entry. A new section needs only those attributes; keep `data-section`
+  unique. The old class names stayed so nothing else had to move. On a phone
+  (≤760px) the menu is its own screen. The open section lives in
+  `sessionStorage` (`hn_settings_section_v1`): kept for the visit, fresh next
+  time. The address keeps `#news` / `#stocks` / ..., which other pages link
+  to. Transfer and sync links open their own System section. Lists on this
+  page reorder with ↑/↓ buttons, never drag (touch has no drag-and-drop).
+  General's controls are buttons with `data-cfg` + `data-value`, wired once
+  in `settings.js` (the `configButtons` block).
+- **Text size is CSS `zoom` on `<html>` (`data-text-size`, `cfg.textSize`).**
+  The site is sized in px, so a font-size change only ever reached ~18 rules
+  (the old, never-exposed `data-font-size`). zoom scales like the browser's
+  own zoom: cards keep their proportions and auto-fill grids drop columns.
+  Media queries do not see it, so check a new layout at "Larger" on a phone.
 - **`saveConfig` fires `hn:config-saved`; Reset fires `hn:config-reset`.** These
   are how `settings-sync.js` hears about changes. Wrapping `window.App.saveConfig`
   would miss the saves made *inside* `common.js` (the source pickers call the

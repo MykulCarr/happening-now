@@ -8,27 +8,15 @@
   const S = (window.App.settingsPage ||= {});
   Object.defineProperty(S, "cfg", { get: () => cfg, set: (v) => { cfg = v; }, configurable: true });
   S.renderStocks = renderStocks;
-  const { lookupSymbolName, renderStockAssignTargetOptions, runStockLookup, stockLookupForm, stockLookupInput } = S;
-  const { AUTO_MARKET_INDICES_SORT_MODE, renderCurrencies, renderMarketIndices, sortMarketIndices } = S;
+  const { renderCurrencies, renderMarketIndices } = S;
   S.setStatus = setStatus;
 
   // Apply theme, density, and font size on page load
   applyThemeDensity(cfg);
   const saveStatus = document.getElementById("saveStatus");
 
-  // Tab elements
-  const tabButtons = document.querySelectorAll(".settingsTab");
-  const tabContents = document.querySelectorAll(".settingsTabContent");
+  // The side menu and which section shows live in assets/settings-nav.js.
 
-  // Collapsible sections
-  const collapsibleHeaders = document.querySelectorAll(".collapsibleHeader");
-  const stocksHeaderInfoToggle = document.getElementById("stocksHeaderInfoToggle");
-  const stocksHeaderGuide = document.getElementById("stocksHeaderGuide");
-
-  // General inputs
-  const themeSel = document.getElementById("themeSel");
-  const renderModeSel = document.getElementById("renderModeSel");
-  const startupPageSel = document.getElementById("startupPageSel");
   const marketGroupSel = document.getElementById("marketGroupSel");
   const zipInput = document.getElementById("zipInput");
   const wxRefreshInput = document.getElementById("wxRefreshInput");
@@ -52,6 +40,7 @@
   const newsTickerScopeButtons = document.querySelectorAll("[data-field='newsTickerScope']");
   // News
   const stocksEditor = document.getElementById("stocksEditor");
+  const watchlistCount = document.getElementById("watchlistCount");
   // News editors split by scope: each section is a filtered view of
   // cfg.widgets — National shows widgets whose scopes[] includes 'national',
   // International shows those tagged 'international'. A widget tagged for
@@ -103,172 +92,6 @@
   }
   window.addEventListener("pagehide", flushSave);
   document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") flushSave(); });
-
-  // Tab switching
-  function activateTab(tab, options = {}){
-    if(!tab) return;
-    const { updateHash = true } = options;
-    tabButtons.forEach(b => {
-      b.classList.remove("active");
-      b.setAttribute("aria-selected", "false");
-    });
-    tabContents.forEach(c => c.classList.remove("active"));
-
-    tab.classList.add("active");
-    tab.setAttribute("aria-selected", "true");
-
-    const panel = document.querySelector(`.settingsTabContent[data-tab="${tab.dataset.tab}"]`);
-    if(panel) panel.classList.add("active");
-
-    if(updateHash && tab.dataset.tab){
-      const nextHash = `#${tab.dataset.tab}`;
-      if(window.location.hash !== nextHash){
-        window.history.replaceState(null, "", nextHash);
-      }
-    }
-
-    if(tab.dataset.tab === "stocks"){
-      sortMarketIndices(AUTO_MARKET_INDICES_SORT_MODE, { markUnsaved: false });
-    }
-  }
-
-  function activateTabFromHash(){
-    const requestedTab = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
-    if(!requestedTab) return;
-    const targetTab = Array.from(tabButtons).find((btn) => btn.dataset.tab === requestedTab);
-    if(targetTab) activateTab(targetTab, { updateHash: false });
-  }
-
-  tabButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      activateTab(btn);
-    });
-
-    btn.addEventListener("keydown", (e) => {
-      const idx = Array.from(tabButtons).indexOf(btn);
-      if(idx < 0) return;
-
-      let targetIdx = -1;
-      if(e.key === "ArrowRight") targetIdx = (idx + 1) % tabButtons.length;
-      if(e.key === "ArrowLeft") targetIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
-      if(e.key === "Home") targetIdx = 0;
-      if(e.key === "End") targetIdx = tabButtons.length - 1;
-
-      if(targetIdx >= 0){
-        e.preventDefault();
-        tabButtons[targetIdx].focus();
-        activateTab(tabButtons[targetIdx]);
-        return;
-      }
-
-      if(e.key === "Enter" || e.key === " "){
-        e.preventDefault();
-        activateTab(btn);
-      }
-    });
-  });
-
-  window.addEventListener("hashchange", activateTabFromHash);
-
-  // Collapsible sections. Only the News tab actually collapses — its sections
-  // ship closed (no "expanded" class in the markup) and the whole header
-  // toggles. On the other tabs the arrow is hidden by CSS and the header is
-  // just a label, so we don't wire a click at all.
-  collapsibleHeaders.forEach(header => {
-    if(!header.querySelector(".collapsibleArrowHit")){
-      const arrow = document.createElement("span");
-      arrow.className = "collapsibleArrowHit";
-      arrow.setAttribute("aria-hidden", "true");
-      arrow.textContent = "►";
-      header.appendChild(arrow);
-    }
-
-    if(!header.closest('.settingsTabContent[data-tab="news"]')) return;
-
-    header.setAttribute("aria-expanded", String(header.classList.contains("expanded")));
-
-    header.addEventListener("click", (event) => {
-      // The "i" tips toggle lives inside the header and owns its own clicks.
-      if(event.target.closest(".collapsibleHeaderInfo")) return;
-      setSectionExpanded(header, !header.classList.contains("expanded"));
-    });
-  });
-
-  function setSectionExpanded(header, open){
-    if(!header || !header.classList.contains("collapsibleHeader")) return;
-    const body = header.nextElementSibling;
-    header.classList.toggle("expanded", open);
-    if(body) body.classList.toggle("expanded", open);
-    header.setAttribute("aria-expanded", String(open));
-  }
-
-  function attachHeaderGuideToggle(toggleEl, panelEl){
-    if(!(toggleEl && panelEl)) return;
-
-    let closeTimer = 0;
-
-    const openGuide = () => {
-      // The tips panel sits inside the section body. On the News tab that body
-      // starts collapsed, so open it too or the "i" looks like a dead button.
-      const section = panelEl.closest(".collapsibleBody");
-      if(section && !section.classList.contains("expanded")){
-        setSectionExpanded(section.previousElementSibling, true);
-      }
-      if(closeTimer) window.clearTimeout(closeTimer);
-      panelEl.removeAttribute("hidden");
-      window.requestAnimationFrame(() => {
-        panelEl.classList.add("is-open");
-      });
-      toggleEl.setAttribute("data-expanded", "true");
-    };
-
-    const closeGuide = () => {
-      panelEl.classList.remove("is-open");
-      toggleEl.setAttribute("data-expanded", "false");
-      if(closeTimer) window.clearTimeout(closeTimer);
-      closeTimer = window.setTimeout(() => {
-        if(!panelEl.classList.contains("is-open")){
-          panelEl.setAttribute("hidden", "");
-        }
-      }, 220);
-    };
-
-    const toggleGuide = () => {
-      const isHidden = panelEl.hasAttribute("hidden");
-      if(isHidden){
-        openGuide();
-      }else{
-        closeGuide();
-      }
-    };
-
-    toggleEl.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      toggleGuide();
-    });
-
-    if(toggleEl.hasAttribute("tabindex")){
-      toggleEl.addEventListener("keydown", (event) => {
-        if(event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        event.stopPropagation();
-        toggleGuide();
-      });
-    }
-  }
-
-  attachHeaderGuideToggle(stocksHeaderInfoToggle, stocksHeaderGuide);
-
-  // Icon button helper
-  function createIconButton(txt, title){
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "iconBtn";
-    b.title = title;
-    b.textContent = txt;
-    return b;
-  }
 
   const WELL_KNOWN_SOURCE_NAMES = {
     // Major US news
@@ -421,193 +244,91 @@
     }
   }
 
-  // Render stocks list
+  // Watchlist: one slim row per symbol (order, symbol, name, exchange,
+  // up/down, rename, remove). cfg.stocks holds "EXCHANGE:SYMBOL" plus the
+  // name shown; adding is the search box (assets/settings-stock-lookup.js).
+  // Reorder is ↑/↓ buttons because drag-and-drop never fires on touch.
   function renderStocks(){
-    stocksEditor.innerHTML = "";
     const list = cfg.stocks || [];
-    let dragFrom = -1;
+    stocksEditor.innerHTML = "";
+    if(watchlistCount) watchlistCount.textContent = list.length ? `${list.length} symbol${list.length === 1 ? "" : "s"}` : "";
 
-    const clearStockDropHints = () => {
-      stocksEditor.querySelectorAll(".stockEditorRow").forEach((el) => {
-        el.classList.remove("drag-over", "drag-over-before", "drag-over-after");
-      });
-      stocksEditor.querySelectorAll(".stockDropHint").forEach((hint) => {
-        hint.classList.remove("active");
-        hint.textContent = "";
-      });
-    };
+    if(list.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "hint watchEmpty";
+      empty.textContent = "No symbols yet. Type a ticker or company name above to add one.";
+      stocksEditor.appendChild(empty);
+      return;
+    }
 
-    const getDropIntent = (event, row, rowIndex) => {
-      const rect = row.getBoundingClientRect();
-      const offsetY = event.clientY - rect.top;
-      const after = offsetY > (rect.height / 2);
-      let insertAt = rowIndex + (after ? 1 : 0);
-      if(dragFrom >= 0 && dragFrom < insertAt) insertAt -= 1;
-      const hint = `Will become #${insertAt + 1}`;
-      return { after, hint };
+    const move = (idx, dir) => {
+      const to = idx + dir;
+      if(to < 0 || to >= cfg.stocks.length) return;
+      cfg.stocks.splice(to, 0, cfg.stocks.splice(idx, 1)[0]);
+      renderStocks();
+      stocksEditor.querySelectorAll(".watchRow")[to]?.querySelector(dir < 0 ? ".watchUp" : ".watchDown")?.focus();
+      setStatus("Reordered", "unsaved");
     };
 
     list.forEach((s, idx) => {
+      const raw = String(s.symbol || "");
+      const [exchange, ticker] = raw.includes(":") ? [raw.split(":")[0], raw.split(":").pop()] : ["", raw];
       const row = document.createElement("div");
-      row.className = "editorRow stockEditorRow";
-      row.dataset.stockIndex = String(idx);
-
-      const orderBadge = document.createElement("div");
-      orderBadge.className = "stockOrderBadge";
-      orderBadge.textContent = String(idx + 1);
-
-      const sym = document.createElement("input");
-      sym.className = "input stockEditorSymbolInput";
-      sym.placeholder = "SYMBOL (ex: NASDAQ:CLOV)";
-      sym.value = s.symbol || "";
-      sym.draggable = false;
-      let autoFillTimer = 0;
-      const maybeAutoFillLabel = async () => {
-        const currentSymbol = String(sym.value || "").trim();
-        if(!currentSymbol) return;
-
-        const existingLabel = String(label.value || "").trim();
-        if(existingLabel) return;
-
-        const requestedSymbol = currentSymbol;
-        const foundName = await lookupSymbolName(requestedSymbol);
-        if(!foundName) return;
-
-        // Guard against stale async responses.
-        if(String(sym.value || "").trim() !== requestedSymbol) return;
-        if(String(label.value || "").trim()) return;
-
-        label.value = foundName;
-        cfg.stocks[idx].label = foundName;
-        setStatus("Auto-filled name", "unsaved");
-      };
-
-      sym.addEventListener("input", () => {
-        cfg.stocks[idx].symbol = sym.value;
-        if(autoFillTimer) window.clearTimeout(autoFillTimer);
-        autoFillTimer = window.setTimeout(() => {
-          maybeAutoFillLabel();
-        }, 350);
-      });
-      sym.addEventListener("blur", () => {
-        if(autoFillTimer) window.clearTimeout(autoFillTimer);
-        maybeAutoFillLabel();
-      });
-
-      const label = document.createElement("input");
-      label.className = "input stockEditorLabelInput";
-      label.placeholder = "Label (ex: Clover Health)";
-      label.value = s.label || "";
-      label.draggable = false;
-      label.addEventListener("input", () => { cfg.stocks[idx].label = label.value; });
-
-      const drag = createIconButton("::", "Drag to reorder · Alt+↑↓ to move");
-      drag.classList.add("stockDragBtn");
-      drag.setAttribute("aria-label", "Drag to reorder · Alt+↑↓ to move");
-      drag.draggable = true;
-      drag.addEventListener("dragstart", (event) => {
-        dragFrom = idx;
-        row.classList.add("dragging");
-        if(event.dataTransfer){
-          event.dataTransfer.effectAllowed = "move";
-          event.dataTransfer.setData("text/plain", String(idx));
-        }
-      });
-      drag.addEventListener("dragend", () => {
-        row.classList.remove("dragging");
-        clearStockDropHints();
-        dragFrom = -1;
-      });
-      drag.addEventListener("keydown", (event) => {
-        if(!event.altKey) return;
-        if(event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-        event.preventDefault();
-        const dir = event.key === "ArrowUp" ? -1 : 1;
-        const newIdx = idx + dir;
-        if(newIdx < 0 || newIdx >= (cfg.stocks || []).length) return;
-        const moved = cfg.stocks.splice(idx, 1)[0];
-        cfg.stocks.splice(newIdx, 0, moved);
-        renderStocks();
-        const newDragBtn = stocksEditor.querySelectorAll(".stockDragBtn")[newIdx];
-        newDragBtn?.focus();
-        setStatus("Reordered", "unsaved");
-      });
-
-      const del = createIconButton("✕", "Remove");
-      del.classList.add("stockDeleteBtn");
-      del.addEventListener("click", () => {
+      row.className = "watchRow";
+      row.innerHTML = `
+        <span class="watchNum">${idx + 1}</span>
+        <b class="watchSym"></b>
+        <span class="watchName"></span>
+        <span class="watchExch"></span>
+        <span class="watchActions">
+          <button type="button" class="iconBtn watchUp" aria-label="Move up">↑</button>
+          <button type="button" class="iconBtn watchDown" aria-label="Move down">↓</button>
+          <button type="button" class="iconBtn watchRename" aria-label="Rename">✎</button>
+          <button type="button" class="iconBtn watchRemove" aria-label="Remove">✕</button>
+        </span>`;
+      row.querySelector(".watchSym").textContent = ticker || raw;
+      row.querySelector(".watchName").textContent = s.label || ticker || raw;
+      row.querySelector(".watchExch").textContent = exchange;
+      row.querySelectorAll("button").forEach((b) => b.setAttribute("aria-label", `${b.getAttribute("aria-label")} ${ticker || raw}`));
+      row.querySelector(".watchUp").disabled = idx === 0;
+      row.querySelector(".watchDown").disabled = idx === list.length - 1;
+      row.querySelector(".watchUp").addEventListener("click", () => move(idx, -1));
+      row.querySelector(".watchDown").addEventListener("click", () => move(idx, 1));
+      row.querySelector(".watchRemove").addEventListener("click", () => {
         cfg.stocks.splice(idx, 1);
         renderStocks();
         setStatus("Removed", "unsaved");
       });
-
-      const fields = document.createElement("div");
-      fields.className = "stockEditorFields";
-      fields.appendChild(sym);
-      fields.appendChild(label);
-
-      const dropHint = document.createElement("div");
-      dropHint.className = "stockDropHint";
-      dropHint.setAttribute("aria-hidden", "true");
-
-      row.appendChild(orderBadge);
-      row.appendChild(drag);
-      row.appendChild(fields);
-      row.appendChild(del);
-      row.appendChild(dropHint);
-
-      row.addEventListener("dragover", (event) => {
-        event.preventDefault();
-        if(!(Number.isInteger(dragFrom) && dragFrom >= 0)) return;
-        clearStockDropHints();
-        row.classList.add("drag-over");
-        const dragTo = Number(row.dataset.stockIndex);
-        if(Number.isInteger(dragTo)){
-          const intent = getDropIntent(event, row, dragTo);
-          row.classList.add(intent.after ? "drag-over-after" : "drag-over-before");
-          dropHint.textContent = intent.hint;
-          dropHint.classList.add("active");
-        }
+      // Rename in place: the name becomes a text box; Enter or leaving it
+      // keeps the change, Escape puts the old name back.
+      row.querySelector(".watchRename").addEventListener("click", () => {
+        const nameEl = row.querySelector(".watchName");
+        const input = document.createElement("input");
+        input.className = "input watchNameInput";
+        input.value = s.label || "";
+        input.placeholder = ticker || raw;
+        input.setAttribute("aria-label", `Name shown for ${ticker || raw}`);
+        nameEl.replaceWith(input);
+        input.focus();
+        input.select();
+        let done = false;
+        const finish = (keep) => {
+          if(done) return;
+          done = true;
+          if(keep && input.value.trim() !== (s.label || "")){
+            cfg.stocks[idx].label = input.value.trim();
+            setStatus("Renamed", "unsaved");
+          }
+          renderStocks();
+        };
+        input.addEventListener("keydown", (e) => {
+          if(e.key === "Enter"){ e.preventDefault(); finish(true); }
+          if(e.key === "Escape"){ e.preventDefault(); finish(false); }
+        });
+        input.addEventListener("blur", () => finish(true));
       });
-
-      row.addEventListener("dragleave", () => {
-        row.classList.remove("drag-over", "drag-over-before", "drag-over-after");
-        dropHint.classList.remove("active");
-        dropHint.textContent = "";
-      });
-
-      row.addEventListener("drop", (event) => {
-        event.preventDefault();
-        row.classList.remove("drag-over", "drag-over-before", "drag-over-after");
-        dropHint.classList.remove("active");
-        dropHint.textContent = "";
-        const dragTo = Number(row.dataset.stockIndex);
-        const from = Number.isInteger(dragFrom) && dragFrom >= 0
-          ? dragFrom
-          : Number(event.dataTransfer?.getData("text/plain"));
-
-        if(!Number.isInteger(from) || !Number.isInteger(dragTo) || from === dragTo) return;
-        const intent = getDropIntent(event, row, dragTo);
-        let insertAt = dragTo + (intent.after ? 1 : 0);
-        if(from < insertAt) insertAt -= 1;
-        if(insertAt === from) return;
-
-        const moved = cfg.stocks.splice(from, 1)[0];
-        cfg.stocks.splice(insertAt, 0, moved);
-        renderStocks();
-        setStatus("Reordered", "unsaved");
-      });
-
       stocksEditor.appendChild(row);
     });
-
-    if(list.length === 0){
-      const empty = document.createElement("div");
-      empty.className = "hint stockEditorEmptyHint";
-      empty.textContent = "No symbols yet. Use symbol lookup above to add your first stock or fund.";
-      stocksEditor.appendChild(empty);
-    }
-    renderStockAssignTargetOptions();
   }
 
   // ── National / International source lists ───────────────────────
@@ -731,9 +452,7 @@
 
   // Load config to UI
   function loadToUI(){
-    themeSel.value = cfg.theme || "dark";
-    if(renderModeSel) renderModeSel.value = cfg.renderMode || "smooth";
-    startupPageSel.value = cfg.startupPage || "news";
+    updateConfigButtons();
     zipInput.value = cfg.zipCode || "";
     wxRefreshInput.value = String(cfg.weatherRefreshMinutes || 10);
     if(weatherStaleWarnInput) weatherStaleWarnInput.value = String(cfg.weatherStaleWarnMinutes || 30);
@@ -787,9 +506,6 @@
 
   // Pull UI values back to config
   function pullFromUI(){
-    cfg.theme = themeSel.value;
-    if(renderModeSel) cfg.renderMode = renderModeSel.value;
-    cfg.startupPage = startupPageSel.value;
     if(marketGroupSel) cfg.marketGroup = marketGroupSel.value;
     cfg.zipCode = String(zipInput.value || "").trim();
     cfg.weatherRefreshMinutes = Number(wxRefreshInput.value || 10);
@@ -1141,24 +857,25 @@
 
   // Page visibility toggles removed from UI
 
-  // Theme & Appearance settings
-  themeSel.addEventListener("change", () => {
-    cfg.theme = themeSel.value;
-    applyThemeDensity(cfg); // Live preview
-    setStatus("Modified", "unsaved");
-  });
-
-  if(renderModeSel){
-    renderModeSel.addEventListener("change", () => {
-      cfg.renderMode = renderModeSel.value;
-      applyThemeDensity(cfg); // Live preview
-      setStatus("Modified", "unsaved");
+  // General: a button with data-cfg="key" data-value="x" sets cfg.key to x
+  // ("true"/"false" become booleans). One handler instead of one per
+  // control, and the page shows the change at once (theme, text size...).
+  const configButtons = document.querySelectorAll("[data-cfg]");
+  const configValue = (raw) => (raw === "true" ? true : raw === "false" ? false : raw);
+  function updateConfigButtons(){
+    configButtons.forEach((btn) => {
+      const on = String(cfg[btn.dataset.cfg]) === btn.dataset.value;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
     });
   }
-
-  startupPageSel.addEventListener("change", () => {
-    cfg.startupPage = startupPageSel.value;
-    setStatus("Modified", "unsaved");
+  configButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      cfg[btn.dataset.cfg] = configValue(btn.dataset.value);
+      applyThemeDensity(cfg);
+      updateConfigButtons();
+      setStatus("Modified", "unsaved");
+    });
   });
 
   if(marketGroupSel){
@@ -1361,11 +1078,6 @@
     });
   }
 
-  stockLookupForm?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    runStockLookup(String(stockLookupInput?.value || ""));
-  });
-
   // The source picker (assets/news-picker.js) owns browsing and peeking;
   // these callbacks are its only way to change the saved list.
   function openNewsPicker(scope, returnFocusEl){
@@ -1423,7 +1135,6 @@
 
   // Initialize
   loadToUI();
-  activateTabFromHash();
   initUsageGuideBadges();
   setStatus("Changes save automatically");
 })();

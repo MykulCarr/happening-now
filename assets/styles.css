@@ -158,6 +158,22 @@ header#topbar {
   --lineItem: 1.5;
 }
 
+/* Text size (Settings > General). Most of the site is sized in px, so a
+   font-size change would only reach a few spots. zoom scales the whole page
+   the way the browser's own zoom does: cards keep their proportions and
+   auto-fill grids drop to fewer columns, so a larger size re-flows rather
+   than cramming. "normal" sets nothing. */
+html[data-text-size="small"] { zoom: 0.9; }
+html[data-text-size="large"] { zoom: 1.12; }
+html[data-text-size="larger"] { zoom: 1.25; }
+/* On a phone the top bar's menu, logo, clock and weather only just fit at
+   normal size, so it opts out (zoom multiplies: 1/1.12, 1/1.25), the way a
+   browser's own toolbar ignores page zoom. */
+@media (max-width: 760px) {
+  html[data-text-size="large"] .hn-topbar { zoom: 0.893; }
+  html[data-text-size="larger"] .hn-topbar { zoom: 0.8; }
+}
+
 /* Font size multipliers - uses CSS variables for proper cascading */
 [data-font-size="small"] {
   --font-multiplier: 0.875;
@@ -2946,12 +2962,16 @@ html:has(#newsGrid) { overscroll-behavior-x: none; }
 
 .weatherCardHeadInline {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
+/* auto basis, not 0: when title and controls don't fit side by side (a
+   phone at a larger text size), the controls move to their own line
+   instead of both being squeezed into two-line stacks. */
 .weatherHeadTitleGrow {
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 .weatherMapTypeSelect {
@@ -4362,6 +4382,12 @@ body.stockLookupModalOpen {
   gap: 12px;
 }
 
+/* display:flex above would otherwise beat [hidden], leaving an empty
+   "Use This Location / Cancel" box on show before anything was found. */
+.locationPickerConfirmBox[hidden] {
+  display: none;
+}
+
 .locationPickerFound {
   font-weight: 700;
   font-size: 15px;
@@ -4672,9 +4698,9 @@ body.stockLookupModalOpen {
 
 /* Section header treatment. Without this rule the underlying <button>
    gets browser default styling (white pill) which reads as a link/CTA
-   rather than a header. Collapse/expand is off by default: the JS-injected
-   .collapsibleArrowHit is hidden and the cursor stays default so the header
-   reads purely as a label. The News tab opts back in — see below. */
+   rather than a header. On Settings the header is an <h2> title (the side
+   menu in settings-nav.js picks which section shows); .collapsibleArrowHit
+   is no longer added anywhere. */
 .collapsibleHeader {
   display: flex;
   align-items: center;
@@ -4722,51 +4748,16 @@ body.stockLookupModalOpen {
   display: none;
 }
 
-/* News tab only: the sections genuinely collapse, and the markup ships them
-   closed so the (long) list of source groups is scannable on open. The whole
-   header is the hit target; the arrow is just the affordance. */
-.settingsTabContent[data-tab="news"] .collapsibleHeader {
-  cursor: pointer;
-}
-
-.settingsTabContent[data-tab="news"] .collapsibleArrowHit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* JS appends the arrow; order pulls it in front of the title. */
-  order: -1;
-  flex: none;
-  width: 20px;
-  font-size: 11px;
-  color: var(--muted);
-  transition: transform 0.15s ease;
-}
-
-.settingsTabContent[data-tab="news"] .collapsibleHeader.expanded .collapsibleArrowHit {
-  transform: rotate(90deg);
-}
-
-.settingsTabContent[data-tab="news"] .collapsibleBody:not(.expanded) {
-  display: none;
-}
-
-/* Closed sections have no body, so the header's bottom border would sit
-   directly on the card edge as a doubled line. */
-.settingsTabContent[data-tab="news"] .collapsibleHeader:not(.expanded) {
-  border-bottom: 0;
-}
-
-/* Phone widths: let the descriptive meta drop under the title instead of
-   fighting it for room now that the arrow takes a slice of the row. */
+/* Phone widths: let the descriptive meta drop under the section title. */
 @media (max-width: 560px) {
-  .settingsTabContent[data-tab="news"] .collapsibleHeader {
+  .settingsTabContent .collapsibleHeader {
     flex-wrap: wrap;
   }
 
-  .settingsTabContent[data-tab="news"] .collapsibleHeaderMeta,
-  .settingsTabContent[data-tab="news"] .collapsibleHeaderInfo {
+  .settingsTabContent .collapsibleHeaderMeta,
+  .settingsTabContent .collapsibleHeaderInfo {
     flex-basis: 100%;
-    margin-left: 30px;
+    margin-left: 0;
   }
 }
 
@@ -4885,11 +4876,13 @@ body.stockLookupModalOpen {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
+/* The two big groups (US, Global) wrap their rows to the card's width. They
+   used to flow down 5-tall columns of a fixed minimum width, so a group with
+   more than ~10 entries grew wider than its half of the screen and was drawn
+   over the card beside it. */
 .marketRegionTop .marketIndexGroup--primary .marketIndexGroupList {
   display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(5, minmax(0, auto));
-  grid-auto-columns: minmax(220px, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 6px;
   align-content: start;
 }
@@ -5464,7 +5457,7 @@ body.stockLookupModalOpen {
 }
 
 .hnWelcomeSetLocBtn {
-  flex: 1;
+  flex: 1 1 auto; /* never narrower than its label: wraps under Skip instead */
   font-weight: 700;
 }
 

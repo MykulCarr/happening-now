@@ -655,3 +655,743 @@
   font-weight: 600;
 }
 .topicOrderName { flex: 1; font-weight: 600; }
+/* ── Side menu + one section at a time (2026-12-09) ─────────────────────
+   assets/settings-nav.js builds the menu and marks the open section
+   .isCurrent. Desktop: menu on the left, section on the right. Phone: the
+   menu is its own screen (data-view="menu"), a section replaces it. */
+.settingsLayout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.settingsNav {
+  position: sticky;
+  top: 90px;
+  max-height: calc(100vh - 110px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.settingsFind,
+.settingsSearchBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.settingsFind:focus-within,
+.settingsSearchBox:focus-within {
+  border-color: var(--accent);
+}
+
+.settingsFind input,
+.settingsSearchBox input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.settingsNavList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settingsNavGroupBtn {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settingsNavGroupBtn:hover,
+.settingsNavGroup.isOpen .settingsNavGroupBtn {
+  color: var(--text);
+}
+
+/* Only the open group lists its sections, unless a search is running. */
+.settingsNavItems {
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+  padding-bottom: 6px;
+}
+
+.settingsNavGroup.isOpen .settingsNavItems,
+.settingsLayout.isSearching .settingsNavItems {
+  display: flex;
+}
+
+.settingsNavItem {
+  min-height: 34px;
+  padding: 6px 10px 6px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  opacity: .82;
+  cursor: pointer;
+}
+
+.settingsNavItem:hover {
+  background: var(--panel);
+  opacity: 1;
+}
+
+.settingsNavItem[aria-current="page"] {
+  background: rgba(198, 111, 28, .24);
+  font-weight: 700;
+  opacity: 1;
+}
+
+.settingsBack {
+  display: none;
+}
+
+.settingsLayout .settingsTabContent {
+  min-width: 0;
+}
+
+.settingsLayout .collapsibleSection:not(.isCurrent) {
+  display: none;
+}
+
+.settingsLayout .collapsibleSection {
+  margin-bottom: 0;
+}
+
+/* The old per-tab column layouts would strand the one visible section in a
+   corner; with one section at a time they simply step aside. */
+.settingsLayout .weatherPanelGrid,
+.settingsLayout .weatherPanelRight,
+.settingsLayout .systemPanelRow,
+.settingsLayout .systemPanelCol {
+  display: contents;
+}
+
+.settingsLayout .collapsibleHeader {
+  margin: 0;
+  padding: 14px 18px;
+  font-size: calc(16px * var(--font-multiplier, 1));
+  cursor: default;
+}
+
+.settingsLayout .collapsibleHeader:focus {
+  outline: none;
+}
+
+.sectionHeadNote {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sectionHeadNote:empty {
+  display: none;
+}
+
+.settingsLayout .collapsibleBody {
+  padding: 6px 18px 16px;
+}
+
+.settingsLayout .settingRow {
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+/* Sorting & Links: label-and-control rows, two across when there is room. */
+.settingsLayout .settingRowPair {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr));
+  column-gap: 32px;
+}
+
+.settingsLayout .settingRowPair > .settingRow {
+  align-items: center;
+  padding: 12px 0;
+  border-left: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.settingsLayout .settingRowPair > .settingRow .settingHint {
+  max-width: none;
+}
+
+/* ── Watchlist: add box + compact table ── */
+.watchAdd {
+  position: relative;
+  max-width: 480px;
+  margin: 6px 0 12px;
+}
+
+.watchResults {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 320px;
+  overflow: auto;
+  padding: 4px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .35);
+}
+
+.watchOption {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.watchOption:hover,
+.watchOption.isHighlighted {
+  background: rgba(198, 111, 28, .18);
+}
+
+.watchOption.isAdded {
+  opacity: .55;
+}
+
+.watchOptName,
+.watchName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.watchOptExch,
+.watchExch,
+.watchNum {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.watchOptAct {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.watchStatus {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.watchStatus:empty {
+  display: none;
+}
+
+.watchTable {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.watchTable:has(.watchEmpty) {
+  border: 0;
+}
+
+.watchRow {
+  display: grid;
+  grid-template-columns: 24px 84px minmax(0, 1fr) 90px auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 2px 6px 2px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.watchRow:first-child {
+  border-top: 0;
+}
+
+.watchNameInput {
+  min-height: 34px !important;
+  padding: 4px 10px !important;
+  font-size: 14px !important;
+}
+
+.watchActions,
+.stripActions {
+  display: flex;
+  gap: 2px;
+}
+
+.watchActions .iconBtn,
+.stripActions .iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.watchActions .iconBtn:hover,
+.stripActions .iconBtn:hover {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.watchActions .iconBtn:disabled,
+.stripActions .iconBtn:disabled {
+  opacity: .25;
+  cursor: default;
+}
+
+/* ── Market strip: on-strip list beside the add list ── */
+.stripPicker {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 14px;
+  align-items: start;
+  margin: 6px 0 8px;
+}
+
+.stripPane {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.stripPaneHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.stripPaneNote,
+.stripMeta {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.stripAddHead {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.stripFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.stripFilter,
+.chipToggle {
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.stripFilter[aria-pressed="true"],
+.chipToggle[aria-pressed="true"] {
+  border-color: var(--orange-deep, #b6510c);
+  background: var(--orange-deep, #b6510c);
+  color: #fff;
+  font-weight: 700;
+}
+
+.stripOnList {
+  max-height: 460px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Faint rules between rows and between groups: they separate without
+   adding weight. */
+.stripRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 1px 6px 1px 12px;
+  border-top: 1px solid rgba(127, 127, 127, .16);
+}
+
+.stripRow:first-child {
+  border-top: 0;
+}
+
+.stripName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stripAddList {
+  max-height: 460px;
+  overflow: auto;
+  padding-bottom: 6px;
+}
+
+.stripGroup + .stripGroup {
+  border-top: 1px solid var(--border);
+}
+
+.stripGroupHead {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.stripSubHead {
+  margin: 6px 12px 0;
+  padding-top: 6px;
+  border-top: 1px solid rgba(127, 127, 127, .16);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.stripGroupHead + .stripSubHead {
+  margin-top: 2px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.stripAddRows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0 8px;
+  padding: 2px 6px;
+}
+
+.stripAddRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stripAddRow:hover {
+  background: var(--panel);
+}
+
+.stripAddRow .stripName {
+  flex: 0 1 auto;
+  font-weight: 600;
+}
+
+.stripAddRow .stripMeta {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stripPlus {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.stripEmpty {
+  padding: 14px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  list-style: none;
+}
+
+.chipToggles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+  max-width: 460px;
+}
+
+/* ── General ── */
+.themeSwatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+
+.themeSwatchDark { background: #0c3142; }
+.themeSwatchSage { background: #e3ece3; }
+.themeSwatchLight { background: #f7f9fa; }
+
+.textSizeGroup .buttonGroupItem {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.textSizeGroup [data-value="small"] { font-size: 12px; }
+.textSizeGroup [data-value="normal"] { font-size: 14px; }
+.textSizeGroup [data-value="large"] { font-size: 16px; }
+.textSizeGroup [data-value="larger"] { font-size: 18px; }
+
+.textSizeGroup small {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: .85;
+}
+
+/* ── Narrower screens ── */
+@media (max-width: 1000px) {
+  .stripPicker {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .settingsLayout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .settingsLayout[data-view="menu"] .settingsTabContent.active {
+    display: none;
+  }
+
+  .settingsLayout[data-view="section"] .settingsNav {
+    display: none;
+  }
+
+  .settingsLayout[data-view="section"] .settingsBack {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 40px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* The menu screen: every group open, each a card of full-width rows. */
+  .settingsNav {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    background: none;
+    gap: 12px;
+  }
+
+  .settingsNavList {
+    gap: 12px;
+  }
+
+  .settingsNavGroupBtn {
+    padding: 0 4px 6px;
+    pointer-events: none;
+  }
+
+  .settingsNavItems {
+    display: flex;
+    gap: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--panel);
+    overflow: hidden;
+  }
+
+  .settingsNavItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 0;
+    border-top: 1px solid var(--border);
+    font-size: 15px;
+    opacity: 1;
+  }
+
+  .settingsNavItem:first-child {
+    border-top: 0;
+  }
+
+  .settingsNavItem::after {
+    content: "›";
+    color: var(--muted);
+    font-size: 18px;
+  }
+
+  .settingsNavItem[aria-current="page"] {
+    background: none;
+    font-weight: 400;
+  }
+
+  .settingsLayout .collapsibleBody {
+    padding: 4px 14px 14px;
+  }
+
+  .watchAdd {
+    max-width: none;
+  }
+
+  .watchRow {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding-left: 10px;
+  }
+
+  .watchNum,
+  .watchExch {
+    display: none;
+  }
+
+  .watchActions .iconBtn {
+    width: 30px;
+  }
+
+  .stripOnList,
+  .stripAddList {
+    max-height: none;
+  }
+
+  /* Two narrow columns: half the scrolling of one wide one. */
+  .stripAddRows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chipToggles {
+    justify-content: flex-start;
+  }
+}
+
+/* The rules above give these a display value, which would beat [hidden]. */
+.settingsNavItem[hidden],
+.settingsNavGroup[hidden] {
+  display: none;
+}
+
+/* News source lists (rows built by settings.js, styled in news-picker.css):
+   on this page they sit as one table like the watchlist, not a stack of
+   cards. Buttons stay finger-sized on phones. */
+.settingsLayout .srcList {
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.settingsLayout .srcList:empty {
+  border: 0;
+}
+
+.settingsLayout .srcRow {
+  padding: 4px 8px 4px 12px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+
+.settingsLayout .srcRow:first-child {
+  border-top: 0;
+}
+
+.settingsLayout .srcRowName {
+  font-size: 14px;
+}
+
+@media (min-width: 761px) {
+  .settingsLayout .srcRowBtn {
+    min-width: 32px;
+    min-height: 32px;
+    border-color: transparent;
+    background: none;
+    font-size: 14px;
+  }
+
+  .settingsLayout .srcRowBtn:hover:not(:disabled) {
+    border-color: var(--border);
+  }
+}
+
+.settingsLayout select.input {
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 14px;
+}

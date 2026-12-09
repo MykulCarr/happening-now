@@ -4,11 +4,13 @@ Read by the Projects Dashboard's sync and used to rank what to work on next.
 Only the `key: value` lines below are parsed; prose around them is ignored, so
 write freely.
 
-updated: 2026-12-07
+updated: 2026-12-09
 health: ok
-next: re-run check-feeds mid-December
+next: Mike tries the new Settings page and text sizes on beta.happening-now.net, then deploy to production (set the whats-new.js text-size item's live date to that day); re-run check-feeds mid-December
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
+
+2026-12-09: Settings re-work built and on beta (not production yet). Settings is now a side menu showing one section at a time (a menu screen on phones) with a find-a-setting box; the watchlist is a compact table with search-as-you-type adding; the market strip picker is two panes (your strip, and everything you can add, grouped with faint separators); General has theme, text size (Smaller to Larger), spacing, effects, start page (now including Today) and a 24-hour clock. Text size uses CSS zoom, checked at 390px and 1440px on every page; the phone top bar keeps its normal size and the Weather page no longer overflows at larger sizes. Also fixed: the strip picker's overlapping region cards and the always-visible empty location confirm box.
 
 2026-12-07 (later): WFPL, WUNC and NHPR recovered; Buffalo Rising dropped (SiteGround captcha wall). Old keystore fallback removed. Beta and production redeployed. Widget build moved to Gradle 9.7.1 (release build verified, same signing key). The full Android app idea (#r548t) is declined: the site plus the widget is enough. The phone's not-responding popup was Outlook and OneDrive, not the widget app.
 

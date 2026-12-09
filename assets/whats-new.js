@@ -28,6 +28,16 @@
 
   const ITEMS = [
     {
+      id: "text-size-2026-12",
+      live: "2026-12-09",
+      when: () => true,
+      title: "New: choose your text size",
+      text: "Make every page smaller or larger, and pick the spacing you like. Settings has a new menu and a search box too.",
+      action: "Open Appearance",
+      href: "/settings#general",
+      tag: "new-text-size",
+    },
+    {
       id: "quote-popup-2026-11",
       live: "2026-11-18",
       when: () => true,

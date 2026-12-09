@@ -127,26 +127,30 @@
       </div>
     </section>
 
-    <!-- Settings Tabs -->
-    <div class="settingsTabsWrap">
-      <div class="settingsTabs" role="tablist" aria-label="Settings sections">
-        <button class="settingsTab active" data-tab="news" data-analytics-tab="news" role="tab" aria-selected="true">News</button>
-        <button class="settingsTab" data-tab="weather" data-analytics-tab="weather" role="tab" aria-selected="false">Weather</button>
-        <button class="settingsTab" data-tab="stocks" data-analytics-tab="stocks" role="tab" aria-selected="false">Markets</button>
-        <button class="settingsTab" data-tab="general" data-analytics-tab="general" role="tab" aria-selected="false">General</button>
-        <button class="settingsTab" data-tab="system" data-analytics-tab="system" role="tab" aria-selected="false">System</button>
-      </div>
+    <!-- Side menu + one section at a time (2026-12-09). The menu is built by
+         settings.js from the sections below: each .settingsTabContent is a
+         group (data-label), each header's data-nav is its menu label. On a
+         phone the menu is its own screen and a section opens over it. -->
+    <div class="settingsLayout" id="settingsLayout" data-view="menu">
+      <nav class="settingsNav" aria-label="Settings sections">
+        <label class="settingsFind">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <input id="settingsFind" type="search" placeholder="Find a setting" aria-label="Find a setting" autocomplete="off">
+        </label>
+        <div id="settingsNavList" class="settingsNavList"></div>
+      </nav>
+      <button type="button" class="settingsBack" id="settingsBack">‹ All settings</button>
 
 
       <!-- TAB: Weather -->
-      <div class="settingsTabContent" data-tab="weather">
+      <div class="settingsTabContent" data-tab="weather" data-label="Weather">
         <div class="weatherPanelGrid">
 
           <div class="collapsibleSection weatherPanelLocation">
-            <button class="collapsibleHeader expanded" data-section="weather-location">
+            <h2 class="collapsibleHeader" data-section="weather-location" data-nav="Location">
               Location
-            </button>
-            <div class="collapsibleBody expanded">
+            </h2>
+            <div class="collapsibleBody">
               <div id="settLocCurrentDisplay" class="settLocCurrentDisplay"></div>
               <div class="tabsRow locationPickerTabs" role="tablist">
                 <button class="tabPill active" data-sett-loc-mode="zip" role="tab" aria-selected="true">ZIP
@@ -203,10 +207,10 @@
 
           <div class="weatherPanelRight">
             <div class="collapsibleSection weatherPanelAlerting">
-              <button class="collapsibleHeader expanded" data-section="weather-alerting">
+              <h2 class="collapsibleHeader" data-section="weather-alerting" data-nav="Alerts &amp; forecast">
                 Alerting &amp; Forecast
-              </button>
-              <div class="collapsibleBody expanded">
+              </h2>
+              <div class="collapsibleBody">
                 <div class="settingRowGroup">
                   <div class="settingRow">
                     <div>
@@ -247,10 +251,10 @@
             </div>
 
             <div class="collapsibleSection weatherPanelMap">
-              <button class="collapsibleHeader expanded" data-section="weather-map">
+              <h2 class="collapsibleHeader" data-section="weather-map" data-nav="Map">
                 Map &amp; Display
-              </button>
-              <div class="collapsibleBody expanded">
+              </h2>
+              <div class="collapsibleBody">
                 <div class="settingRowGroup">
                   <div class="settingRow">
                     <div>
@@ -286,10 +290,10 @@
             </div>
 
             <div class="collapsibleSection weatherPanelUnits">
-              <button class="collapsibleHeader expanded" data-section="weather-units">
+              <h2 class="collapsibleHeader" data-section="weather-units" data-nav="Units">
                 Units
-              </button>
-              <div class="collapsibleBody expanded">
+              </h2>
+              <div class="collapsibleBody">
                 <div class="settingRowGroup">
                   <div class="settingRow">
                     <div>
@@ -330,10 +334,10 @@
         </div><!-- /.weatherPanelGrid -->
 
         <div class="collapsibleSection">
-          <button class="collapsibleHeader expanded" data-section="weather-page-sections">
+          <h2 class="collapsibleHeader" data-section="weather-page-sections" data-nav="Page sections">
             <span class="collapsibleHeaderMain">Page Sections</span>
-          </button>
-          <div class="collapsibleBody expanded" data-page-sections="weather">
+          </h2>
+          <div class="collapsibleBody" data-page-sections="weather">
             <div class="hint hintMt10">Show or hide the cards on the Weather page. Recommended sections are flagged.
             </div>
             <div class="sectionToggleList">
@@ -359,7 +363,7 @@
       </div>
 
       <!-- TAB: News -->
-      <div class="settingsTabContent active" data-tab="news">
+      <div class="settingsTabContent" data-tab="news" data-label="News">
 
         <!-- National & International lead (2026-10-18; Categories used to):
              they are what every visitor sees on the news page's default tabs,
@@ -367,11 +371,11 @@
              array; each section lists the widgets tagged for its scope.
              The picker itself (assets/news-picker.js) builds its own DOM. -->
         <div class="collapsibleSection sourceCard sourceCard--global">
-          <button class="collapsibleHeader" data-section="news-national" aria-expanded="false">
+          <h2 class="collapsibleHeader" data-section="news-national" data-nav="National">
             <span class="collapsibleHeaderMain">🗽 National News</span>
             <span class="sourceCountBadge" id="newsNationalCount"></span>
             <span class="collapsibleHeaderMeta sourceCardMeta">US outlets, all free to read</span>
-          </button>
+          </h2>
           <div class="collapsibleBody sourceCardBody">
             <div class="newsEditorToolbar">
               <button id="addNationalSourceBtn" class="btn primary newsAddTriggerBtn" type="button">Browse sources</button>
@@ -381,11 +385,11 @@
         </div>
 
         <div class="collapsibleSection sourceCard sourceCard--global">
-          <button class="collapsibleHeader" data-section="news-international" aria-expanded="false">
+          <h2 class="collapsibleHeader" data-section="news-international" data-nav="International">
             <span class="collapsibleHeaderMain">🌍 International News</span>
             <span class="sourceCountBadge" id="newsInternationalCount"></span>
             <span class="collapsibleHeaderMeta sourceCardMeta">Every region, all free to read</span>
-          </button>
+          </h2>
           <div class="collapsibleBody sourceCardBody">
             <div class="newsEditorToolbar">
               <button id="addInternationalSourceBtn" class="btn primary newsAddTriggerBtn" type="button">Browse sources</button>
@@ -396,10 +400,10 @@
         </div>
 
         <div class="collapsibleSection sourceCard" id="news-topic-sources">
-          <button class="collapsibleHeader" data-section="news-topic-sources-body" aria-expanded="false">
+          <h2 class="collapsibleHeader" data-section="news-topic-sources-body" data-nav="Categories">
             <span class="collapsibleHeaderMain">🗂️ News Categories</span>
             <span class="collapsibleHeaderMeta sourceCardMeta">Extra tabs by subject</span>
-          </button>
+          </h2>
           <div class="collapsibleBody sourceCardBody" id="news-topic-sources-body">
             <div class="sourceCardHint">Pick the subjects you want as extra tabs on the news page,
               alongside Local, Regional, National and International. Each one uses a curated,
@@ -413,10 +417,10 @@
         <!-- Source-card preview style: each scope shows its saved feeds as
              tile cards in a 3-column grid that mirrors the news page layout. -->
         <div class="collapsibleSection sourceCard sourceCard--local" id="news-local-sources">
-          <button class="collapsibleHeader" data-section="news-local-sources-body" aria-expanded="false">
+          <h2 class="collapsibleHeader" data-section="news-local-sources-body" data-nav="Local">
             <span class="collapsibleHeaderMain">📍 Local News</span>
             <span class="collapsibleHeaderMeta sourceCardMeta">Communities, papers and TV in your city</span>
-          </button>
+          </h2>
           <div class="collapsibleBody sourceCardBody" id="localSourcesBody">
             <div class="newsEditorToolbar">
               <button id="openLocalPickerBtn" class="btn primary newsAddTriggerBtn" type="button">Browse sources</button>
@@ -426,10 +430,10 @@
         </div>
 
         <div class="collapsibleSection sourceCard sourceCard--regional" id="news-regional-sources">
-          <button class="collapsibleHeader" data-section="news-regional-sources-body" aria-expanded="false">
+          <h2 class="collapsibleHeader" data-section="news-regional-sources-body" data-nav="Your state">
             <span class="collapsibleHeaderMain">🗺️ News Across Your State</span>
             <span class="collapsibleHeaderMeta sourceCardMeta">State-level communities and outlets</span>
-          </button>
+          </h2>
           <div class="collapsibleBody sourceCardBody" id="regionalSourcesBody">
             <div class="newsEditorToolbar">
               <button id="openRegionalPickerBtn" class="btn primary newsAddTriggerBtn" type="button">Browse sources</button>
@@ -439,9 +443,9 @@
         </div>
 
         <div class="collapsibleSection">
-          <button class="collapsibleHeader" data-section="ticker-scope" aria-expanded="false">
+          <h2 class="collapsibleHeader" data-section="ticker-scope" data-nav="Ticker">
             <span class="collapsibleHeaderMain">News Ticker Scope</span>
-          </button>
+          </h2>
           <div class="collapsibleBody">
             <div class="settingRow">
               <div>
@@ -459,46 +463,62 @@
                   data-field="newsTickerScope">International</button>
               </div>
             </div>
-            <div class="hint hintMt10">Local and Regional require a ZIP code configured in General settings.</div>
+            <div class="hint hintMt10">Local and Regional need your location, set under Weather &gt; Location.</div>
           </div>
         </div>
 
       </div>
 
       <!-- TAB: Stocks -->
-      <div class="settingsTabContent" data-tab="stocks">
+      <div class="settingsTabContent" data-tab="stocks" data-label="Markets">
         <div class="collapsibleSection">
-          <button class="collapsibleHeader expanded" data-section="stocks-watchlist">
+          <h2 class="collapsibleHeader" data-section="stocks-watchlist" data-nav="Watchlist">
             <span class="collapsibleHeaderMain">Watchlist</span>
-            <span id="stocksHeaderInfoToggle" class="collapsibleHeaderInfo" data-expanded="false"
-              title="Show editor tips">
-              <span class="usageGuideIcon">i</span>
-              How to use this editor
-            </span>
-          </button>
-          <div class="collapsibleBody expanded">
-            <div id="stocksHeaderGuide" class="headerGuidePanel" hidden>
-              <p>Click <strong>+ Add Stock / Fund</strong> to open the symbol search. Type a ticker or company name,
-                pick the exact match, and use <strong>Assign To</strong> to place it in an existing row or add it as a
-                new one.</p>
-              <p>You can also edit any symbol or label directly in the watchlist rows below without reopening the
-                picker.</p>
-              <p>Drag the grip icon to reorder rows. The number badge reflects the display order on the Markets page.</p>
-              <p>Changes save as you make them and apply live.</p>
+            <span class="sectionHeadNote" id="watchlistCount"></span>
+          </h2>
+          <div class="collapsibleBody">
+            <!-- Search is the add button (assets/settings-stock-lookup.js):
+                 results drop down under it, Enter or a tap adds. -->
+            <div class="watchAdd">
+              <label class="settingsSearchBox">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                <input id="stockLookupInput" type="search" placeholder="Add a stock or fund: ticker or company"
+                  autocomplete="off" role="combobox" aria-expanded="false" aria-controls="stockLookupResults"
+                  aria-autocomplete="list" aria-label="Add a stock or fund">
+              </label>
+              <div id="stockLookupResults" class="watchResults" role="listbox" aria-label="Matching symbols" hidden></div>
+              <div id="stockLookupStatus" class="watchStatus" aria-live="polite"></div>
             </div>
-            <div class="stockEditorToolbar">
-              <button id="addStockBtn" class="btn stockAddTriggerBtn" type="button">+ Add Stock / Fund</button>
-            </div>
-            <div id="stocksEditor" class="stack stockEditorStack"></div>
+            <div id="stocksEditor" class="watchTable"></div>
+            <div class="hint hintMt10">↑ ↓ change the order on the Markets page. The pencil changes the name shown.</div>
           </div>
         </div>
 
         <div class="collapsibleSection">
-          <button class="collapsibleHeader expanded" data-section="stock-options">
-            Sorting & Indices
-          </button>
-          <div class="collapsibleBody expanded">
-            <div class="settingRowGroup">
+          <h2 class="collapsibleHeader" data-section="market-strip" data-nav="Market strip">
+            <span class="collapsibleHeaderMain">Market Strip</span>
+            <span class="sectionHeadNote" id="marketStripCount"></span>
+          </h2>
+          <div class="collapsibleBody">
+            <!-- Two panes, built by assets/settings-markets.js: what is on the
+                 strip (in order), and every other market to add. -->
+            <div id="marketIndicesCheckboxes" class="stripPicker"></div>
+            <div class="settingRow">
+              <div>
+                <div class="settingLabel">World Currencies</div>
+                <div class="settingHint">Against the US dollar, as their own group on the Markets board. No extra
+                  requests: they come with the market data already fetched.</div>
+              </div>
+              <div id="currencyCheckboxes" class="chipToggles"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsibleSection">
+          <h2 class="collapsibleHeader" data-section="stock-options" data-nav="Sorting &amp; links">
+            Sorting &amp; Links
+          </h2>
+          <div class="collapsibleBody">
               <div class="settingRowPair">
                 <div class="settingRow">
                   <div>
@@ -563,34 +583,14 @@
                   </div>
                 </div>
               </div>
-
-              <div class="settingRow marketStripSettingRow">
-                <div>
-                  <div class="settingLabel">Market Strip</div>
-                  <div class="settingHint">Show or hide markets across large, mid, small-cap, global, commodities,
-                    rates, FX, and crypto</div>
-                </div>
-                <div id="marketIndicesCheckboxes" class="checkboxGrid marketIndicesSelector"></div>
-              </div>
-
-              <div class="settingRow">
-                <div>
-                  <div class="settingLabel">World Currencies</div>
-                  <div class="settingHint">Exchange rates against the US dollar, shown as their own group on the
-                    markets board. These ride along with the market data already being fetched, so adding them
-                    costs no extra requests.</div>
-                </div>
-                <div id="currencyCheckboxes" class="checkboxGrid"></div>
-              </div>
-            </div>
           </div>
         </div>
 
         <div class="collapsibleSection">
-          <button class="collapsibleHeader expanded" data-section="stocks-page-sections">
+          <h2 class="collapsibleHeader" data-section="stocks-page-sections" data-nav="Page sections">
             <span class="collapsibleHeaderMain">Page Sections</span>
-          </button>
-          <div class="collapsibleBody expanded" data-page-sections="stocks">
+          </h2>
+          <div class="collapsibleBody" data-page-sections="stocks">
             <div class="hint hintMt10">Show or hide the cards on the Markets page. Recommended sections are flagged.
             </div>
             <div class="sectionToggleList">
@@ -618,46 +618,86 @@
       </div>
 
 
-      <!-- TAB: Appearance -->
-      <div class="settingsTabContent" data-tab="general">
+      <!-- TAB: General. Buttons with data-cfg set that config key to their
+           data-value (settings.js, setupConfigButtons). -->
+      <div class="settingsTabContent" data-tab="general" data-label="General">
         <div class="collapsibleSection">
-          <button class="collapsibleHeader expanded" data-section="theme-density">
-            Theme
-          </button>
-          <div class="collapsibleBody expanded">
-            <div class="settingRowGroup">
-              <div class="settingRow">
-                <div>
-                  <div class="settingLabel">Theme</div>
-                  <div class="settingHint">Choose dark or light mode</div>
-                </div>
-                <select id="themeSel" class="input settingsInput140" aria-label="Theme selection">
-                  <option value="dark">Dark</option>
-                  <option value="middle">Middle (sage)</option>
-                  <option value="light">Light</option>
-                </select>
+          <h2 class="collapsibleHeader" data-section="appearance" data-nav="Appearance">
+            Appearance
+          </h2>
+          <div class="collapsibleBody">
+            <div class="settingRow">
+              <div>
+                <div class="settingLabel">Theme</div>
               </div>
-              <div class="settingRow">
-                <div>
-                  <div class="settingLabel">Rendering Mode 🛡️</div>
-                  <div class="settingHint">The top-bar shield icon uses this setting. Smooth keeps richer hover motion.
-                    Stable reduces GPU-heavy effects to prevent flicker.</div>
-                </div>
-                <select id="renderModeSel" class="input settingsInput170" aria-label="Rendering mode">
-                  <option value="smooth">Smooth 🛡️ (recommended)</option>
-                  <option value="stable">Stable 🛡️ (anti-flicker)</option>
-                </select>
+              <div class="buttonGroup">
+                <button class="buttonGroupItem" type="button" data-cfg="theme" data-value="dark"><span class="themeSwatch themeSwatchDark" aria-hidden="true"></span>Dark</button>
+                <button class="buttonGroupItem" type="button" data-cfg="theme" data-value="middle"><span class="themeSwatch themeSwatchSage" aria-hidden="true"></span>Sage</button>
+                <button class="buttonGroupItem" type="button" data-cfg="theme" data-value="light"><span class="themeSwatch themeSwatchLight" aria-hidden="true"></span>Light</button>
               </div>
-              <div class="settingRow">
-                <div>
-                  <div class="settingLabel">Startup Page</div>
-                  <div class="settingHint">Page to load when opening the app</div>
-                </div>
-                <select id="startupPageSel" class="input settingsInput140" aria-label="Startup page selection">
-                  <option value="news">News</option>
-                  <option value="weather">Weather</option>
-                  <option value="stocks">Markets</option>
-                </select>
+            </div>
+            <div class="settingRow">
+              <div>
+                <div class="settingLabel">Text Size</div>
+                <div class="settingHint">Every page scales together; cards re-flow so nothing is cut off</div>
+              </div>
+              <div class="buttonGroup textSizeGroup">
+                <button class="buttonGroupItem" type="button" data-cfg="textSize" data-value="small" aria-label="Small text">A<small>Small</small></button>
+                <button class="buttonGroupItem" type="button" data-cfg="textSize" data-value="normal" aria-label="Normal text">A<small>Normal</small></button>
+                <button class="buttonGroupItem" type="button" data-cfg="textSize" data-value="large" aria-label="Large text">A<small>Large</small></button>
+                <button class="buttonGroupItem" type="button" data-cfg="textSize" data-value="larger" aria-label="Larger text">A<small>Larger</small></button>
+              </div>
+            </div>
+            <div class="settingRow">
+              <div>
+                <div class="settingLabel">Spacing</div>
+                <div class="settingHint">Room between and inside the cards</div>
+              </div>
+              <div class="buttonGroup">
+                <button class="buttonGroupItem" type="button" data-cfg="density" data-value="compact">Compact</button>
+                <button class="buttonGroupItem" type="button" data-cfg="density" data-value="cozy">Cozy</button>
+                <button class="buttonGroupItem" type="button" data-cfg="density" data-value="comfortable">Comfortable</button>
+              </div>
+            </div>
+            <div class="settingRow">
+              <div>
+                <div class="settingLabel">Visual Effects 🛡️</div>
+                <div class="settingHint">Reduced turns off the heavier effects; try it if the screen flickers. The
+                  shield in the top bar switches the same setting.</div>
+              </div>
+              <div class="buttonGroup">
+                <button class="buttonGroupItem" type="button" data-cfg="renderMode" data-value="smooth">Full</button>
+                <button class="buttonGroupItem" type="button" data-cfg="renderMode" data-value="stable">Reduced</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsibleSection">
+          <h2 class="collapsibleHeader" data-section="startup" data-nav="Start-up &amp; clock">
+            Start-up &amp; Clock
+          </h2>
+          <div class="collapsibleBody">
+            <div class="settingRow">
+              <div>
+                <div class="settingLabel">Open the App On</div>
+                <div class="settingHint">The page you land on when you open the app</div>
+              </div>
+              <div class="buttonGroup">
+                <button class="buttonGroupItem" type="button" data-cfg="startupPage" data-value="news">News</button>
+                <button class="buttonGroupItem" type="button" data-cfg="startupPage" data-value="weather">Weather</button>
+                <button class="buttonGroupItem" type="button" data-cfg="startupPage" data-value="stocks">Markets</button>
+                <button class="buttonGroupItem" type="button" data-cfg="startupPage" data-value="today">Today</button>
+              </div>
+            </div>
+            <div class="settingRow">
+              <div>
+                <div class="settingLabel">Clock</div>
+                <div class="settingHint">The time in the top bar</div>
+              </div>
+              <div class="buttonGroup">
+                <button class="buttonGroupItem" type="button" data-cfg="clock24" data-value="false">12-hour</button>
+                <button class="buttonGroupItem" type="button" data-cfg="clock24" data-value="true">24-hour</button>
               </div>
             </div>
           </div>
@@ -665,7 +705,7 @@
       </div>
 
       <!-- TAB: System -->
-      <div class="settingsTabContent" data-tab="system">
+      <div class="settingsTabContent" data-tab="system" data-label="System">
         <!-- Three columns: Install and Import/Export stack in the first so
              they balance the tall Sync card, then Reset takes the third on
              its own. All four stack in this order on narrow screens. -->
@@ -674,10 +714,10 @@
           <div class="systemPanelCol">
 
           <div class="collapsibleSection">
-            <button class="collapsibleHeader expanded" data-section="install-app">
+            <h2 class="collapsibleHeader" data-section="install-app" data-nav="Install app">
               Install App (Recommended)
-            </button>
-            <div class="collapsibleBody expanded">
+            </h2>
+            <div class="collapsibleBody">
               <div id="installContainer" class="installContainer">
                 <button id="installAppBtn" class="btn installAppBtnProminent" type="button" style="display:none">
                   <span class="installAppBtnIcon">&#128242;</span> <span id="installBtnText">Install HAPPENING
@@ -696,10 +736,10 @@
                only where the app is published (its version file exists), so it
                stays out of sight on production until the app is launched. -->
           <div class="collapsibleSection" id="widgetAppSection" style="display:none">
-            <button class="collapsibleHeader expanded" data-section="android-widget">
+            <h2 class="collapsibleHeader" data-section="android-widget" data-nav="Phone widget">
               Android Home-Screen Widget
-            </button>
-            <div class="collapsibleBody expanded">
+            </h2>
+            <div class="collapsibleBody">
               <p class="hint" id="widgetAppStatus">Put the time, your weather, your headlines and your watchlist on your phone's home screen. Free, with no ads and no account.</p>
               <div class="settingsActionRow">
                 <a class="btn" id="widgetAppGet" href="/android" data-analytics="widget-get">Get the widget</a>
@@ -709,10 +749,10 @@
           </div>
 
           <div class="collapsibleSection">
-            <button class="collapsibleHeader expanded" data-section="import-export">
+            <h2 class="collapsibleHeader" data-section="import-export" data-nav="Backup &amp; transfer">
               Backup &amp; Transfer
-            </button>
-            <div class="collapsibleBody expanded">
+            </h2>
+            <div class="collapsibleBody">
               <!-- Works in every browser (assets/settings-backup.js). -->
               <div id="backupStatus" class="syncStatusPanel">Checking…</div>
               <div class="settingsActionRow">
@@ -746,10 +786,10 @@
                script also shows or hides each [data-when] block for the
                current state: off, on or paused. -->
           <div class="collapsibleSection" id="cloudSyncSection" style="display:none">
-            <button class="collapsibleHeader expanded" data-section="cloud-sync">
+            <h2 class="collapsibleHeader" data-section="cloud-sync" data-nav="Sync across devices">
               Sync Across Devices
-            </button>
-            <div class="collapsibleBody expanded">
+            </h2>
+            <div class="collapsibleBody">
               <div id="cloudSyncStatus" class="syncStatusPanel">Checking…</div>
 
               <div class="settingsActionRow" data-when="off">
@@ -812,10 +852,10 @@
           </div><!-- /.systemPanelCol -->
 
           <div class="collapsibleSection">
-            <button class="collapsibleHeader expanded" data-section="sync-file">
+            <h2 class="collapsibleHeader" data-section="sync-file" data-nav="Sync to a file">
               Sync to a File
-            </button>
-            <div class="collapsibleBody expanded">
+            </h2>
+            <div class="collapsibleBody">
               <div id="syncStatus" class="syncStatusPanel">Checking…</div>
               <div class="settingsActionRow">
                 <button id="syncChooseBtn" class="btn btnSubtle" type="button">New sync file…</button>
@@ -861,10 +901,10 @@
           </div>
 
           <div class="collapsibleSection systemResetCard">
-            <button class="collapsibleHeader expanded" data-section="reset">
+            <h2 class="collapsibleHeader" data-section="reset" data-nav="Reset">
               Reset &amp; Defaults
-            </button>
-            <div class="collapsibleBody expanded">
+            </h2>
+            <div class="collapsibleBody">
               <button id="resetBtn" class="resetButton" type="button">Reset All Settings to Defaults</button>
               <div class="hint hintMt12">
                 Resets all preferences to defaults — including news sources and stock watchlist. Use Save backup
@@ -875,7 +915,7 @@
 
         </div><!-- /.systemPanelRow -->
       </div>
-    </div><!-- /.settingsTabsWrap -->
+    </div><!-- /.settingsLayout -->
   </main>
 
   <footer class="page-footer">
@@ -918,41 +958,6 @@
     </div>
   </div>
 
-  <!-- Stock Lookup Modal -->
-  <div id="stockLookupModal" class="stockLookupModal" role="dialog" aria-modal="true"
-    aria-labelledby="stockLookupModalTitle" hidden>
-    <div class="stockLookupModalBackdrop" id="stockLookupModalBackdrop"></div>
-    <div class="stockLookupModalSheet">
-      <div class="stockLookupModalHead">
-        <div id="stockLookupModalTitle" class="stockLookupModalTitle">Add Stock / Fund</div>
-        <button class="stockLookupModalClose" id="stockLookupModalClose" type="button"
-          aria-label="Close">&#x2715;</button>
-      </div>
-      <div class="stockLookupModalBody">
-        <section class="stockLookupPanel" aria-labelledby="stockLookupTitle">
-          <div class="stockLookupIntro">
-            <div>
-              <div id="stockLookupTitle" class="settingLabel">Search by ticker or company name</div>
-              <div class="settingHint">Select a result and choose which watchlist row to assign it to, or add it as a
-                new row.</div>
-            </div>
-          </div>
-          <form id="stockLookupForm" class="stockLookupForm" novalidate>
-            <input id="stockLookupInput" class="input stockLookupInput" type="search"
-              placeholder="Try AAPL, TSLA, BRK.B, or Berkshire Hathaway" aria-label="Search for a stock symbol" />
-            <button id="stockLookupBtn" class="btn stockLookupBtn" type="submit">Search Symbols</button>
-          </form>
-          <div class="stockLookupAssignRow">
-            <label for="stockAssignTarget" class="stockLookupAssignLabel">Assign To</label>
-            <select id="stockAssignTarget" class="input stockAssignTarget" aria-label="Assignment target"></select>
-          </div>
-          <div id="stockLookupStatus" class="stockLookupStatus" aria-live="polite"></div>
-          <div id="stockLookupResults" class="stockLookupResults" aria-live="polite"></div>
-        </section>
-      </div>
-    </div>
-  </div>
-
   <script defer src="assets/common.js"></script>
   <script defer src="assets/common-feeds.js"></script>
   <script defer src="https://analytics.happening-now.net/analytics.js" data-site="happening-now" data-page="settings"></script>
@@ -965,7 +970,8 @@
   <script defer src="assets/settings-install.js"></script>
   <script defer src="assets/settings-markets.js"></script>
   <script defer src="assets/settings-stock-lookup.js"></script>
-  <script defer src="assets/settings.js?v=20261018"></script>
+  <script defer src="assets/settings-nav.js"></script>
+  <script defer src="assets/settings.js?v=20261209"></script>
   <script defer src="assets/settings-backup.js"></script>
   <script defer src="assets/top-feeds.js"></script>
   <script defer src="assets/widget-link.js"></script>

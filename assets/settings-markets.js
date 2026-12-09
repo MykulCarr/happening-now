@@ -1,360 +1,198 @@
-// Settings > Markets: the indices picker (show/hide, order, sort by type or
-// region, All / None per group and per type) and the currency list.
-// Split out of settings.js on 2026-11-17; loaded just before it. Reads and
-// changes the page's settings as S.cfg (see the top of settings.js).
+// Settings > Markets > Market strip: two panes. "On your strip" lists what
+// the Markets page shows, in order (↑/↓, ✕); "Add markets" lists the rest,
+// filtered by group or by a search, each a tap to add. Plus the World
+// Currencies chips. Rebuilt 2026-12-09 from a grid of 101 checkbox cards
+// with sort modes. Loaded just before settings.js; reads and changes S.cfg.
 (() => {
   "use strict";
   const S = (window.App.settingsPage ||= {});
   // From the main script, looked up when called (it loads after this file).
   const setStatus = (...args) => S.setStatus(...args);
 
-  const MARKET_INDEX_DEFS = Array.isArray(window.App.MARKET_INDEX_DEFS) ? window.App.MARKET_INDEX_DEFS : [];
-  // Type and region come from the catalog itself rather than a second table
-  // kept alongside it — with a hundred instruments, the copy that drifts is the
-  // one nobody remembers to update.
-  const MARKET_INDEX_META = Object.fromEntries(
-    MARKET_INDEX_DEFS.map((item) => [item.key, { type: item.type || "Other", region: item.region || "Other" }])
-  );
-  const TYPE_SORT_ORDER = [
-    "US Equity", "Global Equity", "Volatility",
-    "Metals", "Energy", "Agriculture", "Livestock", "Commodities",
-    "Rates", "FX", "Crypto", "Other"
-  ];
-  // Roughly by trading day, west to east, so sorting by region walks the world
-  // in the order the exchanges actually open.
-  const REGION_SORT_ORDER = [
-    "United States", "Canada", "Mexico", "Brazil", "Argentina",
-    "United Kingdom", "Euro Area", "Germany", "France", "Netherlands", "Belgium",
-    "Spain", "Italy", "Switzerland", "Sweden",
-    "South Africa", "Egypt", "Israel",
-    "India", "Thailand", "Indonesia", "Singapore", "Malaysia", "Hong Kong",
-    "China", "Taiwan", "South Korea", "Japan", "Australia", "New Zealand",
-    "Global", "Other"
-  ];
-  const AUTO_MARKET_INDICES_SORT_MODE = "region";
-  let marketIndicesSortMode = "manual";
+  const DEFS = Array.isArray(window.App.MARKET_INDEX_DEFS) ? window.App.MARKET_INDEX_DEFS : [];
+  const DEF = new Map(DEFS.map((d) => [d.key, d]));
 
-  const marketIndicesContainer = document.getElementById("marketIndicesCheckboxes");
+  // Groups for the add list. Type and region come from the catalog itself
+  // (common.js), so a new instrument files itself.
+  const CONTINENT = {
+    "Canada": "Americas", "Mexico": "Americas", "Brazil": "Americas", "Argentina": "Americas",
+    "United Kingdom": "Europe", "Euro Area": "Europe", "Germany": "Europe", "France": "Europe",
+    "Netherlands": "Europe", "Belgium": "Europe", "Spain": "Europe", "Italy": "Europe",
+    "Switzerland": "Europe", "Sweden": "Europe",
+    "South Africa": "Middle East & Africa", "Egypt": "Middle East & Africa", "Israel": "Middle East & Africa",
+    "India": "Asia-Pacific", "Thailand": "Asia-Pacific", "Indonesia": "Asia-Pacific",
+    "Singapore": "Asia-Pacific", "Malaysia": "Asia-Pacific", "Hong Kong": "Asia-Pacific",
+    "China": "Asia-Pacific", "Taiwan": "Asia-Pacific", "South Korea": "Asia-Pacific",
+    "Japan": "Asia-Pacific", "Australia": "Asia-Pacific", "New Zealand": "Asia-Pacific",
+  };
+  const COMMODITY_TYPES = ["Metals", "Energy", "Agriculture", "Livestock", "Commodities"];
+  const GROUPS = [
+    { id: "us", label: "US stocks", has: (d) => d.type === "US Equity" },
+    { id: "rates", label: "Rates & VIX", has: (d) => d.type === "Rates" || d.type === "Volatility" },
+    { id: "world", label: "World stocks", has: (d) => d.type === "Global Equity",
+      sub: (d) => CONTINENT[d.region] || "Other", meta: (d) => d.region },
+    { id: "commodities", label: "Commodities", has: (d) => COMMODITY_TYPES.includes(d.type),
+      sub: (d) => (d.type === "Commodities" ? "Index" : d.type) },
+    { id: "fx", label: "Currencies", has: (d) => d.type === "FX" },
+    { id: "crypto", label: "Crypto", has: (d) => d.type === "Crypto" },
+    { id: "other", label: "Other", has: () => true },
+  ];
+  const groupOf = (d) => GROUPS.find((g) => g.has(d));
+
+  const container = document.getElementById("marketIndicesCheckboxes");
+  const countEl = document.getElementById("marketStripCount");
   const currencyContainer = document.getElementById("currencyCheckboxes");
+  let filter = "all";
+  let query = "";
+  let ui = null;
 
-  function normalizeMarketIndicesConfig(){
-    const defs = MARKET_INDEX_DEFS;
-    if(defs.length === 0){
-      S.cfg.marketIndices = [];
-      return;
-    }
+  const esc = (s) => window.App.escapeHtml(String(s ?? ""));
 
-    const visibilityByKey = new Map();
-    const orderedKeys = [];
+  // Every catalog key once, in saved order. A key the saved list has never
+  // seen is added hidden: the catalog grew from 23 to 101 and new entries
+  // must not appear uninvited (same rule as normalizeConfig in common.js).
+  function normalize(){
     const seen = new Set();
-    const raw = Array.isArray(S.cfg.marketIndices) ? S.cfg.marketIndices : [];
-
-    raw.forEach((entry) => {
-      if(typeof entry === "string"){
-        const legacyKey = defs.find(d => d.name === entry || d.key === entry)?.key;
-        if(legacyKey && !seen.has(legacyKey)){
-          seen.add(legacyKey);
-          orderedKeys.push(legacyKey);
-          visibilityByKey.set(legacyKey, true);
-        }
-        return;
-      }
-
-      if(!entry || typeof entry !== "object") return;
-      const key = String(entry.key || "").trim().toLowerCase();
-      if(!key || seen.has(key)) return;
+    const out = [];
+    (Array.isArray(S.cfg.marketIndices) ? S.cfg.marketIndices : []).forEach((e) => {
+      const key = String(e?.key || "").trim().toLowerCase();
+      if(!DEF.has(key) || seen.has(key)) return;
       seen.add(key);
-      orderedKeys.push(key);
-      visibilityByKey.set(key, entry.visible !== false);
+      out.push({ key, visible: e.visible !== false });
     });
-
-    S.cfg.marketIndices = [
-      ...orderedKeys
-        .filter((key) => defs.some((d) => d.key === key))
-        .map((key) => ({ key, visible: visibilityByKey.has(key) ? visibilityByKey.get(key) : true })),
-      ...defs
-        .filter((def) => !seen.has(def.key))
-        .map((def) => ({ key: def.key, visible: true }))
-    ];
+    DEFS.forEach((d) => { if(!seen.has(d.key)) out.push({ key: d.key, visible: false }); });
+    S.cfg.marketIndices = out;
   }
 
-  function moveMarketIndex(fromIdx, toIdx){
-    const list = Array.isArray(S.cfg.marketIndices) ? [...S.cfg.marketIndices] : [];
-    if(fromIdx < 0 || toIdx < 0 || fromIdx >= list.length || toIdx >= list.length || fromIdx === toIdx) return;
-    const [moved] = list.splice(fromIdx, 1);
-    list.splice(toIdx, 0, moved);
-    S.cfg.marketIndices = list;
-    marketIndicesSortMode = "manual";
-  }
-
-  function setAllMarketIndicesVisible(visible){
-    normalizeMarketIndicesConfig();
-    S.cfg.marketIndices = S.cfg.marketIndices.map((entry) => ({ ...entry, visible: !!visible }));
+  function changed(msg){
     renderMarketIndices();
-    setStatus("Market strip updated", "unsaved");
+    setStatus(msg, "unsaved");
   }
 
-  function getMarketMeta(key){
-    return MARKET_INDEX_META[key] || { type: "Other", region: "Other" };
+  // Order is the order of visible entries in cfg.marketIndices. Moving one
+  // swaps it with the visible neighbour; hidden entries keep their places.
+  function move(key, dir){
+    const list = S.cfg.marketIndices;
+    const shown = list.filter((e) => e.visible);
+    const i = shown.findIndex((e) => e.key === key);
+    const other = shown[i + dir];
+    if(!other) return;
+    const a = list.findIndex((e) => e.key === key);
+    const b = list.findIndex((e) => e.key === other.key);
+    [list[a], list[b]] = [list[b], list[a]];
+    changed("Market strip reordered");
+    ui.on.querySelector(`[data-key="${key}"] .${dir < 0 ? "stripUp" : "stripDown"}`)?.focus();
   }
 
-  function getMarketSortLabel(mode){
-    if(mode === "type") return "Market Type";
-    if(mode === "region") return "Country/Region";
-    if(mode === "az") return "A-Z";
-    return "Manual";
+  function setVisible(key, visible){
+    const list = S.cfg.marketIndices;
+    const i = list.findIndex((e) => e.key === key);
+    if(i < 0) return;
+    const [entry] = list.splice(i, 1);
+    entry.visible = visible;
+    // Added markets go to the end of the strip.
+    const lastShown = visible ? list.map((e) => e.visible).lastIndexOf(true) : i - 1;
+    list.splice(visible ? lastShown + 1 : i, 0, entry);
+    changed(visible ? "Added to market strip" : "Removed from market strip");
   }
 
-  function sortMarketIndices(mode, options = {}){
-    if(!["manual", "type", "region", "az"].includes(mode)) return;
-    const { markUnsaved = true } = options;
-    marketIndicesSortMode = mode;
-
-    if(mode === "manual"){
-      renderMarketIndices();
-      return;
-    }
-
-    normalizeMarketIndicesConfig();
-    const typeRank = new Map(TYPE_SORT_ORDER.map((label, idx) => [label, idx]));
-    const regionRank = new Map(REGION_SORT_ORDER.map((label, idx) => [label, idx]));
-
-    S.cfg.marketIndices = [...S.cfg.marketIndices].sort((a, b) => {
-      const defA = MARKET_INDEX_DEFS.find((item) => item.key === a.key);
-      const defB = MARKET_INDEX_DEFS.find((item) => item.key === b.key);
-      const nameA = String(defA?.name || a.key || "");
-      const nameB = String(defB?.name || b.key || "");
-      const metaA = MARKET_INDEX_META[a.key] || { type: "Other", region: "Other" };
-      const metaB = MARKET_INDEX_META[b.key] || { type: "Other", region: "Other" };
-
-      if(mode === "type"){
-        const typeDelta = (typeRank.get(metaA.type) ?? 99) - (typeRank.get(metaB.type) ?? 99);
-        if(typeDelta !== 0) return typeDelta;
-        const regionDelta = (regionRank.get(metaA.region) ?? 99) - (regionRank.get(metaB.region) ?? 99);
-        if(regionDelta !== 0) return regionDelta;
-        return nameA.localeCompare(nameB);
-      }
-
-      if(mode === "region"){
-        const regionDelta = (regionRank.get(metaA.region) ?? 99) - (regionRank.get(metaB.region) ?? 99);
-        if(regionDelta !== 0) return regionDelta;
-        const typeDelta = (typeRank.get(metaA.type) ?? 99) - (typeRank.get(metaB.type) ?? 99);
-        if(typeDelta !== 0) return typeDelta;
-        return nameA.localeCompare(nameB);
-      }
-
-      return nameA.localeCompare(nameB);
+  function buildSkeleton(){
+    container.innerHTML = `
+      <section class="stripPane">
+        <div class="stripPaneHead"><b>On your strip</b><span class="stripPaneNote">in this order</span></div>
+        <ol class="stripOnList"></ol>
+      </section>
+      <section class="stripPane">
+        <div class="stripPaneHead stripAddHead">
+          <label class="settingsSearchBox">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+            <input type="search" class="stripSearch" placeholder="Search markets, e.g. oil or Japan" aria-label="Search markets" autocomplete="off">
+          </label>
+          <div class="stripFilters" role="group" aria-label="Show markets from">
+            ${[{ id: "all", label: "All" }, ...GROUPS.filter((g) => g.id !== "other")].map((g) =>
+              `<button type="button" class="stripFilter" data-filter="${g.id}">${esc(g.label)}</button>`).join("")}
+          </div>
+        </div>
+        <div class="stripAddList"></div>
+      </section>`;
+    ui = {
+      on: container.querySelector(".stripOnList"),
+      add: container.querySelector(".stripAddList"),
+      search: container.querySelector(".stripSearch"),
+      filters: container.querySelectorAll(".stripFilter"),
+    };
+    ui.search.addEventListener("input", () => { query = ui.search.value.trim().toLowerCase(); renderAddList(); });
+    ui.filters.forEach((b) => b.addEventListener("click", () => { filter = b.dataset.filter; renderAddList(); }));
+    ui.on.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      const key = btn?.closest("[data-key]")?.dataset.key;
+      if(!key) return;
+      if(btn.classList.contains("stripUp")) move(key, -1);
+      else if(btn.classList.contains("stripDown")) move(key, 1);
+      else if(btn.classList.contains("stripRemove")) setVisible(key, false);
     });
-
-    renderMarketIndices();
-    if(markUnsaved){
-      setStatus("Market strip sorted", "unsaved");
-    }
+    ui.add.addEventListener("click", (e) => {
+      const key = e.target.closest("[data-add]")?.dataset.add;
+      if(key) setVisible(key, true);
+    });
   }
 
-  // Render market indices visibility controls
+  function renderOnList(){
+    const shown = S.cfg.marketIndices.filter((e) => e.visible);
+    ui.on.innerHTML = shown.length ? shown.map((e, i) => {
+      const d = DEF.get(e.key);
+      return `<li class="stripRow" data-key="${esc(e.key)}">
+          <span class="stripName">${esc(d.name)}</span>
+          <span class="stripMeta">${esc(groupOf(d).label)}</span>
+          <span class="stripActions">
+            <button type="button" class="iconBtn stripUp" aria-label="Move ${esc(d.name)} up" ${i === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" class="iconBtn stripDown" aria-label="Move ${esc(d.name)} down" ${i === shown.length - 1 ? "disabled" : ""}>↓</button>
+            <button type="button" class="iconBtn stripRemove" aria-label="Remove ${esc(d.name)}">✕</button>
+          </span>
+        </li>`;
+    }).join("") : `<li class="stripEmpty">Nothing on the strip yet. Add markets from the list.</li>`;
+    if(countEl) countEl.textContent = `${shown.length} of ${DEFS.length} on`;
+  }
+
+  // Hidden markets, by group then sub-group (continent, commodity type),
+  // with a faint rule between each.
+  function renderAddList(){
+    ui.filters.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === filter)));
+    const hidden = S.cfg.marketIndices.filter((e) => !e.visible).map((e) => DEF.get(e.key));
+    const matches = (d) => !query || `${d.name} ${d.region} ${d.type}`.toLowerCase().includes(query);
+    let html = "";
+    GROUPS.forEach((g) => {
+      if(!query && filter !== "all" && filter !== g.id) return;
+      const items = hidden.filter((d) => groupOf(d) === g && matches(d));
+      if(!items.length) return;
+      html += `<div class="stripGroup"><div class="stripGroupHead">${esc(g.label)}<span>${items.length}</span></div>`;
+      const subs = g.sub ? [...new Set(items.map(g.sub))] : [""];
+      subs.forEach((sub) => {
+        if(sub) html += `<div class="stripSubHead">${esc(sub)}</div>`;
+        html += `<div class="stripAddRows">${items.filter((d) => !sub || g.sub(d) === sub).map((d) => `
+            <button type="button" class="stripAddRow" data-add="${esc(d.key)}" aria-label="Add ${esc(d.name)}">
+              <span class="stripName">${esc(d.name)}</span>
+              ${g.meta ? `<span class="stripMeta">${esc(g.meta(d))}</span>` : ""}
+              <span class="stripPlus" aria-hidden="true">+</span>
+            </button>`).join("")}</div>`;
+      });
+      html += `</div>`;
+    });
+    ui.add.innerHTML = html || `<div class="stripEmpty">${query ? "No markets match that search." : "Everything in this group is already on your strip."}</div>`;
+  }
+
   function renderMarketIndices(){
-    normalizeMarketIndicesConfig();
-
-    const visibleByKey = new Map((S.cfg.marketIndices || []).map((item) => [item.key, item.visible !== false]));
-    const activeSortLabel = getMarketSortLabel(marketIndicesSortMode);
-    const groupMode = marketIndicesSortMode === "type"
-      ? "type"
-      : (marketIndicesSortMode === "region" ? "region" : "");
-
-    marketIndicesContainer.innerHTML = `
-      <div class="marketIndicesControls">
-        <div class="buttonGroup">
-          <button type="button" class="buttonGroupItem" id="marketIndicesShowAll">Show All</button>
-          <button type="button" class="buttonGroupItem" id="marketIndicesHideAll">Hide All</button>
-        </div>
-        <div class="marketIndicesSort" role="group" aria-label="Sort market indices">
-          <span class="marketIndicesSortLabel">Sort Market Indices By</span>
-          <button type="button" class="buttonGroupItem marketSortBtn ${marketIndicesSortMode === "manual" ? "active" : ""}" data-sort-mode="manual">Manual</button>
-          <button type="button" class="buttonGroupItem marketSortBtn ${marketIndicesSortMode === "type" ? "active" : ""}" data-sort-mode="type">Market Type</button>
-          <button type="button" class="buttonGroupItem marketSortBtn ${marketIndicesSortMode === "region" ? "active" : ""}" data-sort-mode="region">Country/Region</button>
-          <button type="button" class="buttonGroupItem marketSortBtn ${marketIndicesSortMode === "az" ? "active" : ""}" data-sort-mode="az">A-Z</button>
-        </div>
-      </div>
-      <div class="marketIndicesSortCurrent" aria-live="polite">Current Sort: ${activeSortLabel}</div>
-      <div class="marketIndicesList ${groupMode ? `grouped grouped-${groupMode}` : ""}" id="marketIndicesList">
-        ${(() => {
-          const list = S.cfg.marketIndices || [];
-          const renderRow = (entry, idx) => {
-            const def = MARKET_INDEX_DEFS.find((item) => item.key === entry.key);
-            if(!def) return "";
-            const meta = getMarketMeta(entry.key);
-            const checked = visibleByKey.get(entry.key) !== false;
-            const id = `idx_${entry.key.replace(/[^a-zA-Z0-9]/g, "_")}`;
-
-            return `<div class="marketIndexRow" data-row-index="${idx}" draggable="true" title="Drag to reorder ${def.name}">
-                <label class="checkboxLabel marketIndexToggle" for="${id}">
-                  <input type="checkbox" class="checkbox" id="${id}" data-index-key="${entry.key}" ${checked ? "checked" : ""}>
-                  <span class="marketIndexText">
-                    <span class="marketIndexName">${def.name}</span>
-                    <span class="marketIndexMeta">
-                      <span class="marketMetaType">Type: ${meta.type}</span>
-                      <span class="marketMetaRegion">Region: ${meta.region}</span>
-                    </span>
-                  </span>
-                  <span class="marketDragHandle" aria-hidden="true">::</span>
-                </label>
-              </div>`;
-          };
-
-          if(!groupMode){
-            return list.map((entry, idx) => renderRow(entry, idx)).join("");
-          }
-
-          const grouped = [];
-          list.forEach((entry, idx) => {
-            const meta = getMarketMeta(entry.key);
-            const groupValue = groupMode === "type" ? String(meta.type || "Other") : String(meta.region || "Other");
-            const last = grouped[grouped.length - 1];
-            if(!last || last.value !== groupValue){
-              grouped.push({ value: groupValue, rows: [renderRow(entry, idx)], types: [meta.type] });
-            }else{
-              last.rows.push(renderRow(entry, idx));
-              if(!last.types.includes(meta.type)) last.types.push(meta.type);
-            }
-          });
-
-          const prefix = groupMode === "type" ? "Market Type" : "Region";
-          const renderGroup = (group, extraClass = "") => `
-            <section class="marketIndexGroup ${extraClass}">
-              <div class="marketIndexSectionHead">
-                <div class="marketIndexSectionHeader">${prefix}: ${group.value}</div>
-                <div class="marketIndexSectionActions">
-                  <button type="button" class="marketGroupToggleBtn" data-group-mode="${groupMode}" data-group-value="${encodeURIComponent(group.value)}" data-group-visible="1">All</button>
-                  <button type="button" class="marketGroupToggleBtn" data-group-mode="${groupMode}" data-group-value="${encodeURIComponent(group.value)}" data-group-visible="0">None</button>
-                </div>
-              </div>
-              ${groupMode === "region" && group.types.length > 1 ? `<div class="marketTypeToggles">${group.types.map((type) => `
-                <span class="marketTypeToggle">
-                  <span class="marketTypeToggleName">${type}</span>
-                  <button type="button" class="marketGroupToggleBtn" data-group-mode="type" data-group-value="${encodeURIComponent(type)}" data-group-region="${encodeURIComponent(group.value)}" data-group-visible="1" aria-label="Show all ${type}">All</button>
-                  <button type="button" class="marketGroupToggleBtn" data-group-mode="type" data-group-value="${encodeURIComponent(type)}" data-group-region="${encodeURIComponent(group.value)}" data-group-visible="0" aria-label="Hide all ${type}">None</button>
-                </span>`).join("")}</div>` : ""}
-              <div class="marketIndexGroupList">
-                ${group.rows.join("")}
-              </div>
-            </section>
-          `;
-
-          if(groupMode === "region"){
-            const byValue = new Map(grouped.map((group) => [group.value, group]));
-            const topGroups = ["United States", "Global"]
-              .map((value) => byValue.get(value))
-              .filter(Boolean);
-            const used = new Set(topGroups.map((group) => group.value));
-            const bottomGroups = grouped.filter((group) => !used.has(group.value));
-
-            const topHtml = topGroups.map((group) => renderGroup(group, "marketIndexGroup--primary")).join("");
-            const bottomHtml = bottomGroups.map((group) => renderGroup(group, "marketIndexGroup--secondary")).join("");
-
-            return `
-              <div class="marketRegionTop">${topHtml}</div>
-              <div class="marketRegionBottom">${bottomHtml}</div>
-            `;
-          }
-
-          return grouped.map((group) => renderGroup(group)).join("");
-        })()}
-      </div>
-    `;
-
-    const showAllBtn = document.getElementById("marketIndicesShowAll");
-    const hideAllBtn = document.getElementById("marketIndicesHideAll");
-    if(showAllBtn) showAllBtn.addEventListener("click", () => setAllMarketIndicesVisible(true));
-    if(hideAllBtn) hideAllBtn.addEventListener("click", () => setAllMarketIndicesVisible(false));
-
-    marketIndicesContainer.querySelectorAll(".marketSortBtn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        sortMarketIndices(String(btn.dataset.sortMode || "manual"));
-      });
-    });
-
-    marketIndicesContainer.querySelectorAll(".marketGroupToggleBtn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mode = String(btn.dataset.groupMode || "");
-        const rawValue = String(btn.dataset.groupValue || "");
-        const groupValue = decodeURIComponent(rawValue);
-        const makeVisible = btn.dataset.groupVisible === "1";
-        // Set on the per-type buttons inside a region group, so "Global > FX"
-        // leaves a currency filed under another region alone.
-        const onlyRegion = btn.dataset.groupRegion ? decodeURIComponent(btn.dataset.groupRegion) : "";
-        if(!(mode === "type" || mode === "region")) return;
-
-        S.cfg.marketIndices = (S.cfg.marketIndices || []).map((entry) => {
-          const meta = getMarketMeta(entry.key);
-          const value = mode === "type"
-            ? String(meta.type || "Other")
-            : String(meta.region || "Other");
-          if(value !== groupValue) return entry;
-          if(onlyRegion && String(meta.region || "Other") !== onlyRegion) return entry;
-          return { ...entry, visible: makeVisible };
-        });
-
-        renderMarketIndices();
-        setStatus("Market strip updated", "unsaved");
-      });
-    });
-
-    marketIndicesContainer.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-      cb.addEventListener("change", () => {
-        const key = String(cb.dataset.indexKey || "");
-        S.cfg.marketIndices = (S.cfg.marketIndices || []).map((entry) =>
-          entry.key === key ? { ...entry, visible: cb.checked } : entry
-        );
-        setStatus("Market strip updated", "unsaved");
-      });
-    });
-
-    let dragFrom = -1;
-    marketIndicesContainer.querySelectorAll(".marketIndexRow").forEach((row) => {
-      row.addEventListener("dragstart", (event) => {
-        dragFrom = Number(row.dataset.rowIndex);
-        row.classList.add("dragging");
-        if(event.dataTransfer){
-          event.dataTransfer.effectAllowed = "move";
-          event.dataTransfer.setData("text/plain", String(dragFrom));
-        }
-      });
-
-      row.addEventListener("dragend", () => {
-        row.classList.remove("dragging");
-        dragFrom = -1;
-      });
-
-      row.addEventListener("dragover", (event) => {
-        event.preventDefault();
-        row.classList.add("drag-over");
-      });
-
-      row.addEventListener("dragleave", () => {
-        row.classList.remove("drag-over");
-      });
-
-      row.addEventListener("drop", (event) => {
-        event.preventDefault();
-        row.classList.remove("drag-over");
-        const dragTo = Number(row.dataset.rowIndex);
-        const from = Number.isInteger(dragFrom) && dragFrom >= 0
-          ? dragFrom
-          : Number(event.dataTransfer?.getData("text/plain"));
-
-        if(!Number.isInteger(from) || !Number.isInteger(dragTo) || from === dragTo) return;
-        moveMarketIndex(from, dragTo);
-        renderMarketIndices();
-        setStatus("Market strip reordered", "unsaved");
-      });
-    });
+    if(!container || !DEFS.length) return;
+    normalize();
+    if(!ui) buildSkeleton();
+    renderOnList();
+    renderAddList();
   }
 
-  // The list of available currencies lives in the Worker, not here — the page
-  // reads whatever /v1/markets/snapshot actually carries so the two can't drift.
-  // A failed fetch leaves the saved selection alone rather than rendering an
-  // empty picker that would look like "no currencies available".
+  // ── World Currencies ──────────────────────────────────────────────────
+  // The list lives in the Worker: the page reads whatever
+  // /v1/markets/snapshot carries, so the two can't drift. A failed fetch
+  // leaves the saved selection alone rather than showing an empty list.
   let currencyCatalog = null;
   async function loadCurrencyCatalog(){
     if(currencyCatalog) return currencyCatalog;
@@ -363,9 +201,9 @@
       if(!res.ok) return null;
       const data = await res.json();
       currencyCatalog = (data?.items || [])
-        .filter(item => item.group === "currencies")
-        .map(item => ({ code: String(item.currency || "").toUpperCase(), label: item.label || item.name }))
-        .filter(item => item.code);
+        .filter((item) => item.group === "currencies")
+        .map((item) => ({ code: String(item.currency || "").toUpperCase(), label: item.label || item.name }))
+        .filter((item) => item.code);
       return currencyCatalog;
     }catch{
       return null;
@@ -376,31 +214,26 @@
     if(!currencyContainer) return;
     const catalog = await loadCurrencyCatalog();
     if(!catalog || !catalog.length){
-      currencyContainer.innerHTML = `<div class="hint">Currency list unavailable right now — your saved selection is unchanged.</div>`;
+      currencyContainer.innerHTML = `<div class="hint">Currency list unavailable right now; your saved selection is unchanged.</div>`;
       return;
     }
-
     const chosen = new Set(Array.isArray(S.cfg.currencies) ? S.cfg.currencies : []);
-    currencyContainer.innerHTML = catalog.map(({ code, label }) => {
-      const id = `cur_${code}`;
-      return `<label class="checkboxLabel" for="${id}">
-          <input type="checkbox" class="checkbox" id="${id}" data-currency-code="${code}" ${chosen.has(code) ? "checked" : ""}>
-          <span>USD/${code} <span class="sectionToggleHint">${label}</span></span>
-        </label>`;
-    }).join("");
+    currencyContainer.innerHTML = catalog.map(({ code, label }) =>
+      `<button type="button" class="chipToggle" data-currency-code="${esc(code)}" aria-pressed="${chosen.has(code)}" title="${esc(label)}">${esc(code)}</button>`
+    ).join("");
   }
 
-  currencyContainer?.addEventListener("change", (event) => {
-    const box = event.target?.closest?.("input[data-currency-code]");
-    if(!box) return;
-    const code = box.dataset.currencyCode;
+  currencyContainer?.addEventListener("click", (event) => {
+    const btn = event.target?.closest?.("[data-currency-code]");
+    if(!btn) return;
+    const code = btn.dataset.currencyCode;
     const chosen = new Set(Array.isArray(S.cfg.currencies) ? S.cfg.currencies : []);
-    if(box.checked) chosen.add(code); else chosen.delete(code);
-    // Kept in catalog order so the board doesn't reshuffle as boxes are ticked.
-    S.cfg.currencies = (currencyCatalog || []).map(c => c.code).filter(c => chosen.has(c));
-    S.cfg = window.App.saveConfig(S.cfg);
+    if(chosen.has(code)) chosen.delete(code); else chosen.add(code);
+    btn.setAttribute("aria-pressed", String(chosen.has(code)));
+    // Kept in catalog order so the board doesn't reshuffle as chips are tapped.
+    S.cfg.currencies = (currencyCatalog || []).map((c) => c.code).filter((c) => chosen.has(c));
+    setStatus("Currencies updated", "unsaved");
   });
 
-
-  Object.assign(S, { AUTO_MARKET_INDICES_SORT_MODE, renderCurrencies, renderMarketIndices, sortMarketIndices });
+  Object.assign(S, { renderCurrencies, renderMarketIndices });
 })();

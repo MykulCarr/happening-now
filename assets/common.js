@@ -250,10 +250,16 @@
     "BITCOIN": "bitcoin"
   };
 
+  const TEXT_SIZES = ["small", "normal", "large", "larger"];
+
   const DEFAULTS = {
     theme: "dark",
     density: "compact",
     renderMode: "smooth",
+    // Whole-site text size (styles.css scales the page with zoom) and the
+    // top-bar clock's format; both set on Settings > General.
+    textSize: "normal",
+    clock24: false,
     startupPage: "news",
     zipCode: "",
     weatherRefreshMinutes: 10,
@@ -399,7 +405,9 @@
     out.renderMode = ["smooth", "stable"].includes(String(out.renderMode || "").toLowerCase())
       ? String(out.renderMode).toLowerCase()
       : DEFAULTS.renderMode;
-    out.startupPage = ["news", "weather", "stocks"].includes(out.startupPage) ? out.startupPage : DEFAULTS.startupPage;
+    out.textSize = TEXT_SIZES.includes(out.textSize) ? out.textSize : DEFAULTS.textSize;
+    out.clock24 = out.clock24 === true;
+    out.startupPage = ["news", "weather", "stocks", "today"].includes(out.startupPage) ? out.startupPage : DEFAULTS.startupPage;
     out.stocksNewsMode = ["watchlist", "major"].includes(out.stocksNewsMode) ? out.stocksNewsMode : DEFAULTS.stocksNewsMode;
     out.marketGroup = MARKET_GROUP_VALUES.includes(out.marketGroup) ? out.marketGroup : DEFAULTS.marketGroup;
 
@@ -839,6 +847,7 @@
     document.documentElement.setAttribute("data-density", cfg.density);
     document.documentElement.setAttribute("data-render-mode", cfg.renderMode || "smooth");
     document.documentElement.setAttribute("data-font-size", "normal");
+    document.documentElement.setAttribute("data-text-size", cfg.textSize || "normal");
   }
 
   function escapeHtml(s) {
@@ -1250,7 +1259,7 @@
         hour: "numeric",
         minute: "2-digit",
         second: "2-digit",
-        hour12: true
+        hour12: !window.App?.cfg?.clock24
       }).format(date);
     } catch {
       return date.toLocaleTimeString();
@@ -1298,7 +1307,8 @@
     const currentOrigin = window.location.origin;
     if (!referrer || !referrer.startsWith(currentOrigin)) {
       // The setting still says "stocks" (saved configs hold it); the page is /markets.
-      window.location.replace(cfg.startupPage === "stocks" ? "/markets" : "/" + cfg.startupPage);
+      const START_PATHS = { stocks: "/markets", weather: "/weather", today: "/widget?w=all" };
+      window.location.replace(START_PATHS[cfg.startupPage] || "/");
     }
   }
   if (document.readyState === "loading") {

@@ -445,7 +445,7 @@
         hour: "numeric",
         minute: "2-digit",
         second: "2-digit",
-        hour12: true
+        hour12: !window.App?.cfg?.clock24
       }).format(date);
     }catch{
       return date.toLocaleTimeString();

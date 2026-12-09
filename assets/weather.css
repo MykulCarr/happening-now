@@ -76,6 +76,12 @@
   .weatherGrid {
     grid-template-columns: 1fr;
   }
+  /* Stacked, the minimums only push the page past a phone's width
+     (360px is exactly a 390px screen, so any text-size zoom overflowed). */
+  .weatherGrid .leftCol,
+  .weatherGrid .rightCol {
+    min-width: 0;
+  }
 }
 
 

@@ -1,8 +1,8 @@
-// Settings > Markets: the "Add a stock" lookup box (Yahoo symbol search through
-// our proxy, result list, which row to fill) and the symbol-name lookup the
-// watchlist editor in settings.js uses.
-// Split out of settings.js on 2026-11-17; loaded just before it. Reads and
-// changes the page's settings as S.cfg (see the top of settings.js).
+// Settings > Markets: the watchlist's add box. Typing searches Yahoo's symbol
+// search through our proxy and drops the matches under the box; a tap, or
+// Enter on the highlighted one, adds it to the end of the watchlist.
+// Rebuilt 2026-12-09 from a pop-up window with an "Assign to row" picker.
+// Loaded just before settings.js; reads and changes S.cfg (see its top).
 (() => {
   "use strict";
   const S = (window.App.settingsPage ||= {});
@@ -10,306 +10,126 @@
   const renderStocks = (...args) => S.renderStocks(...args);
   const setStatus = (...args) => S.setStatus(...args);
 
-  const stockLookupForm = document.getElementById("stockLookupForm");
-  const stockLookupInput = document.getElementById("stockLookupInput");
-  const stockLookupBtn = document.getElementById("stockLookupBtn");
-  const stockAssignTarget = document.getElementById("stockAssignTarget");
-  const stockLookupStatus = document.getElementById("stockLookupStatus");
-  const stockLookupResults = document.getElementById("stockLookupResults");
-  function toLookupCandidates(rawSymbol){
-    const src = String(rawSymbol || "").trim().toUpperCase();
-    if(!src) return [];
+  const input = document.getElementById("stockLookupInput");
+  const resultsEl = document.getElementById("stockLookupResults");
+  const statusEl = document.getElementById("stockLookupStatus");
+  if(!(input && resultsEl)) return;
 
-    const base = src.includes(":") ? src.split(":").pop() : src;
-    const out = [];
+  let results = [];
+  let highlighted = -1;
+  let runId = 0;
+  let timer = 0;
 
-    function push(sym){
-      const s = String(sym || "").trim().toUpperCase();
-      if(!s) return;
-      if(!out.includes(s)) out.push(s);
-    }
+  const showStatus = (msg) => { if(statusEl) statusEl.textContent = msg || ""; };
 
-    push(base);
-
-    if(/^[A-Z]{6}$/.test(base) && base.endsWith("USD")){
-      push(`${base.slice(0, 3)}-USD`);
-      push(`${base}=X`);
-    }
-
-    if(/^[A-Z]{3}-[A-Z]{3}$/.test(base)){
-      const pair = base.replace("-", "");
-      push(`${pair}=X`);
-    }
-
-    if(/^[A-Z]{6}$/.test(base) && !base.endsWith("USD")){
-      push(`${base}=X`);
-    }
-
-    return out;
-  }
-
-  async function lookupSymbolName(rawSymbol){
-    try{
-      const candidates = toLookupCandidates(rawSymbol);
-      if(candidates.length === 0) return "";
-
-      const proxyBase = String(window.App?.RSS_PROXY_BASE || "").trim();
-      if(!proxyBase) return "";
-
-      const query = encodeURIComponent(candidates.join(","));
-      const targetUrl = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${query}`;
-      const proxyUrl = `${proxyBase}${encodeURIComponent(targetUrl)}`;
-      const res = await fetch(proxyUrl, { cache: "no-store" });
-      if(!res.ok) return "";
-
-      const payload = await res.json();
-      const rows = Array.isArray(payload?.quoteResponse?.result) ? payload.quoteResponse.result : [];
-      if(rows.length === 0) return "";
-
-      const bySymbol = new Map(rows.map((row) => [String(row?.symbol || "").toUpperCase(), row]));
-      const best = candidates
-        .map((sym) => bySymbol.get(sym))
-        .find(Boolean) || rows[0];
-
-      const name = String(best?.longName || best?.shortName || best?.displayName || "").trim();
-      return name;
-    }catch{
-      return "";
-    }
-  }
-
-  function setStockLookupStatus(message, type = "default"){
-    if(!stockLookupStatus) return;
-    stockLookupStatus.textContent = message || "";
-    stockLookupStatus.className = `stockLookupStatus ${type ? `is-${type}` : ""}`.trim();
-  }
-
-  function setStockLookupBusy(isBusy){
-    if(stockLookupBtn){
-      stockLookupBtn.disabled = isBusy;
-      stockLookupBtn.textContent = isBusy ? "Searching..." : "Search Symbols";
-    }
-    if(stockLookupInput){
-      stockLookupInput.setAttribute("aria-busy", isBusy ? "true" : "false");
-    }
-  }
-
-  function normalizeStockLookupResult(raw){
-    const symbol = String(raw?.symbol || "").trim().toUpperCase();
-    if(!symbol) return null;
-    const label = String(raw?.shortname || raw?.longname || raw?.name || "").trim();
-    const exchange = String(raw?.exchDisp || raw?.exchange || "").trim();
-    const type = String(raw?.typeDisp || raw?.quoteType || "").trim();
-    return { symbol, label, exchange, type };
-  }
-
-  async function searchStockLookupCandidates(rawQuery){
-    const query = String(rawQuery || "").trim();
-    if(!query) return [];
-
+  async function search(query){
     const proxyBase = String(window.App?.RSS_PROXY_BASE || "").trim();
     if(!proxyBase) return [];
-
-    const targetUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(query)}&quotesCount=24&newsCount=0&lang=en-US&region=US`;
-    const proxyUrl = `${proxyBase}${encodeURIComponent(targetUrl)}`;
-    const res = await fetch(proxyUrl, { cache: "no-store" });
+    const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(query)}&quotesCount=10&newsCount=0&lang=en-US&region=US`;
+    const res = await fetch(`${proxyBase}${encodeURIComponent(url)}`, { cache: "no-store" });
     if(!res.ok) return [];
-
     const payload = await res.json();
-    const quotes = Array.isArray(payload?.quotes) ? payload.quotes : [];
     const seen = new Set();
-    return quotes
-      .map(normalizeStockLookupResult)
-      .filter((row) => {
-        if(!row) return false;
-        if(seen.has(row.symbol)) return false;
-        seen.add(row.symbol);
-        return true;
-      });
+    return (Array.isArray(payload?.quotes) ? payload.quotes : [])
+      .map((q) => ({
+        symbol: String(q?.symbol || "").trim().toUpperCase(),
+        label: String(q?.shortname || q?.longname || q?.name || "").trim(),
+        exchange: String(q?.exchDisp || q?.exchange || "").trim(),
+      }))
+      .filter((r) => r.symbol && !seen.has(r.symbol) && seen.add(r.symbol));
   }
 
-  function renderStockAssignTargetOptions(){
-    if(!stockAssignTarget) return;
+  // Saved the way the watchlist has always stored it: "EXCHANGE:SYMBOL".
+  const savedSymbol = (r) => (r.exchange && !r.symbol.includes(":") ? `${r.exchange}:${r.symbol}` : r.symbol);
+  const tickerOf = (sym) => String(sym || "").split(":").pop().toUpperCase();
+  const isAdded = (r) => (S.cfg.stocks || []).some((s) => tickerOf(s.symbol) === r.symbol);
 
-    const previousValue = stockAssignTarget.value;
-    stockAssignTarget.innerHTML = "";
+  function close(){
+    resultsEl.hidden = true;
+    resultsEl.innerHTML = "";
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    highlighted = -1;
+  }
 
-    const newOption = document.createElement("option");
-    newOption.value = "new";
-    newOption.textContent = "New row";
-    stockAssignTarget.appendChild(newOption);
-
-    (S.cfg.stocks || []).forEach((stock, index) => {
-      const option = document.createElement("option");
-      option.value = `idx:${index}`;
-      const symbol = String(stock?.symbol || "").trim() || "(blank symbol)";
-      const label = String(stock?.label || "").trim();
-      option.textContent = `Row ${index + 1}: ${symbol}${label ? ` - ${label}` : ""}`;
-      stockAssignTarget.appendChild(option);
+  function render(){
+    resultsEl.innerHTML = "";
+    results.forEach((r, i) => {
+      const added = isAdded(r);
+      const opt = document.createElement("div");
+      opt.id = `stockOpt${i}`;
+      opt.className = "watchOption" + (i === highlighted ? " isHighlighted" : "") + (added ? " isAdded" : "");
+      opt.setAttribute("role", "option");
+      opt.setAttribute("aria-selected", String(i === highlighted));
+      opt.innerHTML = `<b></b><span class="watchOptName"></span><span class="watchOptExch"></span><span class="watchOptAct"></span>`;
+      opt.children[0].textContent = r.symbol;
+      opt.children[1].textContent = r.label || "";
+      opt.children[2].textContent = r.exchange;
+      opt.children[3].textContent = added ? "Added" : "+ Add";
+      // mousedown, not click, so the input's blur doesn't close the list first.
+      opt.addEventListener("mousedown", (e) => { e.preventDefault(); add(r); });
+      resultsEl.appendChild(opt);
     });
-
-    const hasPrevious = Array.from(stockAssignTarget.options).some((opt) => opt.value === previousValue);
-    stockAssignTarget.value = hasPrevious ? previousValue : "new";
+    resultsEl.hidden = results.length === 0;
+    input.setAttribute("aria-expanded", String(results.length > 0));
+    if(highlighted >= 0) input.setAttribute("aria-activedescendant", `stockOpt${highlighted}`);
+    else input.removeAttribute("aria-activedescendant");
   }
 
-  function assignStockLookupResult(result){
-    if(!result) return;
-
+  function add(r){
+    if(isAdded(r)){ showStatus(`${r.symbol} is already on your watchlist.`); return; }
     S.cfg.stocks = S.cfg.stocks || [];
-    const targetValue = String(stockAssignTarget?.value || "new");
-    let targetIndex = -1;
-
-    if(targetValue.startsWith("idx:")){
-      const parsedIndex = Number(targetValue.split(":")[1]);
-      if(Number.isInteger(parsedIndex) && parsedIndex >= 0 && parsedIndex < S.cfg.stocks.length){
-        targetIndex = parsedIndex;
-      }
-    }
-
-    // Combine exchange and symbol if exchange exists and symbol doesn't already contain it
-    const finalSymbol = result.exchange && !String(result.symbol || "").includes(":") 
-      ? `${result.exchange}:${result.symbol}`
-      : result.symbol;
-
-    if(targetIndex >= 0){
-      S.cfg.stocks[targetIndex] = {
-        ...S.cfg.stocks[targetIndex],
-        symbol: finalSymbol,
-        label: result.label || S.cfg.stocks[targetIndex]?.label || result.symbol
-      };
-      renderStocks();
-      setStatus(`Assigned ${finalSymbol} to row ${targetIndex + 1}`, "unsaved");
-      setStockLookupStatus(`Assigned ${finalSymbol} to row ${targetIndex + 1}.`, "success");
-      setTimeout(() => closeStockLookupModal?.(), 600);
-      return;
-    }
-
-    S.cfg.stocks.push({ symbol: finalSymbol, label: result.label || result.symbol });
+    S.cfg.stocks.push({ symbol: savedSymbol(r), label: r.label || r.symbol });
     renderStocks();
-    setStatus(`Added ${finalSymbol} to watchlist`, "unsaved");
-    setStockLookupStatus(`Added ${result.symbol} as a new row.`, "success");
-    if(stockAssignTarget) stockAssignTarget.value = "new";
-    setTimeout(() => closeStockLookupModal?.(), 600);
+    setStatus(`Added ${r.symbol}`, "unsaved");
+    showStatus(`Added ${r.symbol}.`);
+    input.value = "";
+    results = [];
+    close();
+    input.focus();
   }
 
-  function renderStockLookupResults(results){
-    if(!stockLookupResults) return;
-
-    const list = Array.isArray(results) ? results : stockLookupCurrentResults;
-    stockLookupCurrentResults = list.slice();
-    stockLookupResults.innerHTML = "";
-
-    if(list.length === 0) return;
-
-    list.forEach((item) => {
-      const card = document.createElement("article");
-      card.className = "stockLookupCard";
-
-      const top = document.createElement("div");
-      top.className = "stockLookupCardTop";
-
-      const symbol = document.createElement("div");
-      symbol.className = "stockLookupSymbol";
-      symbol.textContent = item.symbol;
-
-      const name = document.createElement("div");
-      name.className = "stockLookupName";
-      name.textContent = item.label || "Unnamed listing";
-
-      top.appendChild(symbol);
-      top.appendChild(name);
-
-      const meta = document.createElement("div");
-      meta.className = "stockLookupMeta";
-      const parts = [item.exchange, item.type].filter(Boolean);
-      meta.textContent = parts.length ? parts.join(" · ") : "Exchange info unavailable";
-
-      const actions = document.createElement("div");
-      actions.className = "stockLookupActions";
-      const assignBtn = document.createElement("button");
-      assignBtn.type = "button";
-      assignBtn.className = "btn stockLookupAssignBtn";
-      assignBtn.textContent = "Assign";
-      assignBtn.addEventListener("click", () => assignStockLookupResult(item));
-      actions.appendChild(assignBtn);
-
-      card.appendChild(top);
-      card.appendChild(meta);
-      card.appendChild(actions);
-      stockLookupResults.appendChild(card);
-    });
-  }
-
-  async function runStockLookup(rawQuery){
-    const query = String(rawQuery || "").trim();
-    if(!query){
-      setStockLookupStatus("Enter a ticker or company name first.", "error");
-      if(stockLookupResults) stockLookupResults.innerHTML = "";
-      return;
-    }
-
-    const runId = ++stockLookupRunId;
-    setStockLookupBusy(true);
-    setStockLookupStatus(`Searching symbols for "${query}"...`, "loading");
-    if(stockLookupResults) stockLookupResults.innerHTML = "";
-
+  async function run(query){
+    const id = ++runId;
+    showStatus("Searching…");
     try{
-      const results = await searchStockLookupCandidates(query);
-      if(runId !== stockLookupRunId) return;
-
-      renderStockLookupResults(results);
-      if(results.length === 0){
-        setStockLookupStatus("No symbols matched that search. Try ticker, company name, or exchange-prefixed symbol.", "error");
-      }else{
-        const noun = results.length === 1 ? "match" : "matches";
-        setStockLookupStatus(`Found ${results.length} ${noun}. Choose one and click Assign.`, "success");
-      }
+      const found = await search(query);
+      if(id !== runId) return;
+      results = found;
+      highlighted = found.findIndex((r) => !isAdded(r));
+      render();
+      showStatus(found.length ? "" : "No matches. Try the ticker or the company's name.");
     }catch(error){
+      if(id !== runId) return;
       window.App?.handleError?.(error, "Stock Symbol Lookup");
-      if(runId !== stockLookupRunId) return;
-      if(stockLookupResults) stockLookupResults.innerHTML = "";
-      setStockLookupStatus("Stock lookup is unavailable right now. Please try again shortly.", "error");
-    }finally{
-      if(runId === stockLookupRunId){
-        setStockLookupBusy(false);
-      }
+      results = [];
+      close();
+      showStatus("Symbol search is unavailable right now. Please try again shortly.");
     }
   }
 
-  let stockLookupRunId = 0;
-  let stockLookupCurrentResults = [];
-
-  // Stock lookup modal
-  const stockLookupModal = document.getElementById("stockLookupModal");
-  const stockLookupModalBackdrop = document.getElementById("stockLookupModalBackdrop");
-  const stockLookupModalClose = document.getElementById("stockLookupModalClose");
-  const addStockBtn = document.getElementById("addStockBtn");
-
-  function openStockLookupModal(){
-    if(!stockLookupModal) return;
-    renderStockAssignTargetOptions();
-    if(stockLookupInput) stockLookupInput.value = "";
-    if(stockLookupResults) stockLookupResults.innerHTML = "";
-    setStockLookupStatus("", "default");
-    stockLookupModal.hidden = false;
-    document.body.classList.add("stockLookupModalOpen");
-    requestAnimationFrame(() => stockLookupInput?.focus());
-  }
-
-  function closeStockLookupModal(){
-    if(!stockLookupModal) return;
-    stockLookupModal.hidden = true;
-    document.body.classList.remove("stockLookupModalOpen");
-    addStockBtn?.focus();
-  }
-
-  addStockBtn?.addEventListener("click", openStockLookupModal);
-  stockLookupModalClose?.addEventListener("click", closeStockLookupModal);
-  stockLookupModalBackdrop?.addEventListener("click", closeStockLookupModal);
-  stockLookupModal?.addEventListener("keydown", (e) => {
-    if(e.key === "Escape") closeStockLookupModal();
+  input.addEventListener("input", () => {
+    window.clearTimeout(timer);
+    const q = input.value.trim();
+    if(!q){ runId++; results = []; close(); showStatus(""); return; }
+    timer = window.setTimeout(() => run(q), 300);
   });
 
+  input.addEventListener("keydown", (e) => {
+    if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+      if(!results.length) return;
+      e.preventDefault();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      highlighted = (highlighted + step + results.length) % results.length;
+      render();
+    }else if(e.key === "Enter"){
+      e.preventDefault();
+      if(results[highlighted]) add(results[highlighted]);
+    }else if(e.key === "Escape"){
+      close();
+    }
+  });
 
-  Object.assign(S, { lookupSymbolName, renderStockAssignTargetOptions, runStockLookup, stockLookupForm, stockLookupInput });
+  input.addEventListener("blur", () => window.setTimeout(close, 150));
+  input.addEventListener("focus", () => { if(results.length) render(); });
 })();
