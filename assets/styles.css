@@ -4,10 +4,6 @@
   navigation: auto;
 }
 
-/* Mark topbar as a persistent element so it doesn't flash during navigation */
-header#topbar {
-  view-transition-name: topbar;
-}
 
 /* Keep the topbar fully static — no animation between pages */
 ::view-transition-old(topbar),
@@ -25,18 +21,7 @@ header#topbar {
   animation: 180ms ease hn-page-out;
 }
 
-@keyframes hn-page-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
 
-@keyframes hn-page-out {
-  to {
-    opacity: 0;
-  }
-}
 
 /* Site palette (six-color complementary scheme — dark navies vs warm
    oranges, with a bright cyan-blue for secondary highlights):
@@ -166,13 +151,6 @@ header#topbar {
 html[data-text-size="small"] { zoom: 0.9; }
 html[data-text-size="large"] { zoom: 1.12; }
 html[data-text-size="larger"] { zoom: 1.25; }
-/* On a phone the top bar's menu, logo, clock and weather only just fit at
-   normal size, so it opts out (zoom multiplies: 1/1.12, 1/1.25), the way a
-   browser's own toolbar ignores page zoom. */
-@media (max-width: 760px) {
-  html[data-text-size="large"] .hn-topbar { zoom: 0.893; }
-  html[data-text-size="larger"] .hn-topbar { zoom: 0.8; }
-}
 
 /* Font size multipliers - uses CSS variables for proper cascading */
 [data-font-size="small"] {
@@ -271,12 +249,6 @@ html {
   background: rgba(255, 255, 255, 0.25);
 }
 
-/* Shift the fixed topbar and body padding down to make room when the
-   banner is visible. The --hn-override-height var is unset when no
-   override is active, so these calc() expressions collapse cleanly. */
-html[data-override-active] header#topbar {
-  top: var(--hn-override-height, 0px);
-}
 
 html[data-override-active] body {
   padding-top: calc(78px + var(--hn-override-height, 0px));
@@ -488,26 +460,13 @@ body {
     var(--bg);
 }
 
-/* Light-surface themes: topbar uses a frosted sage surface */
-[data-tone="light"] header#topbar {
-  background: linear-gradient(to bottom, rgba(190, 218, 194, .88), rgba(170, 200, 176, .65));
-  border-bottom: 1px solid rgba(0, 60, 30, .16);
-}
 
 /* One even colour, no glow: the sticky title-and-ticker area paints a flat
    --bg, so any glow on the page showed as a band behind it. */
 [data-theme="light"] body { background: var(--bg); }
-[data-theme="light"] header#topbar { background: #ffffff; border-bottom: 1px solid #dfe4e8; }
 
 [data-theme="middle"] body { background: var(--bg); }
-[data-theme="middle"] header#topbar { background: #c6d8c8; border-bottom: 1px solid rgba(0, 60, 30, .18); }
 
-/* Light theme: topbar internal separators */
-[data-tone="light"] .hn-brand,
-[data-tone="light"] .hn-time-section,
-[data-tone="light"] .hn-host-search {
-  border-color: rgba(0, 0, 0, .12);
-}
 
 /* Light theme: card hover border */
 [data-tone="light"] .card:hover {
@@ -644,18 +603,6 @@ h2 {
 }
 
 
-header#topbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 999;
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  background: linear-gradient(to bottom, rgba(0, 0, 0, .40), rgba(0, 0, 0, .15));
-  border-bottom: 1px solid rgba(255, 255, 255, .10);
-  transition: all 0.3s ease;
-}
 
 .topClockLink .topClock {
   cursor: pointer;
@@ -666,11 +613,6 @@ header#topbar {
   outline-offset: 3px;
 }
 
-/* Topbar layout */
-header#topbar .pageHeadActions {
-  display: none;
-  /* hidden, clock moved to topbarInner */
-}
 
 /* Topbar clock polish */
 .topClock {
@@ -1133,31 +1075,7 @@ header#topbar .pageHeadActions {
   margin-top: 16px;
 }
 
-.infoBar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
-  margin-right: calc(50% - 50vw);
-  padding: 12px 16px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
-  align-items: center;
-  width: 100vw;
-}
 
-.infoBarWidget {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  background: rgba(255, 255, 255, .04);
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  transition: all 0.2s ease;
-  min-width: 0;
-}
 
 /* Alerts bar (top of weather page) */
 .alertsBar {
@@ -1294,686 +1212,103 @@ header#topbar .pageHeadActions {
 }
 
 
-.weatherWidget.tempHot {
-  background: linear-gradient(135deg, rgba(239, 68, 68, .15), rgba(248, 113, 113, .08)) !important;
-  border-color: rgba(239, 68, 68, .3) !important;
-}
-
-/* HAPPENING NOW topbar (isolated, non-invasive) */
-.hn-topbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 999;
-  display: block;
-  width: 100%;
-  background: rgba(67, 100, 150, 0.92);
-  border-bottom: 1px solid var(--border);
-  transition: background-color 0.2s ease;
-  padding: 0 var(--site-h-margin);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-[data-tone="light"] .hn-topbar {
-  background: rgba(248, 250, 252, 0.94);
-}
-[data-theme="light"] .hn-topbar { background: rgba(255, 255, 255, .97); }
-[data-theme="middle"] .hn-topbar { background: rgba(198, 216, 200, .97); }
-
-/* The phone header's name is bright green, which suits the dark header and
-   all but vanished on a light one. */
-[data-theme="light"] .hn-brand, [data-theme="light"] .hn-title { color: #0c3142; }
-[data-theme="middle"] .hn-brand, [data-theme="middle"] .hn-title { color: #1e5a3a; }
-
-.hn-topbar .hn-inner {
-  max-width: none;
-  margin: 0;
-  width: 100%;
-  padding: 6px 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hn-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  color: inherit;
-}
-
-.hn-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 5px;
-  background: url("icons/icon.svg") center/contain no-repeat;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
-  flex-shrink: 0;
-}
-
-.hn-title {
-  font-weight: 800;
-  font-size: 18px
-}
-
-.hn-nav {
-  display: flex;
-  gap: 2px;
-  align-items: center;
-  margin-left: 8px;
-}
-
-.hn-nav-link {
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 700;
-  transition: color 0.15s ease, background-color 0.15s ease;
-  padding: 2px 4px;
-  border-radius: 4px;
-  position: relative;
-}
-
-/* Native button reset so a <button> with .hn-nav-link matches the <a> variants. */
-button.hn-nav-link {
-  background: transparent;
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-  letter-spacing: inherit;
-}
-
-.hn-nav-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.hn-nav-action-icon {
-  font-size: .85em;
-  line-height: .85;
-}
-
-/* LOCATION button is intentionally subordinate to the page links —
-   ~2/3 the size of the surrounding NEWS/WEATHER/STOCKS nav. */
-.hn-nav-section .hn-nav-link.hn-nav-action {
-  font-size: 9px;
-}
-
-/* Still a step below the page links, but readable in the menu. */
-.hn-mobile-nav .hn-nav-link.hn-nav-action {
-  display: flex;
-  gap: 7px;
-  font-size: 13px;
-}
-
-.hn-nav-link:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.hn-nav-link.active {
-  color: #ee9020;
-  font-weight: 800;
-  text-decoration: underline;
-  text-decoration-color: #ee9020;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-  background: rgba(198, 111, 28, 0.25);
-  padding: 4px 8px;
-}
-
-.hn-settings-link {
-  text-decoration: none;
-  opacity: 0.8;
-  transition: color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.75em;
-  line-height: 1;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.hn-settings-link.active {
-  color: var(--accent);
-  opacity: 1;
-  background: rgba(198, 111, 28, 0.15);
-  font-weight: 700;
-}
-
-.hn-settings-link:hover {
-  opacity: 1;
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.hn-settings-link.active {
-  opacity: 1;
-  color: var(--accent);
-  font-weight: 800;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
-/* Hamburger menu styling */
-.hn-hamburger {
-  display: none;
-  background: none;
-  border: none;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  cursor: pointer;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  color: var(--text);
-  transition: color 0.15s ease;
-  flex-shrink: 0;
-  margin-right: 8px;
-}
-
-.hn-hamburger span {
-  width: 24px;
-  height: 2px;
-  background: var(--text);
-  border-radius: 2px;
-  transition: background-color 0.15s ease;
-  display: block;
-}
-
-.hn-hamburger:hover span {
-  background: var(--accent);
-}
-
-/* Mobile menu */
-.hn-mobile-menu {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.3s ease;
-  z-index: 998;
-}
-
-.hn-mobile-menu.open {
-  max-height: 400px;
-}
-
-.hn-mobile-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 16px;
-}
-
-.hn-mobile-nav .hn-nav-link {
-  padding: 10px 8px;
-  text-align: left;
-}
-
-/* Ensure topbar styles are compact and do not affect other header styles */
-header#topbar {
-  width: 100%;
-  min-height: 78px;
-}
-
-/* Topbar search */
-.hn-rowTop {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  padding: 4px 0;
-  width: 100%;
-  position: relative;
-  justify-content: flex-start;
-  min-width: 0;
-}
-
-.hn-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-  min-width: 0;
-  text-decoration: none;
-  color: inherit;
-  padding: 0 20px 0 0;
-  border-right: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.hn-nav-section {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  flex: 0 0 auto;
-  min-width: 0;
-  padding: 0 20px;
-}
-
-.hn-nav-section .hn-nav-link {
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 700;
-  padding: 2px 3px;
-  font-size: 13px;
-  transition: color 0.15s ease, background-color 0.15s ease;
-  border-radius: 4px;
-}
-
-/* Desktop: "⚙ SETTINGS" as a word like the other page links, with a gear
-   about the height of the letters. The phone menu keeps the larger gear
-   alone. (2026-12-09) */
-.hn-nav-section .hn-settings-link {
-  gap: 5px;
-  font-size: 13px;
-  opacity: 1;
-}
-
-.hn-nav-section .hn-settings-gear {
-  font-size: 11px;
-  line-height: 1;
-}
-
-/* In the phone menu every entry is a word; the gear sits beside it. */
-.hn-mobile-nav .hn-nav-link.hn-settings-link {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 7px;
-}
-
-.hn-mobile-nav .hn-settings-gear {
-  font-size: 13px;
-  line-height: 1;
-}
-
-.hn-time-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 0 0 auto;
-  min-width: 0;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0 16px;
-}
-
-.hn-time-display {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.hn-time-display .time-value {
-  font-weight: 800;
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
-}
-
-.hn-time-display .time-date {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.hn-host-search {
-  display: none;
-}
-
-.hn-host-weather {
-  display: flex;
-  flex: 0 1 340px;
-  min-width: 200px;
-  max-width: 340px;
-  padding: 0 0 0 16px;
-  margin-left: auto;
-}
-
-/* Laptop widths: centred over the whole bar, the clock landed on top of the
-   page links below about 1400px (seen 2026-12-09 at 1024-1366). There it
-   sits in line between the links and the weather instead, and below 1120px,
-   where the row has no room for it, it steps aside. */
-@media (min-width: 981px) and (max-width: 1439px) {
-  .hn-time-section {
-    position: static;
-    transform: none;
-    margin-left: auto;
-  }
-}
-
-@media (min-width: 981px) and (max-width: 1119px) {
-  .hn-time-section {
-    display: none;
-  }
-}
-
-.hn-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-}
-
-.hn-search .searchBar {
-  flex: 1;
-  height: 36px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text);
-  font-size: 14px;
-  text-align: center;
-}
-
-.hn-search .searchBar::placeholder {
-  color: var(--muted);
-  text-align: center;
-}
-
-.hn-search .searchBar:focus {
-  text-align: left;
-}
-
-.hn-search .searchBar:focus::placeholder {
-  text-align: left;
-}
-
-.hn-inlineSearch {
-  width: 100%;
-}
-
-.hn-host-weather .weatherWidget {
-  width: 100%;
-  padding: 8px 10px !important;
-  gap: 8px;
-  max-width: 100%;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  overflow: hidden;
-}
-
-.hn-host-weather .weatherWidgetIcon {
-  font-size: 24px;
-}
-
-.hn-host-weather .weatherWidget .weatherWidgetTemp {
-  font-size: 16px;
-}
-
-.hn-host-weather .weatherWidgetDesc {
-  font-size: 12px;
-}
-
-.hn-host-weather .weatherWidgetLocation {
-  font-size: 10px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.2;
-  margin-top: 1px;
-}
-
-/* No-location state: pin + 'Set location'/'Tap to add' are placeholders,
-   shouldn't dominate the topbar. Roughly half size of the live-weather
-   display so the visual weight matches the surrounding nav. */
-.hn-host-weather .weatherWidget.isNoLocation .weatherWidgetIcon {
-  font-size: 18px;
-}
-
-.hn-host-weather .weatherWidget.isNoLocation .weatherWidgetTemp {
-  font-size: 12px;
-}
-
-.hn-host-weather .weatherWidget.isNoLocation .weatherWidgetRange {
-  font-size: 9px;
-}
-
-.hn-host-weather .weatherWidgetContent {
-  min-width: 0;
-}
-
-.hn-host-weather .weatherWidgetDetails {
-  gap: 4px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, auto));
-  justify-content: end;
-  max-width: 138px;
-}
-
-.hn-host-weather .weatherDetail {
-  padding: 2px 6px;
-  min-width: 0;
-}
-
-.hn-host-weather .weatherDetailLabel {
-  font-size: 10px;
-}
-
-.hn-host-weather .weatherDetailValue {
-  font-size: 11px;
-}
-
-.hn-host-weather .precipSection {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  align-items: flex-start;
-}
-
-.hn-host-weather .precipBar {
-  width: 32px;
-  height: 4px;
-  background: rgba(250, 204, 21, .25);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.hn-host-weather .precipFill {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, rgba(250, 204, 21, .8), rgba(250, 204, 21, .5));
-  border-radius: 999px;
-}
-
-/* Make stats widget visually unobtrusive */
-
-/* Topbar embedded infoBar layout overrides (when inserted into header) */
-header#topbar>.infoBar {
-  margin: 0 auto;
-  margin-left: auto;
-  margin-right: auto;
-  padding: 6px 0;
-  background: transparent;
-  border: 0;
-  display: grid;
-  grid-template-columns: 1fr minmax(280px, 640px) 1fr;
-  align-items: center;
-  gap: 12px;
-  position: relative;
-  width: 100%;
-  max-width: 1550px;
-}
-
-header#topbar>.infoBar .infoBarLeft {
-  margin-right: 0;
-  justify-self: start;
-}
-
-header#topbar>.infoBar .infoBarCenter {
-  justify-self: center;
-  max-width: 640px;
-  margin: 0;
-  width: 100%;
-}
-
-header#topbar>.infoBar .infoBarRight {
-  margin-left: 0;
-  justify-self: end;
-}
-
-.infoBarLeft .infoBarWidget {
-  min-height: 56px;
-  padding-top: 10px;
-  padding-bottom: 10px;
-}
-
-.infoBarRight .infoBarWidget {
-  min-height: 56px;
-  padding-top: 10px;
-  padding-bottom: 10px;
-}
-
-.infoBarSearch .hn-search {
-  max-width: 520px;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin: 0 auto;
-}
-
-.infoBarSearch .searchBar {
-  font-size: 16px;
-  height: 44px;
-  padding: 10px 14px;
-  width: 100%;
-  flex: 1;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @media (max-width:980px) {
   body {
     padding-top: 240px;
   }
 
-  .hn-rowTop {
-    flex-wrap: wrap;
-    gap: 6px;
-    max-width: 100%;
-    justify-content: flex-start;
-  }
 
-  .hn-host-search {
-    flex: 1 1 100%;
-    min-width: 0;
-    order: 3;
-  }
 
-  .hn-host-weather {
-    flex: 1 1 100%;
-    min-width: 0;
-    order: 4;
-  }
 
-  .infoBar {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    margin-left: 0;
-    margin-right: 0;
-  }
 
-  header#topbar>.infoBar {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 6px 0;
-    gap: 6px;
-  }
 
-  .infoBarWidget {
-    width: 100%;
-    max-width: 100%;
-    padding: 6px 10px;
-  }
 
-  .weatherWidget {
-    display: grid !important;
-    grid-template-columns: auto auto 1fr;
-    gap: 10px;
-    padding: 8px 12px !important;
-    align-items: center;
-  }
 
-  .weatherWidgetIcon {
-    font-size: 52px;
-    line-height: 1;
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
 
-  .weatherWidgetContent {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 2px;
-    align-items: flex-start;
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
 
-  .weatherWidget .weatherWidgetTemp {
-    font-size: 24px;
-    margin-right: 0;
-    line-height: 1.1;
-    font-weight: 800;
-  }
 
-  .weatherWidgetDetails {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 4px;
-    flex-wrap: nowrap;
-    align-items: flex-end;
-    grid-column: 3;
-    grid-row: 2;
-    align-self: start;
-  }
 
-  .weatherDetail {
-    padding: 3px 7px;
-    font-size: 11px;
-  }
 
-  .weatherDetailLabel {
-    font-size: 9px;
-  }
 
-  .weatherDetailValue {
-    font-size: 11px;
-  }
 
-  .humiditySection {
-    display: flex !important;
-  }
 
-  .humiditySection {
-    display: none;
-  }
 
-  .hn-topbar .hn-inner {
-    padding: 6px 0;
-  }
 
-  .hn-rowTop {
-    padding: 6px 0;
-  }
 }
 
 
@@ -1984,18 +1319,7 @@ header#topbar>.infoBar .infoBarRight {
     padding-right: 12px;
   }
 
-  header#topbar {
-    top: 0;
-  }
 
-  /* Topbar styling for mobile */
-  .hn-topbar {
-    padding: 0;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-  }
 
   /* Phone page header: title with its status line tucked underneath on the
      left, compact buttons in one row on the right. It used to put the status
@@ -2053,352 +1377,51 @@ header#topbar>.infoBar .infoBarRight {
 
   .pageHeadActions .btn .btnIcon { display: none; }
 
-  /* Responsive topbar adjustments for small mobile */
-  .hn-topbar .hn-inner {
-    padding: 0 0;
-    gap: 0;
-    display: flex;
-    align-items: stretch;
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    height: 70px;
-  }
 
-  /* Hamburger positioned inline */
-  .hn-hamburger {
-    display: flex;
-    position: relative;
-    left: 0;
-    top: 0;
-    width: 52px;
-    height: 100%;
-    z-index: 10;
-    flex-shrink: 0;
-  }
 
-  .hn-mobile-menu {
-    display: block;
-  }
 
-  /* Hide nav links, show in burger menu instead */
-  .hn-nav-section {
-    display: none !important;
-  }
 
-  /* Phone header, like an app bar: menu on the left, the name with the time
-     and date on a line beneath it, weather on the right. It used to be four
-     columns side by side, which wrapped the name onto two lines and pushed
-     the weather against the edge. */
-  .hn-rowTop {
-    display: grid;
-    grid-template-columns: 52px minmax(0, 1fr) auto;
-    grid-template-rows: 1fr 1fr;
-    column-gap: 4px;
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    height: 70px;
-    align-items: center;
-  }
 
-  .hn-hamburger { grid-column: 1; grid-row: 1 / 3; }
-  .hn-host-weather { grid-column: 3; grid-row: 1 / 3; }
 
-  /* Brand: Left section */
-  .hn-brand {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: end;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 0 0 1px;
-    text-decoration: none !important;
-    color: #4ade80;
-    border-radius: 0;
-    background: transparent;
-    height: auto;
-    border-right: none;
-    min-width: 0;
-    white-space: nowrap;
-    width: auto;
-  }
 
-  .hn-brand .hn-dot {
-    display: none;
-  }
 
-  .hn-title {
-    font-size: 17px;
-    font-weight: 900;
-    line-height: 1.1;
-    max-width: none;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-decoration: none !important;
-    letter-spacing: 0;
-    color: #4ade80;
-  }
 
-  /* Time and date: one small line under the name. */
-  .hn-time-section {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: start;
-    display: flex;
-    justify-content: flex-start;
-    padding: 2px 0 0;
-    height: auto;
-    border-right: none;
-    position: static;
-    transform: none;
-    min-width: 0;
-    margin: 0;
-  }
 
-  .hn-time-display {
-    display: flex;
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: 7px;
-    white-space: nowrap;
-  }
 
-  .hn-time-display .time-value {
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: 0;
-  }
 
-  .hn-time-display .time-date {
-    font-size: 12px;
-    color: var(--muted);
-    font-weight: 600;
-    line-height: 1.1;
-    margin-top: 0;
-  }
 
-  /* Search: hide on tiny mobile */
-  .hn-host-search {
-    display: none !important;
-  }
 
-  /* Weather: show on right in mobile view */
-  .hn-host-weather {
-    display: flex !important;
-    padding: 1px 1px !important;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    border-left: none;
-    margin: 0;
-    padding-right: 12px !important;
-    max-width: 130px;
-    overflow: hidden;
-  }
 
-  /* Compact time widget for mobile */
 
-  /* Weather widget for mobile - show icon, temp, and hi/lo */
-  .hn-host-weather .weatherWidget {
-    display: flex !important;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 1px;
-    padding: 0 !important;
-    background: transparent;
-    border: none;
-    width: auto;
-    height: 100%;
-    max-width: 110px;
-    overflow: hidden;
-  }
 
-  .hn-host-weather .weatherWidgetIcon {
-    font-size: 22px;
-    line-height: 1;
-    flex-shrink: 0;
-  }
 
-  .hn-host-weather .weatherWidget .weatherWidgetTemp {
-    font-size: 17px;
-    font-weight: 900;
-    line-height: 1.0;
-    letter-spacing: -0.5px;
-  }
 
-  .hn-host-weather .weatherWidgetRange {
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--muted);
-    line-height: 1.0;
-  }
 
-  .hn-host-weather .weatherWidgetDesc {
-    display: none;
-  }
 
-  .hn-host-weather .weatherWidgetLocation {
-    display: none;
-  }
 
-  .hn-host-weather .weatherWidgetDetails {
-    display: none !important;
-  }
 
-  .hn-host-weather .precipSection {
-    display: none !important;
-  }
 
-  .hn-host-weather .weatherWidgetContent {
-    display: flex !important;
-    flex-direction: column;
-    gap: 0px;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    flex: 0 0 auto;
-  }
 
-  /* Mobile menu styles */
-  .hn-mobile-menu {
-    position: fixed;
-    top: 70px; /* the phone bar's height, so the menu opens below it */
-    left: 0;
-    right: 0;
-    max-height: calc(100vh - 70px);
-    overflow-y: auto;
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    z-index: 997;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-10px);
-    transition: all 0.3s ease;
-  }
 
-  .hn-mobile-menu.open {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    background: rgba(25, 18, 70, 0.98);
-  }
 
-  [data-tone="light"] .hn-mobile-menu.open {
-    background: rgba(210, 235, 212, 0.98);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  }
 
-  .hn-mobile-nav {
-    padding: 16px 12px;
-  }
 
-  .hn-mobile-nav .hn-nav-link {
-    padding: 14px 18px;
-    display: block;
-    font-size: 15px;
-    font-weight: 600;
-    border-radius: 8px;
-    margin-bottom: 4px;
-    color: var(--text);
-    transition: all 0.2s ease;
-  }
 
-  .hn-mobile-nav .hn-nav-link:hover {
-    background: var(--panel2);
-    color: var(--accent);
-  }
 
-  .hn-mobile-nav .hn-nav-link.active {
-    color: var(--accent);
-    font-weight: 700;
-    background: rgba(198, 111, 28, 0.15);
-  }
 
-  [data-tone="light"] .hn-mobile-nav .hn-nav-link.active {
-    background: rgba(22, 128, 60, 0.15);
-  }
 
-  /* Extra compact weather widget for small mobile */
-  .infoBarWidget {
-    padding: 5px 8px;
-  }
 
-  .infoBarLeft .infoBarWidget {
-    min-height: 0;
-  }
 
-  .infoBarRight .infoBarWidget {
-    min-height: 0;
-  }
 
-  /* Adjust topbar for mobile */
-  header#topbar {
-    padding: 0 8px;
-  }
 
-  .infoBarRight .infoBarWidget {
-    min-height: 0;
-  }
 
-  .weatherWidget {
-    display: grid !important;
-    grid-template-columns: auto auto 1fr;
-    gap: 8px;
-    padding: 6px 10px !important;
-    align-items: center;
-  }
 
-  .weatherWidgetIcon {
-    font-size: 44px;
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
 
-  .weatherWidgetContent {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 2px;
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
 
-  .weatherWidget .weatherWidgetTemp {
-    font-size: 20px;
-    line-height: 1.1;
-  }
 
-  .weatherWidgetDetails {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 3px;
-    align-items: flex-end;
-    grid-column: 3;
-    grid-row: 2;
-  }
 
-  .weatherDetail {
-    padding: 2px 6px;
-    font-size: 10px;
-  }
 
-  .weatherDetailLabel {
-    font-size: 8px;
-  }
 
-  .weatherDetailValue {
-    font-size: 10px;
-  }
-
-  .humiditySection {
-    display: flex !important;
-  }
 
   .searchBar {
     font-size: 14px !important;
@@ -2406,117 +1429,21 @@ header#topbar>.infoBar .infoBarRight {
     padding: 8px 12px !important;
   }
 
-  .hn-search .ddgLogo {
-    width: 28px;
-    height: 28px;
-    font-size: 14px;
-  }
 }
 
 
-.weatherWidget:hover,
-.weatherWidget:focus {
-  background: rgba(255, 255, 255, .12) !important;
-  border-color: rgba(255, 255, 255, .25) !important;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, .2);
-  outline: none;
-}
 
-.weatherWidget:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 
-.weatherWidgetIcon {
-  font-size: 36px;
-  line-height: 1;
-  flex-shrink: 0;
-}
 
-.weatherWidget .weatherWidgetTemp {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.5px;
-}
 
-.weatherWidgetContent {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  flex-shrink: 0;
-  justify-content: center;
-  position: relative;
-  z-index: 1;
-}
 
-.weatherWidgetDetails {
-  display: flex;
-  gap: 12px;
-  font-size: 12px;
-  flex-wrap: wrap;
-}
 
-.weatherDetail {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: rgba(255, 255, 255, .06);
-  padding: 3px 8px;
-  border-radius: 6px;
-  white-space: nowrap;
-}
 
-.weatherDetailLabel {
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 11px;
-}
 
-.weatherDetailValue {
-  color: var(--text);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 13px;
-}
 
-.windArrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  transition: transform 0.6s cubic-bezier(0.2, 0.6, 0.8, 0.4);
-  font-size: 11px;
-  font-weight: 700;
-  transform-origin: center;
-  color: rgba(255, 255, 255, .8);
-}
 
-.humiditySection {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-}
 
-.humidityBar {
-  width: 32px;
-  height: 4px;
-  background: rgba(255, 255, 255, .1);
-  border-radius: 3px;
-  overflow: hidden;
-}
 
-.humidityFill {
-  height: 100%;
-  background: linear-gradient(90deg, rgba(59, 130, 246, .6), rgba(34, 197, 94, .6));
-  transition: width 0.3s ease;
-}
 
 @media (max-width:720px) {
   .brand {
@@ -2573,15 +1500,7 @@ header#topbar>.infoBar .infoBarRight {
     padding: 12px 16px;
   }
 
-  .infoBar {
-    flex-direction: column;
-    align-items: stretch;
-  }
 
-  .infoBarWidget {
-    width: 100%;
-    justify-content: space-between;
-  }
 }
 
 
@@ -3896,35 +2815,6 @@ body.stockLookupModalOpen {
 }
 
 
-@media (max-width:720px) {
-  .weatherWidget {
-    max-width: 100%;
-    flex-wrap: wrap;
-  }
-
-  .weatherWidgetIcon {
-    font-size: 36px;
-  }
-
-  .weatherWidget .weatherWidgetTemp {
-    font-size: 18px;
-  }
-
-  .weatherWidgetContent {
-    flex-basis: 100%;
-    gap: 4px;
-  }
-
-  .weatherWidgetDetails {
-    gap: 8px;
-    font-size: 11px;
-  }
-
-  .weatherDetail {
-    padding: 2px 6px;
-    font-size: 10px;
-  }
-}
 
 
 .marketIndices {

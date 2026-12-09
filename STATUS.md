@@ -6,9 +6,11 @@ write freely.
 
 updated: 2026-12-09
 health: ok
-next: decide on Patch Jacksonville (empty feed) and the two stale Virginia Patch feeds; then split assets/styles.css and assets/common.js (TODO)
+next: nothing open in TODO; watch the first deploys with stamped asset links (assets/x.js?v=<build>) for anything that fails to load
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
+
+2026-12-09 (end): to-do list cleared. Dropped Patch Jacksonville (empty), Richmond and Norfolk (stale). Phone page head no longer overlaps at text size Larger. Deploys now stamp page assets with the build id so old and new files cannot mix. styles.css split (top bar rules to topbar.css, 5,683 -> 4,573 lines; css-compare: no differences on 12 pages x 9 states) and common.js split (location to common-location.js, news-source catalog to common-sources.js; 2,176 -> 1,495 lines).
 
 2026-12-09 (latest): top bar shows which page you're on again (the highlight had stopped matching since links became clean paths like /weather). Desktop Settings link is now a small gear plus the word SETTINGS; the clock no longer overlaps the links at laptop widths (1024-1366px). Phone top bar is an app bar: menu, the name with time and date beneath it, weather on the right; the phone menu opens below the bar and lists Settings and Location as words.
 

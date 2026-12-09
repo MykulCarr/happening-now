@@ -28,11 +28,25 @@ runbook and an ops monitoring checklist in `docs/`. Treat changes accordingly.
   `node scripts/css-compare.mjs` (dev server on 8091): it compares every
   element's computed style on all 12 pages, 3 themes, 5 widths against the
   last commit and must report no differences
+- `assets/topbar.css` — every rule for the top bar and its clock and weather
+  (`.hn-*` plus the classes only `infobar.js` uses), split out of
+  `styles.css` on 2026-12-09 in original order and linked right after it on
+  every page with a top bar (not `widget.html`). A rule that styles the top
+  bar *and* something else stays in `styles.css`
 - `assets/common-feeds.js` — feed downloading and parsing (`fetchRssItems`,
   `fetchNewsItems`, cooldowns, the feed repairs), split out of `common.js`
   on 2026-11-17. Loaded right after `common.js` on the five pages that show
   feeds (News, Weather, Markets, Settings, Today); the cache it uses stays in
   `common.js` because stock quotes share it
+- `assets/common-location.js` (ZIP / city lookups, the "viewing another
+  place" banner, the shared location picker) and `assets/common-sources.js`
+  (local-station and topic catalogs, nearest places, `openSourcePicker`),
+  split out of `common.js` on 2026-12-09. Same shape as `common-feeds.js`:
+  an IIFE that takes common.js's helpers from `window.App` and adds its own
+  functions back. `common-location.js` loads right after `common.js` on
+  every page; `common-sources.js` right after that, only on News, Weather,
+  Markets, Settings and `widget.html`. Read `App.cfg` in them, never a
+  captured copy (saveConfig replaces it)
 - **Page scripts split by feature (2026-11-17).** `settings.js` +
   `settings-install.js`, `settings-markets.js`, `settings-stock-lookup.js`,
   `settings-nav.js` (the menu; standalone, never touches cfg);
