@@ -148,8 +148,5 @@
     send.style.display = "";
   }).catch(() => {});
 
-  // (The one-time "the widget is here" card now lives in assets/whats-new.js,
-  // which asks paired() and published() below.)
-
   App.widgetLink = { paired: read, build, attach, published };
 })();

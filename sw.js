@@ -41,7 +41,6 @@ const ASSETS_TO_CACHE = [
   '/assets/settings-sync.js',
   '/assets/settings-backup.js',
   '/assets/cloud-sync.js',
-  '/assets/whats-new.js',
   '/assets/topbar.js',
   '/assets/infobar.js',
   '/assets/styles.css',

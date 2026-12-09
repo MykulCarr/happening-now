@@ -79,10 +79,11 @@ runbook and an ops monitoring checklist in `docs/`. Treat changes accordingly.
   `npm run test:sync` forces every Worker branch. It is the **second**
   browser-to-us write; see "Privacy posture" below
 - `about.html` (`/about`) — what the site is, a dated "What's new" list and a
-  how-to for every feature; linked from every footer. `assets/whats-new.js`
-  is the matching one-time card (at most one a day, never to a brand-new
-  visitor, each item gated by a `when`). To announce something, add it to the
-  top of `ITEMS` there and to "What's new" on the About page
+  how-to for every feature; linked from every footer. The pop-up
+  "what's new" card (`assets/whats-new.js`) was removed on 2026-12-09 at
+  Mike's request: not needed until the site has a real audience. It is in
+  git history before that date if wanted back. Announce things on the
+  About page only
 - `widget.html` + `assets/widget.js` — standalone widget pages. `/widget?w=all`
   is the **Today view** (weather, headlines by category, markets + watchlist);
   `w=weather|headlines|markets|watchlist` are the single ones
@@ -117,10 +118,8 @@ runbook and an ops monitoring checklist in `docs/`. Treat changes accordingly.
   settings export. An unpaired browser does nothing, so ordinary visitors
   never see any of it. `App.getNewsCategories` (top-feeds.js) is the one list
   of news tabs both this and the Today view use
-  It also drives the widget section in Settings > System. The one-time "the
-  widget is available" card moved to `assets/whats-new.js` (which still
-  honours the old `hn_widget_announced_v1` marker). Both ask
-  `App.widgetLink.published()`, which
+  It also drives the widget section in Settings > System. The Settings
+  widget section asks `App.widgetLink.published()`, which
   is null wherever `assets/widget-app/version.json` is absent (how it all
   stayed hidden on production before launch)
 - `cloudflare-sync-worker/src/index.js` — routing for every `/v1/*` endpoint
