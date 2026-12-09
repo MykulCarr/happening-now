@@ -14,7 +14,14 @@
 
 **Decisions:** Mike wants one production deploy at the end of a round of UI work (beta along the way). The strip has no custom order any more, by his choice.
 
-**Next:** re-run check-feeds mid-December (#19fvt); split styles.css and common.js (TODO).
+**Later the same night (all live):**
+- News page: a little room around the category bar on desktop.
+- Top bar: the current page is highlighted again (it compared /weather to "weather" since clean URLs); desktop shows a small gear + SETTINGS; the clock no longer overlaps the links at 1024–1366px. Phone top bar is an app bar (menu | name with time and date beneath | weather); the phone menu opens below the bar.
+- Feed sweep: 477 feeds, no place left empty. Dropped Patch Jacksonville (empty feed), Richmond and Norfolk (stale), Mike's choice.
+- To-do list cleared: phone page head no longer overlaps at text size Larger; deploys stamp page assets with the build id (assets/x.js?v=<build>) so old and new files can't mix; styles.css split (top bar → topbar.css, css-compare clean on 12 pages × 9 states) and common.js split (common-location.js, common-sources.js).
+- New monthly check `node scripts/check-file-sizes.mjs`: fails past 1,500 lines, and holds styles.css, weather.js and settings.css at today's size.
+
+**Next:** trim styles.css / weather.js / settings.css when next touched (lower their ceilings in check-file-sizes.mjs as they shrink). Watch the first deploys with stamped asset links.
 
 ## 2026-07-26 — Reconnected the repo to the Projects Dashboard
 
