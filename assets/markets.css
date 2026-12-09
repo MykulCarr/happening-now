@@ -57,6 +57,43 @@
 .grid2 [data-section="watchlist"] { min-height: var(--reserve-watchlist, 0); }
 .grid2 > [data-section="news"] { min-height: var(--reserve-news, 0); }
 
+/* The board's heading with its group chips on the same line. The chips
+   scroll sideways when they don't fit; the fade on the right says so. */
+.marketHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 12px;
+}
+
+.marketHead .marketIndicesLabel {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.marketHead .marketTabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Narrow screens: the chips run off the right edge, and the fade says so. */
+@media (max-width: 760px) {
+  .marketHead {
+    gap: 10px;
+  }
+
+  .marketHead .marketTabs {
+    padding-right: 24px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+}
+
+.marketBrowseNote,
+.marketStripEmpty {
+  margin: 0 0 10px;
+}
+
 /* ===== STOCKS PAGE STYLES ===== */
 
 /* Market Indices Bar */

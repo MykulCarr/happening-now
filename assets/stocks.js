@@ -330,9 +330,13 @@
     const container = document.getElementById("marketIndices");
     if(!container) return;
     container.dataset.activeGroup = activeMarketGroup;
+    // All = your strip; a group's own chip shows that group (a browse-only
+    // section when none of it is on your strip).
     container.querySelectorAll(".marketGroup").forEach((sec) => {
-      sec.hidden = activeMarketGroup !== "all" && sec.dataset.group !== activeMarketGroup;
+      sec.hidden = activeMarketGroup === "all" ? sec.dataset.browse === "1" : sec.dataset.group !== activeMarketGroup;
     });
+    const empty = container.querySelector(".marketStripEmpty");
+    if(empty) empty.hidden = activeMarketGroup !== "all";
     container.querySelectorAll("[data-market-group]").forEach((btn) => {
       const on = btn.dataset.marketGroup === activeMarketGroup;
       btn.classList.toggle("active", on);
@@ -623,6 +627,30 @@
       }));
   }
 
+  // Every market of one group from the snapshot, for a group with nothing on
+  // the strip. Indices take their catalog entry (region drives the session
+  // dot); currencies are built the same way as the strip's own.
+  function browseTiles(snapshot, group){
+    const byKey = new Map(marketIndexCatalog.map((d) => [d.key, d]));
+    return (snapshot?.items || [])
+      .filter((item) => item.group === group)
+      .map((item) => {
+        const base = group === "currencies"
+          ? { key: item.key, name: item.name, label: item.label, group, region: "Global" }
+          : byKey.get(item.key);
+        if(!base || !Number.isFinite(Number(item.price))) return null;
+        return {
+          ...base,
+          group,
+          symbol: item.symbol || null,
+          value: Number(item.price),
+          change: Number.isFinite(Number(item.change)) ? Number(item.change) : null,
+          changePercent: Number.isFinite(Number(item.changePercent)) ? Number(item.changePercent) : null,
+        };
+      })
+      .filter(Boolean);
+  }
+
   async function renderIndices() {
     const container = document.getElementById("marketIndices");
     if (!container) {
@@ -638,48 +666,47 @@
       ]);
       const tiles = [...indices, ...getCurrencyTiles(snapshot)];
 
-      if(tiles.length === 0){
-        container.innerHTML = `<h2 class="marketIndicesLabel">Indices</h2><div class="hint">No markets selected. Enable items in <a href="/settings">Settings</a>.</div>`;
-        return;
-      }
-
+      // Every group gets a chip, so any market can be looked at from here
+      // (Mike, 2026-12-09). A group with some of it on the strip shows just
+      // those; one with none shows the whole group, labelled as not yours.
       const now = new Date();
-      const present = MARKET_GROUPS
-        .map(([group, label, tabLabel]) => ({
-          group,
-          label,
-          tabLabel,
-          items: tiles.filter(t => (t.group || "us-indices") === group),
-        }))
+      const groups = MARKET_GROUPS
+        .map(([group, label, tabLabel]) => {
+          const mine = tiles.filter(t => (t.group || "us-indices") === group);
+          return { group, label, tabLabel, browse: !mine.length, items: mine.length ? mine : browseTiles(snapshot, group) };
+        })
         .filter(g => g.items.length);
 
-      // A remembered group disappears if its last item is switched off in
-      // Settings. Fall back to All rather than rendering an empty board.
-      if(activeMarketGroup !== "all" && !present.some(g => g.group === activeMarketGroup)){
+      if(!groups.length){
+        container.innerHTML = `<h2 class="marketIndicesLabel">Indices</h2><div class="hint">Market data is unavailable right now.</div>`;
+        return;
+      }
+      if(activeMarketGroup !== "all" && !groups.some(g => g.group === activeMarketGroup)){
         activeMarketGroup = "all";
       }
 
-      // One group needs no filter control.
-      const tabsHtml = present.length > 1
-        ? `<div class="tabsRow marketTabs">${
-            [["all", "All"], ...present.map(g => [g.group, g.tabLabel])]
-              .map(([key, tabLabel]) => {
-                const on = key === activeMarketGroup;
-                return `<button class="tabPill${on ? " active" : ""}" type="button" data-market-group="${escapeHtml(key)}" data-analytics-tab="${escapeHtml(key)}" aria-pressed="${on}">${escapeHtml(tabLabel)}</button>`;
-              })
-              .join("")
-          }</div>`
-        : "";
+      // One scrolling row beside the heading: it slides off the right edge
+      // on a narrow screen rather than wrapping.
+      const tabsHtml = `<div class="tabsRow marketTabs" role="group" aria-label="Show markets">${
+        [["all", "My strip"], ...groups.map(g => [g.group, g.tabLabel])]
+          .map(([key, tabLabel]) => {
+            const on = key === activeMarketGroup;
+            return `<button class="tabPill${on ? " active" : ""}" type="button" data-market-group="${escapeHtml(key)}" data-analytics-tab="${escapeHtml(key)}" aria-pressed="${on}">${escapeHtml(tabLabel)}</button>`;
+          })
+          .join("")
+      }</div>`;
 
-      const sections = present.map(g => `
-          <section class="marketGroup" data-group="${escapeHtml(g.group)}"${activeMarketGroup === "all" || activeMarketGroup === g.group ? "" : " hidden"}>
+      const sections = groups.map(g => `
+          <section class="marketGroup" data-group="${escapeHtml(g.group)}"${g.browse ? ` data-browse="1"` : ""}>
             <h3 class="marketGroupLabel">${escapeHtml(g.label)}</h3>
+            ${g.browse ? `<p class="hint marketBrowseNote">None of these are on your strip. Showing all ${g.items.length}; choose yours in <a href="/settings#market-strip">Settings</a>.</p>` : ""}
             <div class="marketGrid">${g.items.map(t => indexTileHtml(t, now)).join("")}</div>
           </section>
         `).join("");
+      const emptyHtml = tiles.length ? "" : `<p class="hint marketStripEmpty">Nothing is on your strip yet. Pick a group above to see its markets, or choose yours in <a href="/settings#market-strip">Settings</a>.</p>`;
 
-      container.dataset.activeGroup = activeMarketGroup;
-      container.innerHTML = `<h2 class="marketIndicesLabel">Indices</h2>${tabsHtml}${sections}`;
+      container.innerHTML = `<div class="marketHead"><h2 class="marketIndicesLabel">Indices</h2>${tabsHtml}</div>${emptyHtml}${sections}`;
+      applyMarketGroupFilter();
     } catch (error) {
       console.error("Error rendering indices:", error);
       container.innerHTML = `<h2 class="marketIndicesLabel">Indices</h2><div class="hint">Error loading markets</div>`;
