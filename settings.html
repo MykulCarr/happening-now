@@ -405,9 +405,15 @@
             <span class="collapsibleHeaderMeta sourceCardMeta">Extra tabs by subject</span>
           </h2>
           <div class="collapsibleBody sourceCardBody" id="news-topic-sources-body">
-            <div class="sourceCardHint">Pick the subjects you want as extra tabs on the news page,
-              alongside Local, Regional, National and International. Each one uses a curated,
-              verified feed list — no picker step.</div>
+            <div class="bulkHead">
+              <div class="sourceCardHint">Pick the subjects you want as extra tabs on the news page,
+                alongside Local, Regional, National and International. Each one uses a curated,
+                verified feed list — no picker step.</div>
+              <span class="bulkBtns">
+                <button type="button" class="bulkBtn" data-topic-bulk="all">All</button>
+                <button type="button" class="bulkBtn" data-topic-bulk="none">None</button>
+              </span>
+            </div>
             <div class="topicGrid" id="topicGrid"></div>
             <div class="sourceCardHint">Tab order on the news page, left to right. Use ◀ ▶ to move a tab.</div>
             <ol class="topicOrder" id="topicOrder"></ol>
@@ -500,16 +506,22 @@
             <span class="sectionHeadNote" id="marketStripCount"></span>
           </h2>
           <div class="collapsibleBody">
-            <!-- Two panes, built by assets/settings-markets.js: what is on the
-                 strip (in order), and every other market to add. -->
+            <!-- One list of every market, built by assets/settings-markets.js;
+                 the ones on the strip are highlighted. -->
             <div id="marketIndicesCheckboxes" class="stripPicker"></div>
-            <div class="settingRow">
-              <div>
-                <div class="settingLabel">World Currencies</div>
-                <div class="settingHint">Against the US dollar, as their own group on the Markets board. No extra
-                  requests: they come with the market data already fetched.</div>
+            <div class="currencyPicker">
+              <div class="bulkHead">
+                <div>
+                  <div class="settingLabel">World Currencies</div>
+                  <div class="settingHint">Against the US dollar, as their own group on the Markets board. No extra
+                    requests: they come with the market data already fetched.</div>
+                </div>
+                <span class="bulkBtns">
+                  <button type="button" class="bulkBtn" data-currency-bulk="all">All</button>
+                  <button type="button" class="bulkBtn" data-currency-bulk="none">None</button>
+                </span>
               </div>
-              <div id="currencyCheckboxes" class="chipToggles"></div>
+              <div id="currencyCheckboxes" class="toggleGrid currencyGrid"></div>
             </div>
           </div>
         </div>

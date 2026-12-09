@@ -788,6 +788,13 @@
         });
       });
     }
+    // All keeps the chosen tabs' order and adds the rest after them.
+    document.querySelectorAll("[data-topic-bulk]").forEach(btn => btn.addEventListener("click", () => {
+      const all = btn.dataset.topicBulk === "all";
+      const kept = chosen().filter(id => topics.some(t => t.id === id));
+      const next = all ? [...kept, ...topics.map(t => t.id).filter(id => !kept.includes(id))] : [];
+      save({ ...(window.App?.cfg || cfg), topics: next }, all ? "All category tabs on" : "Category tabs cleared");
+    }));
     paint();
   }
   setupTopicPicker();

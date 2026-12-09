@@ -32,7 +32,7 @@
     { id: "us", label: "US stocks", has: (d) => d.type === "US Equity" },
     { id: "rates", label: "Rates & VIX", has: (d) => d.type === "Rates" || d.type === "Volatility" },
     { id: "world", label: "World stocks", has: (d) => d.type === "Global Equity",
-      sub: (d) => CONTINENT[d.region] || "Other", meta: (d) => d.region },
+      sub: (d) => CONTINENT[d.region] || "Other" },
     { id: "commodities", label: "Commodities", has: (d) => COMMODITY_TYPES.includes(d.type),
       sub: (d) => (d.type === "Commodities" ? "Index" : d.type) },
     { id: "fx", label: "Currencies", has: (d) => d.type === "FX" },
@@ -72,6 +72,15 @@
     setStatus(entry.visible ? "Added to market strip" : "Removed from market strip", "unsaved");
   }
 
+  // All / None on a group acts on what the list shows of it, so with a
+  // search typed it covers just the matches.
+  function setGroup(groupId, visible){
+    const shown = new Set([...ui.list.querySelectorAll(`.stripGroup[data-group="${groupId}"] [data-key]`)].map((b) => b.dataset.key));
+    S.cfg.marketIndices.forEach((e) => { if(shown.has(e.key)) e.visible = visible; });
+    renderList();
+    setStatus(visible ? "Added to market strip" : "Removed from market strip", "unsaved");
+  }
+
   function buildSkeleton(){
     container.innerHTML = `
       <div class="stripPaneHead stripAddHead">
@@ -93,6 +102,8 @@
     ui.search.addEventListener("input", () => { query = ui.search.value.trim().toLowerCase(); renderList(); });
     ui.filters.forEach((b) => b.addEventListener("click", () => { filter = b.dataset.filter; renderList(); }));
     ui.list.addEventListener("click", (e) => {
+      const bulk = e.target.closest("[data-bulk]");
+      if(bulk) return setGroup(bulk.closest(".stripGroup").dataset.group, bulk.dataset.bulk === "all");
       const key = e.target.closest("[data-key]")?.dataset.key;
       if(key) toggle(key);
     });
@@ -112,15 +123,19 @@
       const items = DEFS.filter((d) => groupOf(d) === g && matches(d));
       if(!items.length) return;
       const onHere = items.filter((d) => on.has(d.key)).length;
-      html += `<div class="stripGroup"><div class="stripGroupHead">${esc(g.label)}<span>${onHere ? `${onHere} on · ` : ""}${items.length}</span></div>`;
+      html += `<div class="stripGroup" data-group="${g.id}"><div class="stripGroupHead">${esc(g.label)}
+          <span class="stripGroupCount">${onHere ? `${onHere} on · ` : ""}${items.length}</span>
+          <span class="bulkBtns">
+            <button type="button" class="bulkBtn" data-bulk="all" aria-label="Turn on every ${esc(g.label)} market shown">All</button>
+            <button type="button" class="bulkBtn" data-bulk="none" aria-label="Turn off every ${esc(g.label)} market shown">None</button>
+          </span></div>`;
       const subs = g.sub ? [...new Set(items.map(g.sub))] : [""];
       subs.forEach((sub) => {
         if(sub) html += `<div class="stripSubHead">${esc(sub)}</div>`;
-        html += `<div class="stripItems">${items.filter((d) => !sub || g.sub(d) === sub).map((d) => `
-            <button type="button" class="stripItem" data-key="${esc(d.key)}" aria-pressed="${on.has(d.key)}">
+        html += `<div class="toggleGrid">${items.filter((d) => !sub || g.sub(d) === sub).map((d) => `
+            <button type="button" class="stripItem" data-key="${esc(d.key)}" aria-pressed="${on.has(d.key)}" title="${esc([d.name, d.region].filter(Boolean).join(" · "))}">
               <span class="stripCheck" aria-hidden="true">${on.has(d.key) ? "✓" : "+"}</span>
               <span class="stripName">${esc(d.name)}</span>
-              ${g.meta ? `<span class="stripMeta">${esc(g.meta(d))}</span>` : ""}
             </button>`).join("")}</div>`;
       });
       html += `</div>`;
@@ -164,22 +179,38 @@
       return;
     }
     const chosen = new Set(Array.isArray(S.cfg.currencies) ? S.cfg.currencies : []);
+    // Code and full name ("EUR Euro"), styled like the market strip.
     currencyContainer.innerHTML = catalog.map(({ code, label }) =>
-      `<button type="button" class="chipToggle" data-currency-code="${esc(code)}" aria-pressed="${chosen.has(code)}" title="${esc(label)}">${esc(code)}</button>`
+      `<button type="button" class="stripItem" data-currency-code="${esc(code)}" aria-pressed="${chosen.has(code)}" title="${esc(`${code} · ${label}`)}">
+        <span class="stripCheck" aria-hidden="true">${chosen.has(code) ? "✓" : "+"}</span>
+        <span class="stripName">${esc(code)}</span>
+        <span class="stripMeta">${esc(label)}</span>
+      </button>`
     ).join("");
   }
 
-  currencyContainer?.addEventListener("click", (event) => {
+  // Kept in catalog order so the board doesn't reshuffle as buttons are tapped.
+  async function saveCurrencies(chosen, msg){
+    S.cfg.currencies = (currencyCatalog || []).map((c) => c.code).filter((c) => chosen.has(c));
+    setStatus(msg, "unsaved");
+    await renderCurrencies();
+  }
+
+  currencyContainer?.addEventListener("click", async (event) => {
     const btn = event.target?.closest?.("[data-currency-code]");
     if(!btn) return;
     const code = btn.dataset.currencyCode;
     const chosen = new Set(Array.isArray(S.cfg.currencies) ? S.cfg.currencies : []);
     if(chosen.has(code)) chosen.delete(code); else chosen.add(code);
-    btn.setAttribute("aria-pressed", String(chosen.has(code)));
-    // Kept in catalog order so the board doesn't reshuffle as chips are tapped.
-    S.cfg.currencies = (currencyCatalog || []).map((c) => c.code).filter((c) => chosen.has(c));
-    setStatus("Currencies updated", "unsaved");
+    await saveCurrencies(chosen, "Currencies updated");
+    currencyContainer.querySelector(`[data-currency-code="${code}"]`)?.focus();
   });
+
+  document.querySelectorAll("[data-currency-bulk]").forEach((btn) => btn.addEventListener("click", () => {
+    if(!currencyCatalog) return;
+    const all = btn.dataset.currencyBulk === "all";
+    saveCurrencies(new Set(all ? currencyCatalog.map((c) => c.code) : []), all ? "All currencies on" : "Currencies cleared");
+  }));
 
   Object.assign(S, { renderCurrencies, renderMarketIndices });
 })();
