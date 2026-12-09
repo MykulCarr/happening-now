@@ -989,3 +989,24 @@ Next: the Android full-app mock-up (#r548t).
   enough. The not-responding popup was Outlook and OneDrive, not the widget.
 
 Next: re-run check-feeds mid-December.
+
+## 2026-12-09 — Settings re-work, text size, Sources button (all live)
+
+- Settings is now a side menu, one section at a time (a menu screen on
+  phones), with a find-a-setting box (`assets/settings-nav.js`). Mike chose
+  Layout A, watchlist A (compact table + search-as-you-type) and strip picker
+  B (two panes) from mock-ups on the design canvas.
+- General gained text size (CSS `zoom` on `<html>`), a 24-hour clock and
+  Today as a start page. At larger sizes the phone top bar keeps its normal
+  size, and the Weather grid's fixed 360px minimum was dropped when stacked.
+- The pop-up What's new card is removed at Mike's request (not needed until
+  there's an audience); the About page list stays.
+- News page Sources button opens the Settings section for the tab being read,
+  via `/settings#<data-section>` links. Categories picker: groups side by
+  side, justified, three lines on desktop, the card is the toggle; tab order
+  is a horizontal row of ◀ ▶ pills. Menu is 184px wide.
+- Deploys: wrangler went 4.171.1 → 4.172.1 mid-session. The deploy check
+  reads the **global** wrangler (`npm install -g`), not a project copy.
+
+Next: re-run check-feeds mid-December. Text size syncs with settings like
+theme; ask Mike if he'd rather it be per-device if it comes up.
