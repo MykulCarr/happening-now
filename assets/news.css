@@ -38,6 +38,18 @@ html:has(#newsGrid) body { touch-action: pan-y pinch-zoom; }
 [data-tone="light"] .criticalNewsBar .criticalTickerSep { color: rgba(0, 0, 0, .3); }
 
 
+/* Desktop: a little breathing room between the categories and the ticker
+   above and the cards below (was 5px / 6px; Mike, 2026-12-09). Phones keep
+   the tight spacing, where the pinned band's height matters more. */
+@media (min-width:721px) {
+  /* .pageSticky in the selector: styles.css's `.pageSticky > :last-child`
+     sets the bottom margin and would otherwise win. */
+  .pageSticky > .tickerScopeBar {
+    margin-top: 10px;
+    margin-bottom: 12px;
+  }
+}
+
 /* On phones the categories are one swipeable row rather than four wrapped
    ones: pinned, four rows would take a quarter of the screen. Centred when
    they fit; `safe` keeps the first button reachable when they don't. Tabs
