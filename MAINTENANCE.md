@@ -22,7 +22,7 @@ The daily cron also emails a reminder when the weekly, monthly and quarterly
 check-ins come due (`reminders.mjs`). That only nags; the checks themselves are
 done by hand, so they have no `auto:`.
 
-- check: Full feed sweep with npm run check-feeds; re-probe any 429 slowly before dropping a feed (the sweep trips our own rate limit) | every: 1m | last: 2026-11-30
+- check: Full feed sweep with npm run check-feeds; re-probe any 429 slowly before dropping a feed (the sweep trips our own rate limit) | every: 1m | last: 2026-12-09
 - check: Weekly ops check-in — read the curation digest, Cloudflare analytics and error spikes, Search Console and Bing indexing, phone-width spot check (docs/ops-monitoring-checklist.md, Weekly) | every: weekly | last: 2026-12-03
 - check: Monthly check-in — CSP and headers still match what the pages call, rollback steps from docs/rollback-runbook.md, weather/RSS/market API behaviour and limits (docs/ops-monitoring-checklist.md, Monthly) | every: monthly | last: 2026-12-06
 - check: Quarterly review — launch checklist, legal pages and dates, tooling versions, Cloudflare config drift (docs/ops-monitoring-checklist.md, Quarterly) | every: 3m | last: 2026-11-30
