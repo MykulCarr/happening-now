@@ -2052,7 +2052,20 @@
     });
   }
 
+  // A refresh timer that rests while the page is hidden (a background tab,
+  // an installed app left open) and catches up when it is seen again, so
+  // nothing is fetched for nobody. Returns a function that stops it.
+  function everyWhileVisible(fn, ms) {
+    let last = Date.now();
+    const run = () => { last = Date.now(); fn(); };
+    const id = setInterval(() => { if (!document.hidden) run(); }, ms);
+    const onShow = () => { if (!document.hidden && Date.now() - last >= ms) run(); };
+    document.addEventListener("visibilitychange", onShow);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", onShow); };
+  }
+
   window.App = {
+    everyWhileVisible,
     LS_KEY,
     API_ORIGIN,
     RSS_PROXY_BASE,

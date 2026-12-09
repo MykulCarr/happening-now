@@ -370,10 +370,8 @@
     updateTime();
     timeInterval = setInterval(updateTime, 1000);
 
-    // Refresh weather every 5 minutes
-    weatherInterval = setInterval(() => {
-      loadWeather();
-    }, 5 * 60 * 1000);
+    // Refresh weather every 5 minutes while the page is seen.
+    weatherInterval = window.App.everyWhileVisible(loadWeather, 5 * 60 * 1000);
 
     // No timezone dropdown: city display is updated after geocode in loadWeather
   }
@@ -381,7 +379,7 @@
   // Cleanup on page unload
   window.addEventListener("beforeunload", () => {
     if(timeInterval) clearInterval(timeInterval);
-    if(weatherInterval) clearInterval(weatherInterval);
+    if(weatherInterval) weatherInterval();
   });
 
   // Export function to update stats from news.js

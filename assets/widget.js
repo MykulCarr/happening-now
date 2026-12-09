@@ -432,5 +432,5 @@
   document.head.appendChild(counter);
   // Cards fade in on first paint only; the 10-minute refresh swaps silently.
   run().finally(() => setTimeout(() => root.classList.add("wSettled"), 400));
-  setInterval(run, Math.max(2, +App.cfg.weatherRefreshMinutes || 10) * 60_000);
+  App.everyWhileVisible(run, Math.max(2, +App.cfg.weatherRefreshMinutes || 10) * 60_000);
 })();

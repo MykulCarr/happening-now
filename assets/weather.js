@@ -1594,8 +1594,9 @@
       await updateWeatherDiagnostics(weatherNewsMeta?.rssQuery || WEATHER_NEWS_PRIMARY_QUERY);
 
       // schedule periodic refresh
-      if(intervalId) clearInterval(intervalId);
-      intervalId = setInterval(() => refresh(false), Math.max(2, Number(cfg.weatherRefreshMinutes || 10)) * 60_000);
+      // (intervalId holds the stop function; only while the page is seen)
+      if(intervalId) intervalId();
+      intervalId = window.App.everyWhileVisible(() => refresh(false), Math.max(2, Number(cfg.weatherRefreshMinutes || 10)) * 60_000);
     }catch(error){
       console.error("[weather] refresh error", error);
       weatherSub.textContent = "—";

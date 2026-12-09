@@ -246,13 +246,9 @@
     currencies: [YAHOO_MARKETS.currencies, "Yahoo Finance"]
   };
 
-  const marketIndexCatalog = Array.isArray(MARKET_INDEX_DEFS) && MARKET_INDEX_DEFS.length
-    ? MARKET_INDEX_DEFS
-    : [
-      { key: "dow", name: "DOW", value: 37892.45, change: 145.23, changePercent: 0.38 },
-      { key: "sp500", name: "S&P 500", value: 4783.21, change: -12.34, changePercent: -0.26 },
-      { key: "nasdaq", name: "NASDAQ", value: 14912.67, change: 67.89, changePercent: 0.46 }
-    ];
+  // common.js always provides the catalog. The old fallback here carried
+  // invented index values, which the site must never show (real data or nothing).
+  const marketIndexCatalog = Array.isArray(MARKET_INDEX_DEFS) ? MARKET_INDEX_DEFS : [];
 
 
   // Only where convention beats magnitude: yields are quoted to three places
@@ -1240,19 +1236,14 @@
     refresh().catch(() => {}).finally(releaseLayoutHold); // release even if a section failed
     console.log("Initial refresh called");
     
-    // Auto-refresh main data every 60 seconds
-    setInterval(() => {
+    // Board every minute, movers every 5, only while the page is seen.
+    window.App.everyWhileVisible(() => {
       renderIndices().catch((err) => {
         console.warn("Auto-refresh indices failed:", err);
       });
       updateLastUpdated();
     }, 60000);
-    
-    // Auto-refresh movers (gainers/losers/trending) every 5 minutes for live market data
-    setInterval(() => {
-      console.log("Auto-refreshing movers...");
-      renderMovers();
-    }, 5 * 60 * 1000);
+    window.App.everyWhileVisible(renderMovers, 5 * 60 * 1000);
     
     // Update "last updated" every 10 seconds
     setInterval(updateLastUpdated, 10000);

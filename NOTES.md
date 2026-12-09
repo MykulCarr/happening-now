@@ -1,5 +1,19 @@
 # Notes
 
+## 2026-12-09 — Markets and Settings polish, sync clarity, clean-up
+
+**Done (all live on production):**
+- Markets page, desktop: watchlist + calendar, then the three movers in one row, news full width with headlines in three columns. Phone order unchanged.
+- Markets board: a group chip row beside "Indices" (My strip + every group, sliding on phones). A group with nothing on your strip shows all its markets from the snapshot (#7xbf5).
+- Settings > Market strip: one toggle list in catalog order (no reorder; the strip follows catalog order), 7 a row, All / None per group. World Currencies is a full-width grid with code and name. All / None on Categories too.
+- Watchlist: pins moved into cfg.stocks[i].pinned (old jas_stock_pins_v1 folded in once and removed), so they sync and back up. Default sort is now "My order": pinned first, then the Settings ↑/↓ order. Today view and phone widget list pinned first. Settings rows have a pin button.
+- Sync: every sync panel says what it syncs with and when (file name/last written; last sent, received, checked; last backup file, link, load). The Settings menu shows each sync section's state (dot on desktop, word on phone). File sync in Firefox/Safari is fully switched off and looks it. Text now steers two-computer users to Sync across devices.
+- Clean-up (#cq88t): App.everyWhileVisible pauses page refresh timers in hidden tabs; removed invented fallback index values; deleted rebuildable caches; monthly clean-up check in MAINTENANCE.md.
+
+**Decisions:** Mike wants one production deploy at the end of a round of UI work (beta along the way). The strip has no custom order any more, by his choice.
+
+**Next:** re-run check-feeds mid-December (#19fvt); split styles.css and common.js (TODO).
+
 ## 2026-07-26 — Reconnected the repo to the Projects Dashboard
 
 Picked the project back up after a gap. No code changes; this session was about
