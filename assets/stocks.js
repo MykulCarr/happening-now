@@ -57,7 +57,6 @@
     cfg.stocks = [];
   }
 
-  const PINS_KEY = "jas_stock_pins_v1";
   const NEWS_MODE_KEY = "jas_stock_news_mode_v1";
   const WATCHLIST_CANDLE_RESOLUTION = "30";
   const WATCHLIST_CANDLE_DAYS = 5;
@@ -854,25 +853,19 @@
   }
 
   // ===== PIN MANAGEMENT =====
+  // A pin is a flag on the watchlist entry (cfg.stocks[i].pinned), so it
+  // syncs and backs up with the rest of the settings. `pins` is a lookup
+  // by symbol, rebuilt after each change.
   function loadPins() {
-    try {
-      return JSON.parse(localStorage.getItem(PINS_KEY) || "{}");
-    } catch {
-      return {};
-    }
-  }
-
-  function savePins() {
-    localStorage.setItem(PINS_KEY, JSON.stringify(pins));
+    return Object.fromEntries((cfg.stocks || []).filter((s) => s.pinned).map((s) => [s.symbol, true]));
   }
 
   function togglePin(symbol) {
-    if (pins[symbol]) {
-      delete pins[symbol];
-    } else {
-      pins[symbol] = true;
-    }
-    savePins();
+    const stock = (cfg.stocks || []).find((s) => s.symbol === symbol);
+    if (!stock) return;
+    if (stock.pinned) delete stock.pinned; else stock.pinned = true;
+    window.App.saveConfig(cfg);
+    pins = loadPins();
     renderWatchlist(); // async, but we don't need to await
   }
 
@@ -892,7 +885,7 @@
         const aPin = pins[a.symbol] ? 1 : 0;
         const bPin = pins[b.symbol] ? 1 : 0;
         if (aPin !== bPin) return bPin - aPin;
-        return a.label.localeCompare(b.label);
+        return 0; // then the order set in Settings (sort is stable)
       });
     } else if (mode === "az") {
       return copy.sort((a, b) => a.label.localeCompare(b.label));

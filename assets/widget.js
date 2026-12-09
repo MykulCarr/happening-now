@@ -173,7 +173,8 @@
 
   // The watchlist rows: one request for all symbols, via the Worker's per-symbol cache.
   async function watchlistRows(count) {
-    const stocks = (App.cfg.stocks || []).slice(0, count);
+    // Pinned first, then the watchlist's own order, as on the Markets page.
+    const stocks = [...(App.cfg.stocks || [])].sort((a, b) => (b.pinned === true) - (a.pinned === true)).slice(0, count);
     if (!stocks.length) return "";
     const sym = (s) => String(s.symbol || s).split(":").pop().toUpperCase();
     const url = `${App.STOCKS_PROXY_BASE}/quotes?symbols=${encodeURIComponent(stocks.map(sym).join(","))}`;

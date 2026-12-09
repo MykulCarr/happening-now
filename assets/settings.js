@@ -248,11 +248,8 @@
   // up/down, rename, remove). cfg.stocks holds "EXCHANGE:SYMBOL" plus the
   // name shown; adding is the search box (assets/settings-stock-lookup.js).
   // Reorder is ↑/↓ buttons because drag-and-drop never fires on touch.
-  // Pins are the Markets page's own (jas_stock_pins_v1, outside cfg, keyed
-  // by the saved symbol): pinning here or there is the same pin.
-  const PINS_KEY = "jas_stock_pins_v1";
-  const loadPins = () => { try { return JSON.parse(localStorage.getItem(PINS_KEY) || "{}") || {}; } catch { return {}; } };
-  const savePins = (pins) => { try { localStorage.setItem(PINS_KEY, JSON.stringify(pins)); } catch {} };
+  // A pin is a flag on the entry (cfg.stocks[i].pinned), the same one the
+  // Markets page sets, so it syncs and goes when the stock is removed.
   function renderStocks(){
     const list = cfg.stocks || [];
     stocksEditor.innerHTML = "";
@@ -275,7 +272,6 @@
       setStatus("Reordered", "unsaved");
     };
 
-    const pins = loadPins();
     list.forEach((s, idx) => {
       const raw = String(s.symbol || "");
       const [exchange, ticker] = raw.includes(":") ? [raw.split(":")[0], raw.split(":").pop()] : ["", raw];
@@ -287,7 +283,7 @@
         <span class="watchName"></span>
         <span class="watchExch"></span>
         <span class="watchActions">
-          <button type="button" class="iconBtn watchPin" aria-label="Pin to top" aria-pressed="${!!pins[raw]}" title="Pinned symbols list first on the Markets page">📌</button>
+          <button type="button" class="iconBtn watchPin" aria-label="Pin to top" aria-pressed="${s.pinned === true}" title="Pinned symbols list first on the Markets page">📌</button>
           <button type="button" class="iconBtn watchUp" aria-label="Move up">↑</button>
           <button type="button" class="iconBtn watchDown" aria-label="Move down">↓</button>
           <button type="button" class="iconBtn watchRename" aria-label="Rename">✎</button>
@@ -302,16 +298,13 @@
       row.querySelector(".watchUp").addEventListener("click", () => move(idx, -1));
       row.querySelector(".watchDown").addEventListener("click", () => move(idx, 1));
       row.querySelector(".watchPin").addEventListener("click", () => {
-        const now = loadPins();
-        if(now[raw]) delete now[raw]; else now[raw] = true;
-        savePins(now);
+        const entry = cfg.stocks[idx];
+        if(entry.pinned) delete entry.pinned; else entry.pinned = true;
         renderStocks();
         stocksEditor.querySelectorAll(".watchRow")[idx]?.querySelector(".watchPin")?.focus();
-        setStatus(now[raw] ? `${ticker || raw} pinned` : `${ticker || raw} unpinned`);
+        setStatus(entry.pinned ? `${ticker || raw} pinned` : `${ticker || raw} unpinned`, "unsaved");
       });
       row.querySelector(".watchRemove").addEventListener("click", () => {
-        const now = loadPins();
-        if(now[raw]){ delete now[raw]; savePins(now); }
         cfg.stocks.splice(idx, 1);
         renderStocks();
         setStatus("Removed", "unsaved");

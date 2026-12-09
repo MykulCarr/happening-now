@@ -64,7 +64,8 @@
       place, cats,
       cat: cfg.newsScope || cfg.newsTickerScope || "national",
       tempUnit: cfg.weatherTempUnit || "fahrenheit",
-      symbols: (cfg.stocks || []).map((s) => String(s.symbol || s).split(":").pop().toUpperCase()),
+      // Pinned first, as on the Markets page; the app shows them in this order.
+      symbols: [...(cfg.stocks || [])].sort((a, b) => (b.pinned === true) - (a.pinned === true)).map((s) => String(s.symbol || s).split(":").pop().toUpperCase()),
     };
     if (loc && Number.isFinite(+loc.lat) && Number.isFinite(+loc.lon)) { out.lat = +loc.lat; out.lon = +loc.lon; }
     return out;

@@ -562,7 +562,10 @@
     out.stocks = out.stocks.map(s => ({
       symbol: String(s?.symbol || "").trim(),
       label: String(s?.label || "").trim() || String(s?.symbol || "").trim(),
-      market: String(s?.market || "").trim()
+      market: String(s?.market || "").trim(),
+      // Pinned lives on the entry (2026-12-09) so it travels with sync,
+      // backups and transfer links, and goes when the stock does.
+      ...(s?.pinned === true ? { pinned: true } : {})
     })).filter(s => s.symbol);
 
     // Normalize new preference fields
@@ -647,12 +650,24 @@
     return out;
   }
 
+  // Watchlist pins used to sit in their own key, outside the config, so no
+  // sync or backup carried them. Moved onto the stocks once, then dropped.
+  const OLD_PINS_KEY = "jas_stock_pins_v1";
+  function movePinsIntoConfig(stored) {
+    let pins;
+    try { pins = JSON.parse(localStorage.getItem(OLD_PINS_KEY) || "null"); } catch { return false; }
+    if (!pins || typeof pins !== "object") return false;
+    (Array.isArray(stored.stocks) ? stored.stocks : []).forEach((st) => { if (st && pins[st.symbol]) st.pinned = true; });
+    return true;
+  }
+
   function loadConfig() {
     try {
       const raw = localStorage.getItem(LS_KEY);
       if (!raw) return normalizeConfig(clone(DEFAULTS));
 
       const stored = JSON.parse(raw);
+      const pinsMoved = movePinsIntoConfig(stored);
       const normalized = normalizeConfig(stored);
 
       // Check if migration occurred by comparing widgets
@@ -663,7 +678,10 @@
         localStorage.setItem(LS_KEY, JSON.stringify(normalized));
         // Clear localStorage news cache
         try { localStorage.removeItem("jas_cache_news_v1"); } catch { }
+      } else if (pinsMoved) {
+        localStorage.setItem(LS_KEY, JSON.stringify(normalized));
       }
+      if (pinsMoved) try { localStorage.removeItem(OLD_PINS_KEY); } catch { }
 
       return normalized;
     } catch {
