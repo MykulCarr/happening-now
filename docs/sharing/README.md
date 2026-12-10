@@ -7,8 +7,9 @@ does: if you change one, keep it true.
 
 ## With a logo: `logos/<idea>/`
 
-One folder per logo idea (sunrise, on-air, scoop, cardinal, bluebird,
-hummingbird; all are shown on the admin page's Examples tile). Each has:
+One folder per logo idea (sunrise, on-air, cardinal, bluebird, vixen, wolf,
+gnu; rebuilt 2026-12-10, when scoop and hummingbird retired; all are shown
+on the admin page's Examples tile). Each has:
 
 - **flyer**: the poster for a bulletin board, with the QR code and tear-off tabs.
 - **qr-cards**: ten 3.5 x 2 in cards per page (business-card size; cut on the dashes, or print on card stock).
