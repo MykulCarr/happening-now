@@ -298,7 +298,7 @@
     // News preferences
     newsLayout: "text-only",
     newsTickerScope: "national",
-    newsTickerContent: "news", // or watchlist / trending / active / gainers / losers (top-feeds.js)
+    newsTickerContent: "news", newsTickerMarket: "watchlist", // news | prices | marketnews; which stocks (ticker-markets.js)
 
     // User-curated local/regional news sources. Populated by the picker
     // modal (news.js) on first scope click; empty arrays mean "user hasn't
@@ -595,7 +595,8 @@
     out.marketNewsSourceMode = ["google", "direct"].includes(out.marketNewsSourceMode) ? out.marketNewsSourceMode : "google";
     out.marketNewsOpenMode = ["new-tab", "same-tab"].includes(out.marketNewsOpenMode) ? out.marketNewsOpenMode : "new-tab";
     out.newsTickerScope = ["local", "regional", "national", "international"].includes(out.newsTickerScope) ? out.newsTickerScope : "national";
-    out.newsTickerContent = ["watchlist", "trending", "active", "gainers", "losers"].includes(out.newsTickerContent) ? out.newsTickerContent : "news";
+    out.newsTickerContent = ["prices", "marketnews"].includes(out.newsTickerContent) ? out.newsTickerContent : "news";
+    out.newsTickerMarket = ["trending", "active", "gainers", "losers"].includes(out.newsTickerMarket) ? out.newsTickerMarket : "watchlist";
 
     if (!Array.isArray(out.marketIndices)) out.marketIndices = clone(DEFAULTS.marketIndices);
     const validKeys = new Set(MARKET_INDEX_DEFS.map(item => item.key));

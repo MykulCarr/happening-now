@@ -102,3 +102,11 @@ html:has(#newsGrid) body { touch-action: pan-y pinch-zoom; }
 /* Too few headlines to scroll (news.js tickerFits): one still copy, centred. */
 .criticalNewsBar.isStatic .criticalTickerViewport { cursor: default; }
 .criticalNewsBar.isStatic .criticalTickerTrack { width: 100%; justify-content: center; }
+
+/* Market prices in the ticker (ticker-markets.js): symbol, price, change. */
+.criticalNewsBar .tickerPriceItem { gap: 6px; font-variant-numeric: tabular-nums; }
+.criticalNewsBar .tickerPriceItem .tickerVal { font-weight: 600; opacity: .9; }
+.criticalNewsBar .tickerPriceItem .tickerChg.up { color: #4ade80; }
+.criticalNewsBar .tickerPriceItem .tickerChg.down { color: #f87171; }
+[data-tone="light"] .criticalNewsBar .tickerPriceItem .tickerChg.up { color: #15803d; }
+[data-tone="light"] .criticalNewsBar .tickerPriceItem .tickerChg.down { color: #b91c1c; }

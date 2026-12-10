@@ -374,58 +374,67 @@
     }
 
     try {
-      // Settings > News > Ticker: news follows the tab below; the market
-      // choices (watchlist, trending, ...) stay the same on every tab.
+      // Settings > News > Ticker: News follows the tab below; Market prices
+      // and Market news show cfg.newsTickerMarket (watchlist, trending, ...)
+      // on every tab (ticker-markets.js).
       const content = window.App.cfg?.newsTickerContent || "news";
-      const feeds = content === "news"
-        ? await window.App.getTopFeedsForScope(currentScope, getGeoForScope)
-        : await window.App.getMarketTickerFeeds(content);
-      if (myGen !== criticalTickerGen) return;
+      const market = window.App.cfg?.newsTickerMarket || "watchlist";
+      const sep = '<span class="criticalTickerSep" aria-hidden="true">•</span>';
+      let itemsHtml = "";
+      let headlines = null; // the hover pop-up's items; prices have none
 
-      // A market choice is one feed, so it may fill all 16 slots.
-      const perFeed = content === "news" ? 12 : 16;
-      // Kept in feed order, not arrival order. A newer render may start
-      // while we wait; the generation check below throws this one's results
-      // away (fetchNewsItems can't be aborted).
-      const perFeedItems = await Promise.all(feeds.map(async (feed) =>
-        normalizeTickerItems(await fetchNewsItems(feed.rss, perFeed, !force), feed.scope, feed.label)));
-      if (myGen !== criticalTickerGen) return;
-      const allItems = perFeedItems.flat();
+      if (content === "prices") {
+        const quotes = await window.App.tickerMarkets.prices(market);
+        if (myGen !== criticalTickerGen) return;
+        itemsHtml = quotes.map(window.App.tickerMarkets.priceItemHtml).join(sep);
+      } else {
+        const feeds = content === "news"
+          ? await window.App.getTopFeedsForScope(currentScope, getGeoForScope)
+          : await window.App.tickerMarkets.feeds(market);
+        if (myGen !== criticalTickerGen) return;
 
-      const prioritized = dedupeTickerItems(allItems).slice(0, 16);
+        // A market choice is one feed, so it may fill all 16 slots.
+        const perFeed = content === "news" ? 12 : 16;
+        // Kept in feed order, not arrival order. A newer render may start
+        // while we wait; the generation check below throws this one's
+        // results away (fetchNewsItems can't be aborted).
+        const perFeedItems = await Promise.all(feeds.map(async (feed) =>
+          normalizeTickerItems(await fetchNewsItems(feed.rss, perFeed, !force), feed.scope, feed.label)));
+        if (myGen !== criticalTickerGen) return;
+        headlines = dedupeTickerItems(perFeedItems.flat()).slice(0, 16);
+        itemsHtml = headlines.map((item, idx) => {
+          return `<a class="criticalTickerItem" data-item-idx="${idx}" data-item-url="${escapeHtml(item.url)}" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(item.label)}: ${escapeHtml(item.title)}"><span class="criticalBadge ${escapeHtml(item.scope)}">${escapeHtml(item.label)}</span><span>${escapeHtml(item.title)}</span></a>`;
+        }).join(sep);
+      }
 
       criticalNewsBar.classList.remove("isStatic");
-      if (prioritized.length === 0) {
-        criticalNewsBar.innerHTML = `<span class="criticalTickerEmpty">No headlines right now.</span>`;
+      if (!itemsHtml) {
+        criticalNewsBar.innerHTML = `<span class="criticalTickerEmpty">${content === "prices" ? "No prices right now." : "No headlines right now."}</span>`;
         return;
       }
 
-      const tickerItemsHtml = prioritized.map((item, idx) => {
-        return `<a class="criticalTickerItem" data-item-idx="${idx}" data-item-url="${escapeHtml(item.url)}" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(item.label)}: ${escapeHtml(item.title)}"><span class="criticalBadge ${escapeHtml(item.scope)}">${escapeHtml(item.label)}</span><span>${escapeHtml(item.title)}</span></a>`;
-      }).join('<span class="criticalTickerSep" aria-hidden="true">•</span>');
-
       criticalNewsBar.innerHTML = `
-        <div class="criticalTickerViewport" aria-live="polite" aria-label="Headlines ticker">
+        <div class="criticalTickerViewport" aria-live="polite" aria-label="${content === "prices" ? "Prices ticker" : "Headlines ticker"}">
           <div class="criticalTickerTrack">
-            <div class="criticalTickerGroup">${tickerItemsHtml}</div>
-            <div class="criticalTickerGroup" aria-hidden="true">${tickerItemsHtml}</div>
+            <div class="criticalTickerGroup">${itemsHtml}</div>
+            <div class="criticalTickerGroup" aria-hidden="true">${itemsHtml}</div>
           </div>
         </div>
       `;
 
-      // Too few headlines to fill the bar: no loop. Show one copy, still and
-      // centred; the timer below refreshes it instead.
+      // Too little to fill the bar (a five-stock watchlist, say): no loop.
+      // Show one copy, still and centred; the timers below keep it current.
       if (tickerFits()) {
         criticalNewsBar.querySelector('.criticalTickerGroup[aria-hidden="true"]')?.remove();
         criticalNewsBar.classList.add("isStatic");
       } else {
         setupCriticalTicker(criticalNewsBar);
       }
-      setupCriticalTickerHover(criticalNewsBar, prioritized);
+      if (headlines) setupCriticalTickerHover(criticalNewsBar, headlines);
     } catch (error) {
       if (myGen !== criticalTickerGen) return;
       handleError(error, "Critical ticker");
-      criticalNewsBar.innerHTML = `<span class="criticalTickerEmpty">Headlines unavailable right now.</span>`;
+      criticalNewsBar.innerHTML = `<span class="criticalTickerEmpty">Ticker unavailable right now.</span>`;
     }
   }
 
@@ -435,13 +444,18 @@
     return Boolean(viewport && group && group.scrollWidth <= viewport.clientWidth);
   }
 
-  // A still ticker refreshes itself; a scrolling one is left alone, since a
-  // redraw would jump it back to the start mid-read. The timer rests while
-  // the page is hidden.
-  const STATIC_TICKER_REFRESH_MS = 5 * 60 * 1000;
+  // A still ticker is redrawn every 5 minutes; a scrolling one is not, since
+  // a redraw would jump it back to the start mid-read. Prices are rewritten
+  // in place every minute, scrolling or not, like the Markets board. Both
+  // timers rest while the page is hidden.
   window.App.everyWhileVisible(() => {
     if (criticalNewsBar?.classList.contains("isStatic")) renderCriticalTicker(true);
-  }, STATIC_TICKER_REFRESH_MS);
+  }, 5 * 60 * 1000);
+  window.App.everyWhileVisible(() => {
+    if (criticalNewsBar && window.App.cfg?.newsTickerContent === "prices") {
+      window.App.tickerMarkets.update(criticalNewsBar, window.App.cfg.newsTickerMarket || "watchlist");
+    }
+  }, 60 * 1000);
   // Narrower window or bigger text: still headlines that no longer fit go
   // back to scrolling (redrawn from the feed cache).
   window.addEventListener("resize", () => {

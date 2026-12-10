@@ -55,40 +55,6 @@
     return NATIONAL;
   }
 
-  // The ticker's market choices (cfg.newsTickerContent, Settings > News >
-  // Ticker): Yahoo's headline feed for the reader's watchlist, or for one of
-  // Yahoo's top-10 lists. One Yahoo feed takes many symbols, so each choice
-  // is one feed (plus, for a list, one small JSON call), all via our proxy.
-  const YAHOO_HEADLINES = "https://feeds.finance.yahoo.com/rss/2.0/headline?region=US&lang=en-US&s=";
-  const YAHOO_SCREENER = "https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?count=10&scrIds=";
-  const MARKET_LISTS = {
-    trending: { label: "TRENDING", url: "https://query1.finance.yahoo.com/v1/finance/trending/US?count=10" }, // most watched on Yahoo
-    active: { label: "MOST ACTIVE", url: YAHOO_SCREENER + "most_actives" },
-    gainers: { label: "GAINERS", url: YAHOO_SCREENER + "day_gainers" },
-    losers: { label: "LOSERS", url: YAHOO_SCREENER + "day_losers" },
-  };
-  // "NASDAQ:AAPL" -> "AAPL"; mutual funds (5+ letters ending in X) have no
-  // headlines worth showing, the same rule the Markets page's news card uses.
-  const bareSymbol = (s) => String(s || "").split(":").pop().trim().toUpperCase();
-  const isFundLike = (s) => s.length >= 5 && s.endsWith("X");
-
-  // `kind` is "watchlist" or a MARKET_LISTS key. Returns [] or one feed.
-  async function getMarketTickerFeeds(kind) {
-    let symbols = [];
-    if (kind === "watchlist") {
-      symbols = (App.cfg?.stocks || []).map((s) => bareSymbol(s?.symbol)).filter((s) => s && !isFundLike(s));
-    } else if (MARKET_LISTS[kind]) {
-      try {
-        const res = await fetch(App.RSS_PROXY_BASE + encodeURIComponent(MARKET_LISTS[kind].url));
-        if (res.ok) symbols = ((await res.json())?.finance?.result?.[0]?.quotes || []).map((q) => bareSymbol(q?.symbol));
-      } catch { /* empty ticker says "No headlines right now." */ }
-    }
-    symbols = [...new Set(symbols.filter(Boolean))].slice(0, 10);
-    if (!symbols.length) return [];
-    const label = kind === "watchlist" ? "WATCHLIST" : MARKET_LISTS[kind].label;
-    return [{ rss: YAHOO_HEADLINES + symbols.map(encodeURIComponent).join(","), name: label, scope: kind, label }];
-  }
-
   // The news page's own tabs, in its order: the four geographic ones, then
   // whichever topics the reader switched on. [{ id, label }]
   async function getNewsCategories() {
@@ -145,6 +111,5 @@
 
   App.getTopFeedsForScope = getTopFeedsForScope;
   App.getCategorySources = getCategorySources;
-  App.getMarketTickerFeeds = getMarketTickerFeeds;
   App.getNewsCategories = getNewsCategories;
 })();

@@ -887,11 +887,11 @@
       btn.classList.toggle("active", on);
       btn.setAttribute("aria-pressed", String(on));
     });
-    // The Local/Regional/... default only applies when the ticker shows news.
+    // Ticker: Local/Regional/... belongs to News, the stock lists to the two
+    // market choices; each shows only under its own.
     const tickerNews = (cfg.newsTickerContent || "news") === "news";
     document.querySelectorAll("[data-ticker-news-only]").forEach((el) => { el.style.display = tickerNews ? "" : "none"; });
-    // With those hidden this row is the last one, so it drops its divider.
-    document.getElementById("tickerShowsRow")?.style.setProperty("border-bottom", tickerNews ? "" : "0");
+    document.querySelectorAll("[data-ticker-market-only]").forEach((el) => { el.style.display = tickerNews ? "none" : ""; });
   }
   configButtons.forEach((btn) => {
     btn.addEventListener("click", () => {

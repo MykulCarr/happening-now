@@ -454,18 +454,15 @@
             <span class="collapsibleHeaderMain">News Ticker</span>
           </h2>
           <div class="collapsibleBody">
-            <div class="settingRow" id="tickerShowsRow">
+            <div class="settingRow">
               <div>
                 <div class="settingLabel">Ticker Shows</div>
-                <div class="settingHint">News follows the tab you're on. The others show headlines about your watchlist, or about the top 10 stocks on Yahoo Finance: most watched (Trending), most traded (Most active), or the day's biggest gainers or losers</div>
+                <div class="settingHint">The latest news, stock and fund prices, or headlines about those stocks</div>
               </div>
               <div class="buttonGroup">
                 <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="news">News</button>
-                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="watchlist">Watchlist</button>
-                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="trending">Trending</button>
-                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="active">Most active</button>
-                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="gainers">Gainers</button>
-                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="losers">Losers</button>
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="prices">Market prices</button>
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="marketnews">Market news</button>
               </div>
             </div>
             <div class="settingRow" data-ticker-news-only>
@@ -485,6 +482,19 @@
               </div>
             </div>
             <div class="hint hintMt10" data-ticker-news-only>Local and Regional need your location, set under Weather &gt; Location.</div>
+            <div class="settingRow" data-ticker-market-only>
+              <div>
+                <div class="settingLabel">Which Stocks</div>
+                <div class="settingHint">Your watchlist, or a top 10 from Yahoo Finance: most watched (Trending), most traded (Most active), or the day's biggest gainers or losers</div>
+              </div>
+              <div class="buttonGroup">
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerMarket" data-value="watchlist">Watchlist</button>
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerMarket" data-value="trending">Trending</button>
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerMarket" data-value="active">Most active</button>
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerMarket" data-value="gainers">Gainers</button>
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerMarket" data-value="losers">Losers</button>
+              </div>
+            </div>
           </div>
         </div>
 
