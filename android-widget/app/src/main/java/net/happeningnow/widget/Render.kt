@@ -11,6 +11,7 @@ import android.text.style.ForegroundColorSpan
 import android.os.Build
 import android.provider.AlarmClock
 import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import java.text.SimpleDateFormat
@@ -274,6 +275,14 @@ object Render {
         background(c, v)
         v.setOnClickPendingIntent(R.id.root, noop(c))
         v.setOnClickPendingIntent(R.id.brand, open(c, "${Fetch.SITE}/"))
+        // Wide (a tablet): room for the name beside a bigger logo.
+        if (wide) {
+            v.setViewVisibility(R.id.brand_name, View.VISIBLE)
+            if (Build.VERSION.SDK_INT >= 31) {
+                v.setViewLayoutWidth(R.id.brand_logo, 52f, TypedValue.COMPLEX_UNIT_DIP)
+                v.setViewLayoutHeight(R.id.brand_logo, 52f, TypedValue.COMPLEX_UNIT_DIP)
+            }
+        }
         v.setOnClickPendingIntent(R.id.time, openClock(c))
         v.setOnClickPendingIntent(R.id.date, openCalendar(c))
 
@@ -282,8 +291,10 @@ object Render {
         val hours = forecast?.optJSONArray("hours")
         val days = forecast?.optJSONArray("days")
         val canForecast = hours != null && hours.length() > 0
-        val forecastOpen = canForecast && Store.flag(c, "forecastOpen")
-        v.setViewVisibility(R.id.wx_toggle, if (canForecast) View.VISIBLE else View.GONE)
+        // Wide, the left column has the room, so the forecast is always open
+        // (folded, it left most of a tablet's widget empty).
+        val forecastOpen = canForecast && (wide || Store.flag(c, "forecastOpen"))
+        v.setViewVisibility(R.id.wx_toggle, if (canForecast && !wide) View.VISIBLE else View.GONE)
         v.setTextViewText(R.id.wx_toggle, if (forecastOpen) "▴" else "▾")
         v.setOnClickPendingIntent(R.id.wx_toggle, action(c, ACTION_FORECAST))
         v.setViewVisibility(R.id.forecast, if (forecastOpen) View.VISIBLE else View.GONE)
@@ -338,7 +349,7 @@ object Render {
         val roomForQuotes = if (wide) maxOf(0, (height - 255 - (if (forecastOpen) 160 else 0)) / 24)
             else when { height == 0 || height >= 520 -> 5; height >= 400 -> 3; else -> 0 }
         val fitRows = if (Store.flag(c, "hideWatch")) 0 else minOf(quotes?.length() ?: 0, roomForQuotes)
-        val collapsed = Store.watchCollapsed(c)
+        val collapsed = !wide && Store.watchCollapsed(c) // wide: never folded, for the same reason
         val quoteRows = if (collapsed) 0 else fitRows
         // Everything that isn't a headline (clock, weather, switcher, footer,
         // padding) is about 250dp, plus the watchlist; a two-line headline
@@ -379,6 +390,7 @@ object Render {
         v.setViewVisibility(R.id.watch, if (fitRows > 0) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.quotes, if (collapsed) View.GONE else View.VISIBLE)
         v.setTextViewText(R.id.watch_toggle, if (collapsed) "▸" else "▾")
+        v.setViewVisibility(R.id.watch_toggle, if (wide) View.GONE else View.VISIBLE)
         v.setContentDescription(R.id.watch_head, if (collapsed) "Watchlist, folded. Tap to open." else "Watchlist. Tap to fold.")
         v.setOnClickPendingIntent(R.id.watch_head, action(c, ACTION_WATCH))
         // Folded, the header line carries each symbol's move in its colour.
