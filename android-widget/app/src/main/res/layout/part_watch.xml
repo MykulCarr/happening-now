@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Watchlist panel -->
+<!-- Market panel: the watchlist or one of the site ticker's lists (Markets.kt).
+     Phone: the list's name heads it (a tap steps to the next list; the arrow
+     folds it) and rows are symbol, price, move. Tablet (wide layout): five
+     list buttons, column labels and a scrolling grid; Render.kt shows those. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/watch"
     android:layout_width="match_parent"
@@ -10,9 +13,7 @@
     android:paddingHorizontal="12dp"
     android:paddingVertical="8dp">
 
-    <!-- Header: tap to fold the list down to one line (and back), which
-         hands the space to the news panel. Folded, `watch_summary` shows
-         each symbol's move; open, it is empty. -->
+    <!-- Folded, `watch_summary` shows each symbol's move; open, it is empty. -->
     <LinearLayout
         android:id="@+id/watch_head"
         android:layout_width="match_parent"
@@ -22,13 +23,32 @@
         android:orientation="horizontal">
 
         <TextView
+            android:id="@+id/watch_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:letterSpacing="0.08"
+            android:minHeight="28dp"
+            android:gravity="center_vertical"
             android:text="WATCHLIST"
             android:textColor="@color/accent"
             android:textSize="11sp"
             android:textStyle="bold" />
+
+        <!-- Tablet: the five lists as buttons. -->
+        <LinearLayout
+            android:id="@+id/mk_chips"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView android:id="@+id/mk_0" style="@style/MarketChip" android:text="Watchlist" />
+            <TextView android:id="@+id/mk_1" style="@style/MarketChip" android:text="Trending" />
+            <TextView android:id="@+id/mk_2" style="@style/MarketChip" android:text="Most active" />
+            <TextView android:id="@+id/mk_3" style="@style/MarketChip" android:text="Gainers" />
+            <TextView android:id="@+id/mk_4" style="@style/MarketChip" android:text="Losers" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/watch_summary"
@@ -44,15 +64,59 @@
         <TextView
             android:id="@+id/watch_toggle"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:minWidth="32dp"
             android:paddingStart="8dp"
             android:textColor="@color/muted"
             android:textSize="14sp" />
     </LinearLayout>
 
+    <!-- Tablet: column labels over a heavier rule. -->
+    <LinearLayout
+        android:id="@+id/grid_head"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="3dp">
+
+            <TextView style="@style/GridLabel" android:layout_weight="1.1" android:text="SYMBOL" />
+            <TextView android:id="@+id/gh_name" style="@style/GridLabel" android:layout_weight="1.6" android:text="NAME" />
+            <TextView style="@style/GridLabel" android:layout_weight="1" android:gravity="end" android:text="PRICE" />
+            <TextView style="@style/GridLabel" android:layout_weight="0.9" android:gravity="end" android:text="CHANGE" />
+            <TextView style="@style/GridLabel" android:layout_weight="0.9" android:gravity="end" android:text="%" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="1.5dp"
+            android:background="@color/faint" />
+    </LinearLayout>
+
+    <!-- Phone rows, and the tablet's on Android 11 and older. -->
     <LinearLayout
         android:id="@+id/quotes"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical" />
+
+    <!-- Tablet, Android 12+: the grid scrolls when ten rows don't fit. -->
+    <ListView
+        android:id="@+id/quotes_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:fadingEdgeLength="14dp"
+        android:requiresFadingEdge="vertical"
+        android:scrollbars="none"
+        android:visibility="gone" />
 </LinearLayout>

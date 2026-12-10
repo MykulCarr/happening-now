@@ -29,7 +29,10 @@ class RefreshJob : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         thread {
-            try { refresh(this, full = params.extras.getInt("full") == 1) }
+            try {
+                if (params.extras.getInt("markets") == 1) refreshMarkets(this) // a list button was tapped
+                else refresh(this, full = params.extras.getInt("full") == 1)
+            }
             catch (e: Exception) { Log.w("HNWidget", "refresh failed", e) }
             Store.setStatus(this, null)
             Widgets.updateAll(this)
@@ -44,10 +47,10 @@ class RefreshJob : JobService() {
         private const val STALE_MS = 20 * 60 * 1000L
         private const val FAR_STALE_MS = 3 * 60 * 60 * 1000L
 
-        fun schedule(c: Context, full: Boolean = true) {
-            val extras = PersistableBundle().apply { putInt("full", if (full) 1 else 0) }
+        fun schedule(c: Context, full: Boolean = true, markets: Boolean = false) {
+            val extras = PersistableBundle().apply { putInt("full", if (full) 1 else 0); putInt("markets", if (markets) 1 else 0) }
             // Fixed ids: scheduling again replaces a pending job rather than queueing another.
-            val job = JobInfo.Builder(if (full) 1 else 2, ComponentName(c, RefreshJob::class.java))
+            val job = JobInfo.Builder(if (markets) 3 else if (full) 1 else 2, ComponentName(c, RefreshJob::class.java))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setExtras(extras)
                 .build()
@@ -71,6 +74,22 @@ class RefreshJob : JobService() {
                 order += (at - d + cats.size) % cats.size
             }
             return order.map { cats[it] }
+        }
+
+        /**
+         * The market lists on show beyond the watchlist: the panel's, and the
+         * ticker's when it shows market prices or news. Each fails on its own.
+         */
+        fun refreshMarkets(c: Context, force: Boolean = false) {
+            val wanted = mutableSetOf(Markets.selected(c).id)
+            val tickerMarkets = Store.flag(c, "ticker") && Store.tickerShows(c) != "news"
+            if (tickerMarkets) wanted += Markets.selected(c, "tickerList").id
+            for (id in wanted) if (force || Markets.isStale(c, id)) runCatching { Markets.refresh(c, id) }
+            if (tickerMarkets && Store.tickerShows(c) == "marketnews") runCatching {
+                val news = Markets.news(c, Markets.selected(c, "tickerList").id)
+                if (news.length() > 0) Store.updateCache(c) { it.put("tickerNews", news) }
+            }
+            Widgets.updateAll(c)
         }
 
         private fun refresh(c: Context, full: Boolean) {
@@ -100,6 +119,7 @@ class RefreshJob : JobService() {
                     if (quotes != null) cache.put("quotes", quotes)
                     cache.put("updatedAt", now)
                 }
+                refreshMarkets(c, force = true)
             }
             Widgets.updateAll(c)
 

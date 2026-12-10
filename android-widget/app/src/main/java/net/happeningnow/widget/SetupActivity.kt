@@ -60,7 +60,16 @@ class SetupActivity : Activity() {
                 Widgets.updateAll(this)
             }
         option("Open stories in my browser, not in the reader", "browserLinks")
-        option("News ticker on the 4×2 widget: show headlines one at a time, changing every 8 seconds", "ticker")
+        option("Ticker on the 4×2 widget: one item at a time, changing every 8 seconds", "ticker")
+        // What the ticker shows, as on the site's news ticker. Some home-screen
+        // apps (Smart Launcher) never turn its pages; the phone's own does.
+        column.choice("The ticker shows", listOf("news" to "Headlines from the news category on screen",
+            "prices" to "Market prices", "marketnews" to "Market news"), Store.tickerShows(this)) {
+            Store.setTickerShows(this, it); Widgets.updateAll(this); RefreshJob.schedule(this, full = false, markets = true)
+        }
+        column.choice("For market prices and news, use", Markets.KINDS.map { it.id to it.label }, Markets.selected(this, "tickerList").id) {
+            Markets.select(this, it, "tickerList"); Widgets.updateAll(this); RefreshJob.schedule(this, full = false, markets = true)
+        }
         option("Roomy headlines: each on its own tile, larger text, fewer at once", "roomy")
         option("Hide the watchlist", "hideWatch")
         option("See-through background", "clearBg")

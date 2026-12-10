@@ -52,10 +52,11 @@ object Fetch {
         // Seven hourly slots (now + six) and six days (today + five).
         val d = JSONObject(get(
             "https://api.open-meteo.com/v1/forecast?latitude=${cfg.getDouble("lat")}&longitude=${cfg.getDouble("lon")}" +
-                "&current=temperature_2m,weather_code,is_day" +
-                "&hourly=temperature_2m,weather_code,is_day&forecast_hours=7" +
-                "&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=6" +
-                "&temperature_unit=${cfg.optString("tempUnit", "fahrenheit")}&timezone=auto"))
+                "&current=temperature_2m,weather_code,is_day,apparent_temperature,wind_speed_10m,wind_direction_10m" +
+                "&hourly=temperature_2m,weather_code,is_day,precipitation_probability&forecast_hours=7" +
+                "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunset&forecast_days=6" +
+                "&temperature_unit=${cfg.optString("tempUnit", "fahrenheit")}" +
+                "&wind_speed_unit=${if (cfg.optString("tempUnit") == "celsius") "kmh" else "mph"}&timezone=auto"))
         val now = d.getJSONObject("current")
         val day = d.getJSONObject("daily")
         val out = JSONObject()
@@ -65,6 +66,12 @@ object Fetch {
             .put("at", System.currentTimeMillis())
             .put("hi", day.getJSONArray("temperature_2m_max").getDouble(0))
             .put("lo", day.getJSONArray("temperature_2m_min").getDouble(0))
+        // The tablet's detail row. Each is left out if Open-Meteo didn't send it.
+        if (now.has("apparent_temperature")) out.put("feels", now.getDouble("apparent_temperature"))
+        if (now.has("wind_speed_10m")) out.put("wind", now.getDouble("wind_speed_10m")).put("windDir", now.optDouble("wind_direction_10m"))
+            .put("windUnit", if (cfg.optString("tempUnit") == "celsius") "km/h" else "mph")
+        runCatching { out.put("rain", d.getJSONObject("hourly").getJSONArray("precipitation_probability").getInt(0)) } // this hour
+        runCatching { out.put("sunset", day.getJSONArray("sunset").getString(0).substring(11, 16)) } // "17:04", local
 
         // The forecast is a nicety: if its part of the answer is missing or
         // odd, the current conditions above still stand.
@@ -120,7 +127,8 @@ object Fetch {
         val quotes = JSONObject(get("$SITE/v1/stocks/quotes?symbols=${enc(list.joinToString(","))}")).getJSONObject("quotes")
         for (sym in list) {
             val q = quotes.optJSONObject(sym) ?: continue
-            if (q.has("price")) out.put(JSONObject().put("sym", sym).put("price", q.getDouble("price")).put("pct", q.optDouble("changePercent", 0.0)))
+            if (q.has("price")) out.put(JSONObject().put("sym", sym).put("price", q.getDouble("price"))
+                .put("chg", q.optDouble("change", 0.0)).put("pct", q.optDouble("changePercent", 0.0)))
         }
         return out
     }
@@ -130,14 +138,14 @@ object Fetch {
      * [{ source, title, url, t }]. Feeds are read in parallel; one that fails
      * is skipped. Empty if every feed failed.
      */
-    fun headlines(category: JSONObject): JSONArray {
+    fun headlines(category: JSONObject, perSource: Int = PER_SOURCE): JSONArray {
         val feeds = category.getJSONArray("feeds")
         val all = Collections.synchronizedList(mutableListOf<JSONObject>())
         (0 until feeds.length()).map { i ->
             thread {
                 try {
                     val feed = feeds.getJSONObject(i)
-                    all.addAll(parseFeed(get("$SITE/v1/rss/raw?url=${enc(feed.getString("rss"))}"), feed.optString("name")))
+                    all.addAll(parseFeed(get("$SITE/v1/rss/raw?url=${enc(feed.getString("rss"))}"), feed.optString("name"), perSource))
                 } catch (_: Exception) { /* a dead feed just contributes nothing */ }
             }
         }.forEach { it.join() }
@@ -166,7 +174,7 @@ object Fetch {
         return s.replace(Regex("\\s+"), " ").trim()
     }
 
-    private fun parseFeed(xml: String, source: String): List<JSONObject> =
+    private fun parseFeed(xml: String, source: String, perSource: Int): List<JSONObject> =
         // Every item, not the first few: some feeds aren't in date order. Taking
         // 8 before sorting showed the Guardian's world feed as one fresh story
         // and three from days before (2026-12-07). The site proxy sends at most 30.
@@ -178,7 +186,7 @@ object Fetch {
             val date = tag(block, "pubDate") ?: tag(block, "updated") ?: tag(block, "published") ?: tag(block, "dc:date")
             if (title.isEmpty() || !link.startsWith("http")) null
             else JSONObject().put("source", source).put("title", title).put("url", link).put("t", parseDate(date))
-        }.toList().sortedByDescending { it.getLong("t") }.take(PER_SOURCE)
+        }.toList().sortedByDescending { it.getLong("t") }.take(perSource)
 
     /** Feed dates come in two families (RFC 822 and ISO 8601); 0 when unreadable. */
     private fun parseDate(raw: String?): Long {

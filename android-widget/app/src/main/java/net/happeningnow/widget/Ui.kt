@@ -7,6 +7,8 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 
@@ -51,6 +53,20 @@ class Column(private val activity: Activity) {
             text = label; isChecked = checked; textSize = 15f; setTextColor(activity.getColor(R.color.text))
             minHeight = (48 * activity.resources.displayMetrics.density).toInt() // a finger-sized target
         }.addTo(into)
+
+    /** Pick one of several: (value, label) pairs; `onPick` gets the value. */
+    fun choice(label: String, options: List<Pair<String, String>>, selected: String, onPick: (String) -> Unit) {
+        note(label, 15f, R.color.text).setPadding(0, pad / 3, 0, 0)
+        val group = RadioGroup(activity).addTo(root)
+        options.forEachIndexed { i, (value, text) ->
+            group.addView(RadioButton(activity).apply {
+                id = 1000 + i; this.text = text; textSize = 15f; setTextColor(activity.getColor(R.color.text))
+                minHeight = (44 * activity.resources.displayMetrics.density).toInt()
+            })
+            if (value == selected) group.check(1000 + i)
+        }
+        group.setOnCheckedChangeListener { _, checked -> options.getOrNull(checked - 1000)?.let { onPick(it.first) } }
+    }
 
     /** An empty block to fill in later (search results, the topic list). */
     fun group() = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }.addTo(root)

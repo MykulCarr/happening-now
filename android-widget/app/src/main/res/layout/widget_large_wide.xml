@@ -27,7 +27,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="9"
+            android:layout_weight="1"
             android:orientation="vertical">
 
             <include
@@ -40,12 +40,6 @@
                 layout="@layout/part_weather_stacked"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
-
-            <include
-                layout="@layout/part_forecast"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
 
             <!-- Fills the rest of the column, so the panel reaches the bottom
                  like the news panel beside it. -->
@@ -62,7 +56,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="8dp"
-            android:layout_weight="11" />
+            android:layout_weight="1" />
     </LinearLayout>
 
     <include layout="@layout/part_footer" />

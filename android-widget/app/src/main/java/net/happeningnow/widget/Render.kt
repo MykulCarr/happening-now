@@ -5,9 +5,6 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import android.os.Build
 import android.provider.AlarmClock
 import android.util.SizeF
@@ -54,8 +51,10 @@ object Render {
     //   the left / right edge of the news panel switches category
     //   a headline              opens the article in the reader screen
     //                           (or the browser, if that option is on)
-    //   watchlist header        folds / unfolds the watchlist
-    //   a watchlist row         opens the Markets page
+    //   market panel's arrow    folds / unfolds it (phone)
+    //   its list name / buttons switches list: Watchlist, Trending, Most
+    //                           active, Gainers, Losers (MarketPanel.kt)
+    //   a market row            opens that symbol's quote card
     //   gear                    widget settings (the only way in)
     //   refresh arrow           refresh
     //   everything else         nothing, on purpose (see noop)
@@ -71,15 +70,6 @@ object Render {
     // The phone's own clock app: found by asking who shows alarms, then opened
     // the way its icon would open it (asking for the alarm screen directly
     // needs a permission; this does not).
-    // A watchlist row: that stock's price and 1D/1W/1M/1Y charts, the site's
-    // compact quote card (/widget?w=quote) shown in the reader screen, so Back
-    // returns to the home screen. Each symbol's link makes its own PendingIntent.
-    private fun openQuote(c: Context, sym: String): PendingIntent {
-        val url = "${Fetch.SITE}/widget?w=quote&s=${Uri.encode(sym)}"
-        return PendingIntent.getActivity(c, 0, Intent(c, ReaderActivity::class.java).setData(Uri.parse(url))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), FLAGS)
-    }
-
     private fun openClock(c: Context): PendingIntent {
         val clockApp = c.packageManager.resolveActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0)?.activityInfo?.packageName
         val intent = clockApp?.let { c.packageManager.getLaunchIntentForPackage(it) } ?: Intent(AlarmClock.ACTION_SHOW_ALARMS)
@@ -222,28 +212,38 @@ object Render {
 
         // Android 12+: scroll through the category's stories instead of one.
         val items = Store.news(c, category.optString("id"))?.optJSONArray("items")
-        // The ticker option: the newest ten, one at a time, instead of the list.
-        val ticker = Store.flag(c, "ticker") && items != null && items.length() > 1
+        // The ticker option: ten at a time, one by one, instead of the list.
+        // What it shows is the reader's pick, as on the site's news ticker:
+        // headlines (this category), market prices or market news for one list.
+        val shows = Store.tickerShows(c)
+        val cards = when (shows) {
+            "prices" -> MarketPanel.priceCards(c)
+            "marketnews" -> newsCards(c, Store.cache(c).optJSONArray("tickerNews"), Markets.selected(c, "tickerList").label.uppercase() + " NEWS")
+            else -> newsCards(c, items, category.optString("label").substringBefore(" · "))
+        }
+        val ticker = Store.flag(c, "ticker") && cards.size > 1
         val scroll = !ticker && Build.VERSION.SDK_INT >= 31 && items != null && items.length() > 1
         v.setViewVisibility(R.id.story, if (scroll || ticker) View.GONE else View.VISIBLE)
         v.setViewVisibility(R.id.story_list, if (scroll) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.ticker, if (ticker) View.VISIBLE else View.GONE)
         v.removeAllViews(R.id.ticker)
-        if (ticker) {
-            val count = minOf(items!!.length(), 10)
-            val label = category.optString("label").substringBefore(" · ")
-            for (k in 0 until count) {
-                val item = items.getJSONObject(k)
-                val row = RemoteViews(c.packageName, R.layout.row_ticker)
-                row.setTextViewText(R.id.meta, "$label · ${sourceAndAge(item)}")
-                row.setTextViewText(R.id.index, "${k + 1}/$count")
-                row.setTextViewText(R.id.title, item.optString("title"))
-                row.setOnClickPendingIntent(R.id.row, open(c, item.optString("url")))
-                v.addView(R.id.ticker, row)
-            }
-        }
+        if (ticker) cards.forEach { v.addView(R.id.ticker, it) }
         if (scroll) fillList(c, v, R.id.story_list, items!!, prefix = category.optString("label").substringBefore(" · ") + " · ")
         return v
+    }
+
+    /** Ticker cards for up to ten headlines: "LABEL · Source · 2h" over the title. */
+    private fun newsCards(c: Context, items: org.json.JSONArray?, label: String): List<RemoteViews> {
+        val count = minOf(items?.length() ?: 0, 10)
+        return (0 until count).map { k ->
+            val item = items!!.getJSONObject(k)
+            RemoteViews(c.packageName, R.layout.row_ticker).apply {
+                setTextViewText(R.id.meta, "$label · ${sourceAndAge(item)}")
+                setTextViewText(R.id.index, "${k + 1}/$count")
+                setTextViewText(R.id.title, item.optString("title"))
+                setOnClickPendingIntent(R.id.row, open(c, item.optString("url")))
+            }
+        }
     }
 
     /**
@@ -277,7 +277,12 @@ object Render {
         v.setOnClickPendingIntent(R.id.brand, open(c, "${Fetch.SITE}/"))
         // Wide (a tablet): room for the name beside a bigger logo.
         if (wide) {
-            v.setViewVisibility(R.id.brand_name, View.VISIBLE)
+            val px = { dp: Float -> (dp * c.resources.displayMetrics.density).toInt() }
+            // Time and date in from the ends, and the name beside the logo, where
+            // there is room for them (a tablet; a small wide widget has neither).
+            val ends = if (width >= 900) 40f else 16f
+            v.setViewPadding(R.id.clock, px(ends), 0, px(ends), px(6f))
+            v.setViewVisibility(R.id.brand_name, if (width >= 700) View.VISIBLE else View.GONE)
             if (Build.VERSION.SDK_INT >= 31) {
                 v.setViewLayoutWidth(R.id.brand_logo, 52f, TypedValue.COMPLEX_UNIT_DIP)
                 v.setViewLayoutHeight(R.id.brand_logo, 52f, TypedValue.COMPLEX_UNIT_DIP)
@@ -291,9 +296,18 @@ object Render {
         val hours = forecast?.optJSONArray("hours")
         val days = forecast?.optJSONArray("days")
         val canForecast = hours != null && hours.length() > 0
-        // Wide, the left column has the room, so the forecast is always open
-        // (folded, it left most of a tablet's widget empty).
-        val forecastOpen = canForecast && (wide || Store.flag(c, "forecastOpen"))
+        // Wide, the left column has the room: details, an hourly line and day
+        // bars, drawn as one picture (Charts.kt) to fit the column exactly
+        // (root padding 20dp, the gap 8dp, the panel's own padding 24dp).
+        val forecastOpen = canForecast && !wide && Store.flag(c, "forecastOpen")
+        // A short widget gets fewer bands: all three from 560dp tall, details
+        // and hours from 420dp, none below (the markets need the room).
+        val bands = when { !wide || forecast == null || !canForecast -> 0; height >= 560 -> 3; height >= 420 -> 2; else -> 0 }
+        v.setViewVisibility(R.id.wx_chart, if (bands > 0) View.VISIBLE else View.GONE)
+        if (bands > 0) {
+            v.setImageViewBitmap(R.id.wx_chart, Charts.weather(c, forecast!!, (width - 28) / 2 - 24, bands))
+            if (Build.VERSION.SDK_INT >= 31) v.setViewLayoutHeight(R.id.wx_chart, Charts.heightDp(bands).toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+        }
         v.setViewVisibility(R.id.wx_toggle, if (canForecast && !wide) View.VISIBLE else View.GONE)
         v.setTextViewText(R.id.wx_toggle, if (forecastOpen) "▴" else "▾")
         v.setOnClickPendingIntent(R.id.wx_toggle, action(c, ACTION_FORECAST))
@@ -340,16 +354,15 @@ object Render {
         for (id in intArrayOf(R.id.prev, R.id.cat_m1, R.id.cat_m2, R.id.edge_prev)) v.setOnClickPendingIntent(id, action(c, ACTION_PREV))
         for (id in intArrayOf(R.id.next, R.id.cat_p1, R.id.cat_p2, R.id.edge_next)) v.setOnClickPendingIntent(id, action(c, ACTION_NEXT))
 
-        // How many rows fit depends on how tall the widget was dragged.
-        val quotes = cache.optJSONArray("quotes")
-        // How many watchlist rows the height allows; none shown while it is folded.
-        // Wide: what the left column has left after the clock and footer
-        // (~100dp), the stacked weather (~95dp), the forecast and the
-        // watchlist header with its padding (~60dp), at about 24dp a row.
-        val roomForQuotes = if (wide) maxOf(0, (height - 255 - (if (forecastOpen) 160 else 0)) / 24)
+        // How many market rows the height allows. Phone: by height, none while
+        // folded. Wide (only where the grid can't scroll, Android 11 and older):
+        // what the column has left after the clock and footer (~100dp), the
+        // weather with its picture (~300dp) and the panel's header (~80dp).
+        val marketRows = (Markets.rows(c, Markets.selected(c).id)?.length() ?: 0).coerceAtLeast(1) // 1: its "loading" line
+        val roomForQuotes = if (wide) maxOf(0, (height - 280 - (if (bands > 0) Charts.heightDp(bands) else 0)) / 27)
             else when { height == 0 || height >= 520 -> 5; height >= 400 -> 3; else -> 0 }
-        val fitRows = if (Store.flag(c, "hideWatch")) 0 else minOf(quotes?.length() ?: 0, roomForQuotes)
-        val collapsed = !wide && Store.watchCollapsed(c) // wide: never folded, for the same reason
+        val fitRows = if (Store.flag(c, "hideWatch")) 0 else minOf(marketRows, roomForQuotes)
+        val collapsed = !wide && Store.watchCollapsed(c) // wide: never folded
         val quoteRows = if (collapsed) 0 else fitRows
         // Everything that isn't a headline (clock, weather, switcher, footer,
         // padding) is about 250dp, plus the watchlist; a two-line headline
@@ -385,43 +398,7 @@ object Render {
             v.addView(R.id.headlines, row)
         }
 
-        // Watchlist
-        v.removeAllViews(R.id.quotes)
-        v.setViewVisibility(R.id.watch, if (fitRows > 0) View.VISIBLE else View.GONE)
-        v.setViewVisibility(R.id.quotes, if (collapsed) View.GONE else View.VISIBLE)
-        v.setTextViewText(R.id.watch_toggle, if (collapsed) "▸" else "▾")
-        v.setViewVisibility(R.id.watch_toggle, if (wide) View.GONE else View.VISIBLE)
-        v.setContentDescription(R.id.watch_head, if (collapsed) "Watchlist, folded. Tap to open." else "Watchlist. Tap to fold.")
-        v.setOnClickPendingIntent(R.id.watch_head, action(c, ACTION_WATCH))
-        // Folded, the header line carries each symbol's move in its colour.
-        val summary = SpannableStringBuilder()
-        if (collapsed) for (k in 0 until (quotes?.length() ?: 0)) {
-            val q = quotes!!.getJSONObject(k)
-            val pct = q.optDouble("pct")
-            val flat = Math.abs(pct) < 0.005
-            if (k > 0) summary.append("    ")
-            summary.append(q.optString("sym")).append(" ")
-            val from = summary.length
-            summary.append((if (flat) "" else if (pct > 0) "▲" else "▼") + String.format(Locale.US, "%.2f%%", Math.abs(pct)))
-            summary.setSpan(ForegroundColorSpan(c.getColor(if (flat) R.color.muted else if (pct > 0) R.color.up else R.color.down)),
-                from, summary.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        v.setTextViewText(R.id.watch_summary, summary)
-        for (k in 0 until quoteRows) {
-            val q = quotes!!.getJSONObject(k)
-            val pct = q.optDouble("pct")
-            val flat = Math.abs(pct) < 0.005
-            val row = RemoteViews(c.packageName, R.layout.row_quote)
-            row.setTextViewText(R.id.sym, q.optString("sym"))
-            // The wide layout's narrow column drops the cents from five-figure prices.
-            val price = q.optDouble("price")
-            row.setTextViewText(R.id.price, String.format(Locale.US, if (wide && price >= 10000) "%,.0f" else "%,.2f", price))
-            row.setTextViewText(R.id.move, (if (flat) "" else if (pct > 0) "▲ " else "▼ ") + String.format(Locale.US, "%.2f%%", Math.abs(pct)))
-            row.setTextColor(R.id.move, c.getColor(if (flat) R.color.muted else if (pct > 0) R.color.up else R.color.down))
-            row.setOnClickPendingIntent(R.id.row, openQuote(c, q.optString("sym")))
-            v.addView(R.id.quotes, row)
-        }
-        v.setOnClickPendingIntent(R.id.quotes, open(c, "${Fetch.SITE}/markets")) // the rows; the header folds
+        MarketPanel.fill(c, v, wide, phoneRows = fitRows, wideRows = roomForQuotes, collapsed = collapsed)
 
         // Footer
         val updatedAt = cache.optLong("updatedAt")

@@ -46,6 +46,12 @@ abstract class BaseWidget : AppWidgetProvider() {
                 Store.setFlag(c, "forecastOpen", !Store.flag(c, "forecastOpen")) // fold or unfold the forecast
                 Widgets.updateAll(c)
             }
+            ACTION_LIST, ACTION_LIST_NEXT -> {
+                // Switch market list: show what is cached at once, fetch if it is old.
+                if (intent.action == ACTION_LIST) Markets.select(c, intent.getStringExtra("list").orEmpty()) else Markets.step(c)
+                Widgets.updateAll(c)
+                if (Markets.isStale(c, Markets.selected(c).id)) RefreshJob.schedule(c, full = false, markets = true)
+            }
             ACTION_WATCH -> {
                 Store.toggleWatch(c) // fold or unfold the watchlist
                 Widgets.updateAll(c)

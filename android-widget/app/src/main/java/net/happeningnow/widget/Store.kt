@@ -69,6 +69,15 @@ object Store {
         prefs(c).edit().putBoolean("watchCollapsed", !watchCollapsed(c)).commit()
     }
 
+    // ---- the 4x2 ticker's content ------------------------------------------------
+    // "news" (the category's headlines), "prices" or "marketnews"; the market
+    // list it uses is Markets.selected(c, "tickerList").
+    fun tickerShows(c: Context) = prefs(c).getString("tickerShows", "news")!!
+
+    fun setTickerShows(c: Context, what: String) {
+        prefs(c).edit().putString("tickerShows", what).commit()
+    }
+
     // ---- on/off switches -------------------------------------------------------
     // forecastOpen (the weather panel's arrow) and the Options on the main
     // screen: hideWatch, clearBg, hourly, saveData. All default to off.

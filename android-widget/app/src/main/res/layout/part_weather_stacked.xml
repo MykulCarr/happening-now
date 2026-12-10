@@ -85,4 +85,15 @@
             android:textSize="13sp" />
 
 </LinearLayout>
+    <!-- Feels like, wind, rain, sunset; the next six hours as a line; five
+         days as high-low bars. One picture drawn by Charts.kt (a widget
+         can't draw lines itself), sized to this column by Render.kt. -->
+    <ImageView
+        android:id="@+id/wx_chart"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_marginTop="6dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:visibility="gone" />
 </LinearLayout>
