@@ -370,19 +370,23 @@
     criticalNewsBar.innerHTML = `<span class="criticalTickerEmpty">Loading headlines...</span>`;
 
     try {
-      const feeds = await window.App.getTopFeedsForScope(currentScope, getGeoForScope);
+      // Settings > News > Ticker: news follows the tab below; markets shows
+      // the watchlist and trending stocks whatever tab is open.
+      const markets = window.App.cfg?.newsTickerContent === "markets";
+      const feeds = markets
+        ? await window.App.getMarketTickerFeeds()
+        : await window.App.getTopFeedsForScope(currentScope, getGeoForScope);
       if (myGen !== criticalTickerGen) return;
 
-      const allItems = [];
-      await Promise.all(feeds.map(async (feed) => {
-        const items = await fetchNewsItems(feed.rss, 12, !force);
-        // Drop this feed's items if a newer render started while we waited.
-        // (No abort signal on fetchNewsItems, so the network call still
-        // runs to completion — we just refuse to consume its output.)
-        if (myGen !== criticalTickerGen) return;
-        allItems.push(...normalizeTickerItems(items, feed.scope, feed.label));
-      }));
+      // Two market feeds share the 16 slots, so neither crowds the other out.
+      const perFeed = markets ? 8 : 12;
+      // Kept in feed order (watchlist before trending), not arrival order.
+      // A newer render may start while we wait; the generation check below
+      // throws this one's results away (fetchNewsItems can't be aborted).
+      const perFeedItems = await Promise.all(feeds.map(async (feed) =>
+        normalizeTickerItems(await fetchNewsItems(feed.rss, perFeed, !force), feed.scope, feed.label)));
       if (myGen !== criticalTickerGen) return;
+      const allItems = perFeedItems.flat();
 
       const prioritized = dedupeTickerItems(allItems).slice(0, 16);
 

@@ -6,9 +6,11 @@ write freely.
 
 updated: 2026-12-09
 health: ok
-next: trim the three files over 1,500 lines (styles.css, weather.js, settings.css) when next touched; check-file-sizes.mjs runs monthly
+next: trim the three files over 1,500 lines (styles.css, weather.js, settings.css) when next touched; check-file-sizes.mjs runs monthly (passes today)
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
+
+2026-12-09 (wrap): the news ticker can show market headlines instead of news (Settings > News > Ticker: News / Markets): your watchlist's Yahoo headlines plus Yahoo's ten trending tickers, all through /v1/rss/raw. File-size check run: passes.
 
 2026-12-09 (end): to-do list cleared. Dropped Patch Jacksonville (empty), Richmond and Norfolk (stale). Phone page head no longer overlaps at text size Larger. Deploys now stamp page assets with the build id so old and new files cannot mix. styles.css split (top bar rules to topbar.css, 5,683 -> 4,573 lines; css-compare: no differences on 12 pages x 9 states) and common.js split (location to common-location.js, news-source catalog to common-sources.js; 2,176 -> 1,495 lines).
 

@@ -65,3 +65,18 @@ html:has(#newsGrid) body { touch-action: pan-y pinch-zoom; }
   }
   .tickerScopeBar::-webkit-scrollbar { display: none; }
 }
+
+/* The ticker's market mode (Settings > News > Ticker). Here, not in
+   styles.css, because only the news page has the ticker. */
+.criticalNewsBar .criticalBadge.watchlist {
+  color: #cffafe;
+  background: rgba(8, 145, 178, .22);
+  border-color: rgba(8, 145, 178, .48);
+}
+.criticalNewsBar .criticalBadge.trending {
+  color: #fce7f3;
+  background: rgba(219, 39, 119, .22);
+  border-color: rgba(219, 39, 119, .48);
+}
+[data-tone="light"] .criticalNewsBar .criticalBadge.watchlist { color: #0e7490; background: rgba(8, 145, 178, .10); }
+[data-tone="light"] .criticalNewsBar .criticalBadge.trending { color: #be185d; background: rgba(219, 39, 119, .10); }

@@ -55,6 +55,30 @@
     return NATIONAL;
   }
 
+  // The ticker's market mode (cfg.newsTickerContent === "markets"): Yahoo's
+  // headline feed for the reader's watchlist, and the same feed for Yahoo's
+  // ten trending tickers (what people are watching right now). One Yahoo feed
+  // takes many symbols, so this is two feeds and one small JSON call.
+  const YAHOO_HEADLINES = "https://feeds.finance.yahoo.com/rss/2.0/headline?region=US&lang=en-US&s=";
+  const YAHOO_TRENDING = "https://query1.finance.yahoo.com/v1/finance/trending/US?count=10";
+  // "NASDAQ:AAPL" -> "AAPL"; mutual funds (5+ letters ending in X) have no
+  // headlines worth showing, the same rule the Markets page's news card uses.
+  const bareSymbol = (s) => String(s || "").split(":").pop().trim().toUpperCase();
+  const isFundLike = (s) => s.length >= 5 && s.endsWith("X");
+
+  async function getMarketTickerFeeds() {
+    const feeds = [];
+    const watch = [...new Set((App.cfg?.stocks || []).map((s) => bareSymbol(s?.symbol)))]
+      .filter((s) => s && !isFundLike(s)).slice(0, 10);
+    if (watch.length) feeds.push({ rss: YAHOO_HEADLINES + watch.map(encodeURIComponent).join(","), name: "Your watchlist", scope: "watchlist", label: "WATCHLIST" });
+    try {
+      const res = await fetch(App.RSS_PROXY_BASE + encodeURIComponent(YAHOO_TRENDING));
+      const trending = res.ok ? ((await res.json())?.finance?.result?.[0]?.quotes || []).map((q) => bareSymbol(q?.symbol)).filter(Boolean) : [];
+      if (trending.length) feeds.push({ rss: YAHOO_HEADLINES + trending.map(encodeURIComponent).join(","), name: "Trending", scope: "trending", label: "TRENDING" });
+    } catch { /* the watchlist feed alone still fills the ticker */ }
+    return feeds;
+  }
+
   // The news page's own tabs, in its order: the four geographic ones, then
   // whichever topics the reader switched on. [{ id, label }]
   async function getNewsCategories() {
@@ -111,5 +135,6 @@
 
   App.getTopFeedsForScope = getTopFeedsForScope;
   App.getCategorySources = getCategorySources;
+  App.getMarketTickerFeeds = getMarketTickerFeeds;
   App.getNewsCategories = getNewsCategories;
 })();
