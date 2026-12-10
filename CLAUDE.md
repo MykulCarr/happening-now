@@ -1076,7 +1076,8 @@ would hide the drift the dashboard is there to catch.
 
 Steps only Mike can do (sign-ins, Search Console checks, decisions) live in
 `YOUR-TURN.md`, which is git-ignored. Add a line whenever you need him; cross
-one off (`[x]`) only after checking it's really done, not on his word alone.
+one off (`[x]`) once it's done: check it yourself when you can (a file, a URL,
+a log line); when you can't, his saying it's done is the check.
 Project work stays in `TODO.md`.
 
 ## Dashboard sync
