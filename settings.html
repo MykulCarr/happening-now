@@ -454,7 +454,7 @@
             <span class="collapsibleHeaderMain">News Ticker</span>
           </h2>
           <div class="collapsibleBody">
-            <div class="settingRow">
+            <div class="settingRow" id="tickerShowsRow">
               <div>
                 <div class="settingLabel">Ticker Shows</div>
                 <div class="settingHint">News follows the tab you're on. Markets shows headlines about your watchlist and the ten stocks trending on Yahoo Finance</div>
@@ -464,7 +464,7 @@
                 <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="markets">Markets</button>
               </div>
             </div>
-            <div class="settingRow">
+            <div class="settingRow" data-ticker-news-only>
               <div>
                 <div class="settingLabel">Default Ticker Content</div>
                 <div class="settingHint">Sets what headlines the news ticker shows by default</div>
@@ -480,7 +480,7 @@
                   data-field="newsTickerScope">International</button>
               </div>
             </div>
-            <div class="hint hintMt10">Local and Regional need your location, set under Weather &gt; Location.</div>
+            <div class="hint hintMt10" data-ticker-news-only>Local and Regional need your location, set under Weather &gt; Location.</div>
           </div>
         </div>
 
