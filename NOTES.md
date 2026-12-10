@@ -1,5 +1,12 @@
 # Notes
 
+## 2026-12-10 — Alert icons, no shake between pages, widget app 1.11 built
+
+- Alert page icons live (breaking news, severe weather, S&P 500 ±3%; admin breaking switch). Phone page-title icons live.
+- #ltwba fixed and live: look.js sets the look before first paint, top bar holds its size, 150ms cross-fade. Visual Effects "Reduced" now really reduces.
+- Widget app 1.11 (settings redesign from the approved mock-up, #zvdbt; bluebird icon, #biasr): Town / News / Watchlist screens, use my location, watchlist search, and "Keep in step with the site" reading the encrypted sync copy with the sync code (read-only; Worker allows the app's UA for `get` only). Tested on the emulator against a local Worker. Privacy policy, /android, About updated in the same commit (c257229).
+- On beta only. Next: run scripts/release-widget.ps1 (1.11), commit the APK, deploy-prod (site + Worker together, since About names 1.11), then install on the Pixel. Re-check Claude Code and deploy tools first, as Mike asked.
+
 ## 2026-12-10 — Product Hunt art, NYC weather default, one logo lockup
 
 - Product Hunt art in docs/sharing/product-hunt/ (240px thumbnail, five 1270x760 gallery images from the live site), made by docs/sharing/tools/product-hunt.js; on the admin Sharing kit under Posts. Re-take before launch.
