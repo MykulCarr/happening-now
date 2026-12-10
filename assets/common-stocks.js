@@ -491,7 +491,38 @@
     return Object.keys(out).length ? out : null;
   }
 
+  // Five days of 30-minute closes for many symbols at once: Yahoo's spark
+  // endpoint takes up to 20 per call (21 answers 400, see markets.js), so a
+  // full watchlist costs one request instead of up to two per stock. Works
+  // for stocks, funds, futures (GC=F) and crypto alike. Each symbol is cached
+  // like fetchStockCandles; anything missing is left to that per-symbol path.
+  async function fetchSparkCandles(symbols){
+    const out = {};
+    const todo = [];
+    for(const s of new Set(symbols.map((x) => String(x || "").trim().toUpperCase()).filter(Boolean))){
+      const hit = getCached(`spark5d:${s}`);
+      if(hit) out[s] = hit; else todo.push(s);
+    }
+    const batches = [];
+    for(let i = 0; i < todo.length; i += 20) batches.push(todo.slice(i, i + 20));
+    await Promise.all(batches.map(async (batch) => {
+      const target = `https://query1.finance.yahoo.com/v7/finance/spark?range=5d&interval=30m&symbols=${batch.map(encodeURIComponent).join(",")}`;
+      const res = await fetch(`${RSS_PROXY_BASE}${encodeURIComponent(target)}`, { cache: "no-store" }).catch(() => null);
+      if(!res?.ok) return;
+      for(const r of (await res.json().catch(() => null))?.spark?.result || []){
+        const closes = r?.response?.[0]?.indicators?.quote?.[0]?.close;
+        const points = Array.isArray(closes) ? closes.map(Number).filter((v) => Number.isFinite(v) && v > 0) : [];
+        if(points.length < 2) continue;
+        const sym = String(r.symbol).toUpperCase();
+        out[sym] = points;
+        setCached(`spark5d:${sym}`, points);
+      }
+    }));
+    return out;
+  }
+
   Object.assign(App, {
+    fetchSparkCandles,
     fetchStockPrice,
     fetchStockCandles,
     fetchStockGainers,

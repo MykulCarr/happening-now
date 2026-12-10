@@ -943,12 +943,16 @@
     try {
       // Batch-fetch all watchlist prices in one Yahoo Finance v7 request
       const baseSymbols = sorted.map(s => s.symbol.includes(":") ? s.symbol.split(":")[1] : s.symbol);
-      const batchPrices = await fetchYahooBatchQuotes(baseSymbols).catch(() => null);
+      // Prices and charts each come as one batch; per-stock calls only fill gaps.
+      const [batchPrices, batchCandles] = await Promise.all([
+        fetchYahooBatchQuotes(baseSymbols).catch(() => null),
+        window.App.fetchSparkCandles(baseSymbols).catch(() => ({})),
+      ]);
 
       const pricePromises = sorted.map(async (stock) => {
         const baseSymbol = stock.symbol.includes(":") ? stock.symbol.split(":")[1] : stock.symbol;
         let price = batchPrices?.[baseSymbol] || null;
-        let candles = null;
+        let candles = batchCandles[baseSymbol.toUpperCase()] || null;
         let candleError = null;
 
         if(!price){
@@ -959,7 +963,7 @@
           }
         }
 
-        if(price){
+        if(price && !candles){
           try{
             const candleResult = await fetchStockCandles(stock.symbol, {
               resolution: WATCHLIST_CANDLE_RESOLUTION,
