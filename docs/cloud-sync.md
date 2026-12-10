@@ -156,10 +156,31 @@ with the Worker; without the table it answers 503 and nothing calls it.
   (not sent), reset then restore, reset then keep, stop, delete, deleted
   elsewhere, server unreachable then recovered, unknown code, malformed code.
 
+## The Android widget app reads it (2026-12-10)
+
+Widget app 1.11 can "keep in step with the site": the reader types the same
+sync code into the app, and each refresh it posts `{op:"get", id, auth,
+since}` like a browser and decrypts with the same HKDF/AES-GCM recipe
+(`android-widget/.../Follow.kt`). For it, the sealed JSON grew one field:
+`{ v: 1, cfg, widget }`, where `widget` is exactly what "Send to phone
+widget" sends (`App.widgetLink.settings()`). The app uses `widget` only and
+never sees a use for `cfg`.
+
+- **The app can only read.** A browser always sends `Origin`; the app sends
+  none and names itself in its User-Agent (`happening-now-widget/`). The
+  Worker lets that through for `get` only and answers 403 to `put`/`delete`,
+  and refuses any other origin-less caller. `auth` still gates the read.
+  The UA is not a secret and doesn't need to be: someone faking it gains a
+  read of a copy they already hold the code to.
+- **Older copies upgrade themselves.** `wv: 1` in the browser's own sync
+  prefs (never on the server) records that its last save held `widget`. A
+  browser that catches up without it pushes once, so the app has something
+  to read without the reader saving anything.
+- `npm run test:sync` covers the app's read, its refused write and delete,
+  a wrong auth, and the app UA with a foreign origin.
+
 ## Not done
 
 - Not run in real Firefox or Safari, on a real phone, or across two real
   devices: the tests used two Chrome profiles on one machine.
-- The Android widget does not use sync; it still takes settings from the site
-  through its own link.
 - No merge: two devices changed while both offline keep whichever saves last.

@@ -87,6 +87,24 @@ object Store {
         prefs(c).edit().putBoolean(key, on).commit()
     }
 
+    // ---- following the site's sync code (Follow.kt) ------------------------------
+    // The code sits in this app's private storage, like the rest of these
+    // settings; Android keeps other apps out of it, and allowBackup is off.
+    fun followCode(c: Context) = prefs(c).getString("followCode", null)
+    fun followRev(c: Context) = prefs(c).getInt("followRev", 0)
+    fun followAt(c: Context) = prefs(c).getLong("followAt", 0)
+
+    fun setFollowed(c: Context, code: String, rev: Int) {
+        prefs(c).edit().putString("followCode", code).putInt("followRev", rev).putLong("followAt", System.currentTimeMillis()).commit()
+    }
+
+    fun stopFollowing(c: Context) {
+        prefs(c).edit().remove("followCode").remove("followRev").remove("followAt").commit()
+    }
+
+    /** When the settings last came from the site, by link or by sync code. */
+    fun copiedAt(c: Context) = prefs(c).getLong("copiedAt", 0)
+
     fun isSetUp(c: Context) = prefs(c).contains("config")
 
     fun config(c: Context) = JSONObject(prefs(c).getString("config", null) ?: DEFAULT_CONFIG)
@@ -126,7 +144,7 @@ object Store {
         }
 
         val out = JSONObject().put("cats", cats).put("symbols", symbols)
-            .put("source", if (raw.optString("source") == "app") "app" else "site")
+            .put("source", raw.optString("source").takeIf { it == "app" || it == "follow" } ?: "site")
             .put("place", text(raw, "place")).put("cat", text(raw, "cat"))
             .put("tempUnit", if (raw.optString("tempUnit") == "celsius") "celsius" else "fahrenheit")
         val lat = raw.optDouble("lat"); val lon = raw.optDouble("lon")
@@ -138,7 +156,21 @@ object Store {
     fun saveConfig(c: Context, config: JSONObject) {
         val cats = config.getJSONArray("cats")
         val start = (0 until cats.length()).firstOrNull { cats.getJSONObject(it).optString("id") == config.optString("cat") } ?: 0
-        prefs(c).edit().putString("config", config.toString()).remove("cache").putInt("cat", start).commit()
+        val edit = prefs(c).edit().putString("config", config.toString()).remove("cache").putInt("cat", start)
+        if (config.optString("source") != "app") edit.putLong("copiedAt", System.currentTimeMillis())
+        edit.commit()
+    }
+
+    /**
+     * A change made on the app's own screens (news categories, watchlist,
+     * units): keeps the cached data and the category on screen, since most of
+     * it still holds. A new town uses saveConfig, as its weather does not.
+     */
+    fun updateConfig(c: Context, config: JSONObject) {
+        val showing = currentCategory(c).optString("id")
+        val cats = config.getJSONArray("cats")
+        val at = (0 until cats.length()).firstOrNull { cats.getJSONObject(it).optString("id") == showing } ?: 0
+        prefs(c).edit().putString("config", config.toString()).putInt("cat", at).commit()
     }
 
     fun cache(c: Context) = JSONObject(prefs(c).getString("cache", "{}")!!)

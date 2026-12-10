@@ -91,10 +91,15 @@
   const toBase64 = (bytes) => { let s = ""; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(s); };
   const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 
+  // `widget` is the same settings in the shape the Android widget app uses
+  // (widget-link.js builds it, as for "Send to phone widget"), so an app that
+  // follows this sync code needs none of the site's picking logic. Pages
+  // without widget-link.js (About) send none, and the app keeps what it had.
   async function seal(k, cfg) {
+    const widget = await App.widgetLink?.settings?.().catch(() => null) || undefined;
     const iv = crypto.getRandomValues(new Uint8Array(12)); // a fresh one every save, as AES-GCM requires
-    const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k.key, new TextEncoder().encode(JSON.stringify({ v: 1, cfg })));
-    return { iv: toBase64(iv), data: toBase64(new Uint8Array(sealed)) };
+    const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k.key, new TextEncoder().encode(JSON.stringify({ v: 1, cfg, widget })));
+    return { iv: toBase64(iv), data: toBase64(new Uint8Array(sealed)), widget: !!widget };
   }
   async function unseal(k, iv, data) {
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(iv) }, k.key, fromBase64(data));
@@ -124,8 +129,10 @@
     const s = read();
     if (!s.code || s.paused) return;
     const k = await keys(s.code);
-    const r = await call({ op: "put", id: k.id, auth: k.auth, ...(await seal(k, lasting(App.cfg))) });
-    if (r.status === 200) patch({ rev: r.rev, sig: fingerprint(App.cfg), at: Date.now(), sentAt: Date.now(), dirty: false, error: "" });
+    const { widget, ...sealed } = await seal(k, lasting(App.cfg));
+    const r = await call({ op: "put", id: k.id, auth: k.auth, ...sealed });
+    // wv: the synced copy carries the widget app's settings too (see seal).
+    if (r.status === 200) patch({ rev: r.rev, sig: fingerprint(App.cfg), at: Date.now(), sentAt: Date.now(), dirty: false, error: "", ...(widget ? { wv: 1 } : {}) });
     else patch({ dirty: true, error: r.error || "Couldn't reach the sync service." });
   }
 
@@ -159,6 +166,9 @@
     try {
       if (s.dirty) await push(); // edits made while offline win
       else if ((await pull()) === "applied") return location.reload();
+      // A copy saved before 2026-12-10 has no widget settings for the app to
+      // follow: send one fresh copy, once, after making sure ours is newest.
+      else if (!s.wv && App.widgetLink?.settings) await push();
     } catch { patch({ error: "Couldn't sync just now." }); }
     render();
   }

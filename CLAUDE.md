@@ -116,7 +116,11 @@ runbook and an ops monitoring checklist in `docs/`. Treat changes accordingly.
   and gets its settings from the Today page's "Send to phone widget" button,
   which only appears with `?send=hnwidget|hnwidgetdebug` (the app adds it).
   That link carries lat/lon to an app on the same phone, never to a server.
-  `docs/android-widget-mockup/` is the design it was built from
+  `docs/android-widget-mockup/` is the design it was built from. Since 1.11
+  (2026-12-10, from the approved "Widget app settings" mock-up) its main
+  screen opens Town / News / Watchlist screens of their own, and "Keep in
+  step with the site" reads the reader's encrypted sync copy with their
+  sync code (`Follow.kt`), **read-only**: see `docs/cloud-sync.md`
 - `android.html` (`/android`) — the widget app's download page. The signed APK
   and `version.json` live in `assets/widget-app/`, written there by
   `scripts/release-widget.ps1` and committed on purpose (a deploy from a fresh
@@ -420,7 +424,10 @@ only AES ciphertext plus an id derived from the sync code, a counter and the
 first/last saved dates — never the code, IP, User-Agent or time of day.
 Unused copies go after 180 days. `privacy.html` "Syncing Your Settings"
 describes exactly this; same rule — if the payload grows, the policy changes
-in the same commit.
+in the same commit. Since 2026-12-10 the sealed copy also holds `widget` (what "Send to
+phone widget" sends), and the Android app may `get` it: the Worker lets an
+origin-less request through only with the app's User-Agent and only for
+`get`. Don't widen that to writes.
 
 **Anonymous usage counts — now site-analytics (switched 2026-10-25).** Every
 public page loads `https://analytics.happening-now.net/analytics.js` with

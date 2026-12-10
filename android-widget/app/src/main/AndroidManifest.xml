@@ -4,6 +4,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Needed to ask the job scheduler to wait for a network connection. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Town › "Use my location" only, asked when tapped: approximate is
+         enough to name a town. Never used in the background. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <!-- Lets Site.kt see which apps can open a web link, so it can pick the
          installed Happening Now app over the default browser. -->
@@ -25,7 +28,7 @@
         android:label="@string/app_name"
         android:theme="@style/AppTheme">
 
-        <!-- The only screen. It also receives the settings link the Today
+        <!-- The main settings screen. It also receives the settings link the Today
              page sends back (the scheme differs for the beta build).
              noHistory: it closes the moment you leave it. Left open in the
              background, it was what Back landed on after reading an article. -->
@@ -46,8 +49,12 @@
             </intent-filter>
         </activity>
 
-        <!-- "Set up here": town, topics and watchlist chosen in the app. -->
-        <activity android:name=".ManualSetupActivity" android:exported="false" />
+        <!-- Opened from the main screen: town, news, watchlist, and
+             following the site by sync code. -->
+        <activity android:name=".TownActivity" android:exported="false" />
+        <activity android:name=".NewsActivity" android:exported="false" />
+        <activity android:name=".WatchlistActivity" android:exported="false" />
+        <activity android:name=".FollowActivity" android:exported="false" />
 
         <!-- Reads a tapped story. Its own task, so closing it returns to the
              home screen and not to the setup screen. Rotation is handled in

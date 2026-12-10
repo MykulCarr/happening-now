@@ -66,15 +66,21 @@ export function parseSync(text) {
 }
 
 // `allowedOrigins` comes from index.js's ALLOWED_ORIGINS parsing. A browser
-// always sends Origin on a POST, so a missing one means a script.
+// always sends Origin on a POST, so a missing one means a script. The one
+// script let in is the Android widget app (it names itself in its
+// User-Agent), and only to read: it follows the site's settings with the
+// reader's sync code (2026-12-10). The code's auth still gates every read;
+// the origin rule only keeps other scripts from writing.
 export async function handleSync(request, env, allowedOrigins, respond) {
   if (request.method !== "POST") return respond({ ok: false, error: "POST only" }, 405);
   const origin = String(request.headers.get("Origin") || "").replace(/\/+$/, "");
-  if (!origin || !allowedOrigins.includes(origin)) return respond({ ok: false, error: "Forbidden" }, 403);
+  const fromApp = !origin && /^happening-now-widget\//.test(String(request.headers.get("User-Agent") || ""));
+  if (!fromApp && (!origin || !allowedOrigins.includes(origin))) return respond({ ok: false, error: "Forbidden" }, 403);
   if (!env.HN_REPORTS) return respond({ ok: false, error: "Sync unavailable" }, 503);
 
   const req = parseSync(await request.text());
   if (!req) return respond({ ok: false, error: "Invalid request" }, 400);
+  if (fromApp && req.op !== "get") return respond({ ok: false, error: "Forbidden" }, 403);
 
   const db = env.HN_REPORTS;
   const day = today();

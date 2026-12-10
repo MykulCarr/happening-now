@@ -19,5 +19,7 @@
     <color name="up">#4ADE80</color>
     <color name="down">#F87171</color>
     <color name="divider">#2EFFFFFF</color>
+    <!-- Text on a filled brand button (the settings screens). -->
+    <color name="on_brand">#0C3142</color>
     <color name="tile">#17FFFFFF</color>
 </resources>

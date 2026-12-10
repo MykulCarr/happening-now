@@ -93,6 +93,9 @@ class RefreshJob : JobService() {
         }
 
         private fun refresh(c: Context, full: Boolean) {
+            // Following the site: take its newest settings first, so this run
+            // fetches for them. Failing quietly keeps the last ones.
+            if (full) runCatching { Follow.pull(c) }
             val cfg = Store.config(c)
             val now = System.currentTimeMillis()
 

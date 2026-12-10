@@ -73,10 +73,17 @@ browser: the settings live in Chrome's storage.
 - `Widgets.kt` — the widget classes and what the taps do
 - `Site.kt` — opens site pages in the installed PWA
 - `OpenActivity.kt` — invisible; opens the link of a tapped row in the scrolling list
-- `SetupActivity.kt` — the main screen; receives settings links
-- `ManualSetupActivity.kt` + `Catalog.kt` — "Set up here": settings chosen in the
-  app, built from the site's public catalogs (`data/*.json`)
-- `Ui.kt` — the plain column both screens are made of
+- `SetupActivity.kt` — the main screen (Town / News / Watchlist rows, look,
+  ticker, data, add-a-widget); receives settings links
+- `SubScreen.kt` — what the three screens below share (back returns to the main one)
+- `TownActivity.kt` — "Use my location" (approximate, asked once) or a ZIP/town search; °F/°C
+- `NewsActivity.kt` — Local and State toggles plus the site's topics
+- `WatchlistActivity.kt` — symbol search (Yahoo, through `/v1/rss/raw`), ↑/↓/✕, up to 18
+- `Catalog.kt` — builds news categories from the site's public catalogs (`data/*.json`)
+- `FollowActivity.kt` + `Follow.kt` — "Keep in step with the site": reads the
+  encrypted settings copy with the site's sync code, each refresh (read-only;
+  see `docs/cloud-sync.md`)
+- `Ui.kt` — the cards, rows, switches and buttons every screen is made of
 
 Testing without a phone: `emulator -avd <name> -no-window`, then `adb -s
 emulator-5554 install` and `uiautomator dump` to find and tap controls. That

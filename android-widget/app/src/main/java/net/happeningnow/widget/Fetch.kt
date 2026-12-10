@@ -44,6 +44,29 @@ object Fetch {
     /** A plain GET, for Catalog's reads of the site's catalogs and the geocoders. */
     fun getText(url: String) = get(url)
 
+    /**
+     * A POST of plain text (the sync service reads JSON sent as text/plain).
+     * Returns the status and body, error statuses included: Follow needs to
+     * tell "no such code" (404) from "couldn't reach it".
+     */
+    fun post(url: String, body: String): Pair<Int, String> {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.connectTimeout = 8000
+        conn.readTimeout = 8000
+        conn.requestMethod = "POST"
+        conn.doOutput = true
+        conn.setRequestProperty("Content-Type", "text/plain")
+        conn.setRequestProperty("User-Agent", "happening-now-widget/1.0 (Android)") // the sync service lets this read
+        try {
+            conn.outputStream.use { it.write(body.toByteArray()) }
+            val code = conn.responseCode
+            val stream = if (code < 400) conn.inputStream else conn.errorStream
+            return code to (stream?.bufferedReader()?.use { it.readText() } ?: "")
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     /** { temp, code, hi, lo } for the saved location, or null if none is set. */

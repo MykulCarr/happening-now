@@ -149,5 +149,5 @@
     send.style.display = "";
   }).catch(() => {});
 
-  App.widgetLink = { paired: read, build, attach, published };
+  App.widgetLink = { paired: read, build, attach, published, settings };
 })();

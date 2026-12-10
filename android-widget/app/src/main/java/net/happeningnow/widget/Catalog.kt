@@ -5,9 +5,9 @@ import org.json.JSONObject
 import java.net.URLEncoder
 
 /**
- * Setting the widget up without the website. The choices are made in
- * ManualSetupActivity; this turns them into the same settings the site would
- * have sent, using the site's own public catalogs (the files behind its
+ * Setting the widget up without the website. The choices are made on the
+ * app's own screens (Town, News, Watchlist); this turns them into the same
+ * settings the site would have sent, using the site's own public catalogs (the files behind its
  * source pickers), so a stranger gets the same curated, free-to-read outlets.
  *
  * Everything here is a network read; call from a background thread.
@@ -59,54 +59,114 @@ object Catalog {
         }.toList()
     }
 
-    /**
-     * The settings for these choices, in the shape Store.sanitize expects.
-     * National and international are always there (the site's default outlets);
-     * local and regional appear when the place is somewhere the site covers.
-     */
-    fun build(place: Place?, topicIds: List<String>, symbols: List<String>, celsius: Boolean): JSONObject {
-        val cats = JSONArray()
-        fun add(id: String, label: String, entries: List<JSONObject>) {
-            val feeds = JSONArray()
-            entries.distinctBy { it.optString("rss").lowercase() }.take(8).forEach {
-                feeds.put(JSONObject().put("name", it.optString("name").substringBefore(" (").trim()).put("rss", it.optString("rss")))
-            }
-            if (feeds.length() > 0) cats.put(JSONObject().put("id", id).put("label", label).put("feeds", feeds))
-        }
-        fun entries(block: JSONObject?): List<JSONObject> {
-            val list = block?.optJSONArray("entries") ?: return emptyList()
-            return (0 until list.length()).map { list.getJSONObject(it) }
-        }
+    /** Where a saved setup is: "Jackson, MI" plus its coordinates, back as a Place. */
+    fun placeOf(cfg: JSONObject): Place? {
+        val had = cfg.optString("place")
+        if (!cfg.has("lat") || had.isEmpty()) return null
+        val state = had.substringAfterLast(", ", "").takeIf { it in STATES }.orEmpty()
+        return Place(had.substringBefore(","), state, if (state.isEmpty()) had.substringAfter(", ", "") else STATES[state].orEmpty(),
+            cfg.getDouble("lat"), cfg.getDouble("lon"))
+    }
 
-        if (place != null && place.state.isNotEmpty()) {
-            val state = json("${Fetch.SITE}/data/local-stations.json").getJSONObject("states").optJSONObject(place.state)
-            if (state != null) {
-                val statewide = entries(state.optJSONObject("_state"))
-                // The town's own outlets first, then statewide ones, as on the site.
-                add("local", "LOCAL · ${place.label.uppercase()}", entries(state.optJSONObject(place.city.lowercase())) + statewide)
-                add("regional", "REGIONAL · ${STATES[place.state].orEmpty().uppercase()}", statewide)
-            }
+    private fun category(id: String, label: String, entries: List<JSONObject>): JSONObject? {
+        val feeds = JSONArray()
+        entries.distinctBy { it.optString("rss").lowercase() }.take(8).forEach {
+            feeds.put(JSONObject().put("name", it.optString("name").substringBefore(" (").trim()).put("rss", it.optString("rss")))
         }
+        return if (feeds.length() > 0) JSONObject().put("id", id).put("label", label).put("feeds", feeds) else null
+    }
 
+    private fun entries(block: JSONObject?): List<JSONObject> {
+        val list = block?.optJSONArray("entries") ?: return emptyList()
+        return (0 until list.length()).map { list.getJSONObject(it) }
+    }
+
+    /** Local and state news for a place the site covers: none for anywhere else. */
+    fun localCategories(place: Place?): Map<String, JSONObject> {
+        if (place == null || place.state.isEmpty()) return emptyMap()
+        val state = json("${Fetch.SITE}/data/local-stations.json").getJSONObject("states").optJSONObject(place.state) ?: return emptyMap()
+        val statewide = entries(state.optJSONObject("_state"))
+        // The town's own outlets first, then statewide ones, as on the site.
+        return listOfNotNull(
+            category("local", "LOCAL · ${place.label.uppercase()}", entries(state.optJSONObject(place.city.lowercase())) + statewide),
+            category("regional", "REGIONAL · ${STATES[place.state].orEmpty().uppercase()}", statewide),
+        ).associateBy { it.getString("id") }
+    }
+
+    /** National and international: the site's default outlets. */
+    private fun defaultCategories(): List<JSONObject> {
         val sources = json("${Fetch.SITE}/data/news-sources.json").getJSONArray("sources")
         val defaults = (0 until sources.length()).map { sources.getJSONObject(it) }.filter { it.optBoolean("default") }
-        add("national", "NATIONAL", defaults.filter { it.optString("scope") == "national" })
-        add("international", "INTERNATIONAL", defaults.filter { it.optString("scope") == "international" })
+        return listOfNotNull(
+            category("national", "NATIONAL", defaults.filter { it.optString("scope") == "national" }),
+            category("international", "INTERNATIONAL", defaults.filter { it.optString("scope") == "international" }),
+        )
+    }
 
-        if (topicIds.isNotEmpty()) {
+    /**
+     * The same settings with one part changed, in the shape Store.sanitize
+     * expects. Categories that stay keep their outlets (they may be the ones
+     * picked on the site); new ones come from the site's catalogs.
+     *  - place: a new town (local and state news follow it), or keep the old.
+     *  - local / regional: whether those two categories are wanted.
+     *  - topics: the topic ids wanted, or null to keep the current ones.
+     * National and international are always there.
+     */
+    fun change(cfg: JSONObject, place: Place? = placeOf(cfg), newPlace: Boolean = false,
+               local: Boolean = true, regional: Boolean = true, topics: List<String>? = null): JSONObject {
+        val had = (0 until cfg.getJSONArray("cats").length()).map { cfg.getJSONArray("cats").getJSONObject(it) }.associateBy { it.optString("id") }
+        val cats = JSONArray()
+        val near = if (newPlace || (local && "local" !in had) || (regional && "regional" !in had)) localCategories(place) else had
+        if (local) near["local"]?.let { cats.put(it) }
+        if (regional) near["regional"]?.let { cats.put(it) }
+        val base = listOf("national", "international")
+        if (base.all { it in had }) base.forEach { cats.put(had[it]) } else defaultCategories().forEach { cats.put(it) }
+        val wanted = topics ?: had.keys.filter { it !in base && it != "local" && it != "regional" }
+        if (wanted.isNotEmpty()) {
             val all = json("${Fetch.SITE}/data/topic-sources.json").getJSONObject("topics")
-            for (id in topicIds) all.optJSONObject(id)?.let { add(id, it.optString("label", id.uppercase()), entries(it)) }
+            // In the site's order, so the widget's tabs match the news page's.
+            for (id in all.keys().asSequence().filter { it in wanted }) {
+                val t = all.getJSONObject(id)
+                (had[id] ?: category(id, t.optString("label", id.uppercase()), entries(t)))?.let { cats.put(it) }
+            }
+            // Anything the site sent that the catalog doesn't list is kept as it came.
+            wanted.filter { !all.has(it) }.forEach { id -> had[id]?.let { cats.put(it) } }
         }
-
-        val out = JSONObject()
-            .put("source", "app")
-            .put("cats", cats)
-            .put("cat", "national")
-            .put("symbols", JSONArray(symbols))
-            .put("tempUnit", if (celsius) "celsius" else "fahrenheit")
-            .put("place", place?.label.orEmpty())
-        if (place != null) out.put("lat", place.lat).put("lon", place.lon)
+        val out = JSONObject(cfg.toString()).put("source", "app").put("cats", cats)
+        if (place != null) out.put("place", place.label).put("lat", place.lat).put("lon", place.lon)
+        else { out.put("place", ""); out.remove("lat"); out.remove("lon") }
         return out
+    }
+
+    /** A first setup from nothing: national and world news, nothing else yet. */
+    fun starter() = change(JSONObject().put("cats", JSONArray()).put("symbols", JSONArray()).put("cat", "national")
+        .put("tempUnit", "fahrenheit").put("place", ""), place = null, local = false, regional = false, topics = emptyList())
+
+    /**
+     * Stocks, funds and coins matching a name or symbol, from Yahoo's search
+     * (as the site's watchlist search does), through the site's proxy so
+     * Yahoo sees the site, not this phone. (symbol, "Name · Exchange") pairs.
+     */
+    fun findSymbols(query: String): List<Pair<String, String>> {
+        val yahoo = "https://query1.finance.yahoo.com/v1/finance/search?q=${enc(query.trim())}&quotesCount=10&newsCount=0&lang=en-US&region=US"
+        val quotes = json("${Fetch.SITE}/v1/rss/raw?url=${enc(yahoo)}").optJSONArray("quotes") ?: return emptyList()
+        return (0 until quotes.length()).map { quotes.getJSONObject(it) }.filter { it.optString("symbol").isNotEmpty() }.map {
+            it.getString("symbol") to listOf(it.optString("shortname").ifEmpty { it.optString("longname") }, it.optString("exchDisp")).filter { s -> s.isNotEmpty() }.joinToString(" · ")
+        }.take(8)
+    }
+
+    /**
+     * The town at a GPS position, from BigDataCloud's free client lookup (the
+     * same service the site uses for this). Null if it can't say.
+     */
+    fun placeAt(lat: Double, lon: Double): Place? {
+        val r = json("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=$lat&longitude=$lon&localityLanguage=en")
+        val city = r.optString("city").ifEmpty { r.optString("locality") }.ifEmpty { return null }
+        val us = r.optString("countryCode") == "US"
+        val state = if (us) r.optString("principalSubdivisionCode").removePrefix("US-") else ""
+        return Place(city, state.takeIf { it in STATES }.orEmpty(),
+            if (us) r.optString("principalSubdivision") else listOf(r.optString("principalSubdivision"), r.optString("countryName")).filter { it.isNotEmpty() }.joinToString(", "),
+            lat, lon)
     }
 
     /** US states and DC, for matching "MI" in a search and labelling regional news. */

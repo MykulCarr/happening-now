@@ -33,9 +33,9 @@ function fakeD1(rows = []) {
 
 const ORIGINS = ["https://happening-now.net"];
 const respond = (body, status) => ({ body, status });
-const req = (body, { method = "POST", origin = "https://happening-now.net" } = {}) => ({
+const req = (body, { method = "POST", origin = "https://happening-now.net", ua = "" } = {}) => ({
   method,
-  headers: { get: (h) => (h === "Origin" ? origin : null) },
+  headers: { get: (h) => (h === "Origin" ? origin : h === "User-Agent" ? ua : null) },
   text: async () => (typeof body === "string" ? body : JSON.stringify(body)),
 });
 
@@ -93,7 +93,17 @@ const check = (name, ok) => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}`); i
   check("another site's origin is refused", (await call(env, put(), { origin: "https://evil.example" })).status === 403);
   check("a request with no origin is refused", (await call(env, put(), { origin: "" })).status === 403);
   check("GET is refused", (await call(env, put(), { method: "GET" })).status === 405);
+  const APP = { origin: "", ua: "happening-now-widget/1.11 (Android)" };
+  check("the widget app may not save", (await call(env, put(), APP)).status === 403);
+  check("the widget app may not delete", (await call(env, { op: "delete", id: ID, auth: AUTH }, APP)).status === 403);
+  check("another script with no origin is refused", (await call(env, put(), { origin: "", ua: "curl/8" })).status === 403);
   check("nothing was stored by any of those", env.HN_REPORTS.rows.length === 0);
+  await call(env, put());
+  const got = await call(env, { op: "get", id: ID, auth: AUTH }, APP);
+  check("the widget app may read with the right code", got.status === 200 && got.body.data === "QUJD");
+  check("the widget app with the wrong auth is refused", (await call(env, { op: "get", id: ID, auth: WRONG }, APP)).status === 404);
+  check("the app's UA does not open writes to a page from another site", (await call(env, put(ID2), { origin: "https://evil.example", ua: APP.ua })).status === 403);
+  env.HN_REPORTS.rows.length = 0;
   check("with no database bound it answers 'unavailable'", (await call({}, put())).status === 503);
   const broken = { HN_REPORTS: { prepare: () => { throw new Error("no such table: sync"); } } };
   check("a missing table answers 'unavailable' rather than crashing", (await call(broken, put())).status === 503);
