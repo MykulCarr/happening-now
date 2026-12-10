@@ -3,6 +3,7 @@
      panel_solid is what `inset` looks like once laid over `card`; the
      category strip's edge fades need it as an opaque colour. -->
 <resources>
+    <color name="ic_launcher_bg">#0C3142</color>
     <color name="card">#99B19C</color>
     <color name="card_clear">#B899B19C</color>
     <color name="alert_bg">#38B91C1C</color>
