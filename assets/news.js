@@ -367,22 +367,26 @@
     // handlers wired to a stale `items` array.
     destroyCriticalTicker();
     destroyCriticalTickerHover();
-    criticalNewsBar.innerHTML = `<span class="criticalTickerEmpty">Loading headlines...</span>`;
+    // A still (static) ticker keeps its headlines up during its timed
+    // refresh rather than flashing "Loading".
+    if (!criticalNewsBar.classList.contains("isStatic")) {
+      criticalNewsBar.innerHTML = `<span class="criticalTickerEmpty">Loading headlines...</span>`;
+    }
 
     try {
-      // Settings > News > Ticker: news follows the tab below; markets shows
-      // the watchlist and trending stocks whatever tab is open.
-      const markets = window.App.cfg?.newsTickerContent === "markets";
-      const feeds = markets
-        ? await window.App.getMarketTickerFeeds()
-        : await window.App.getTopFeedsForScope(currentScope, getGeoForScope);
+      // Settings > News > Ticker: news follows the tab below; the market
+      // choices (watchlist, trending, ...) stay the same on every tab.
+      const content = window.App.cfg?.newsTickerContent || "news";
+      const feeds = content === "news"
+        ? await window.App.getTopFeedsForScope(currentScope, getGeoForScope)
+        : await window.App.getMarketTickerFeeds(content);
       if (myGen !== criticalTickerGen) return;
 
-      // Two market feeds share the 16 slots, so neither crowds the other out.
-      const perFeed = markets ? 8 : 12;
-      // Kept in feed order (watchlist before trending), not arrival order.
-      // A newer render may start while we wait; the generation check below
-      // throws this one's results away (fetchNewsItems can't be aborted).
+      // A market choice is one feed, so it may fill all 16 slots.
+      const perFeed = content === "news" ? 12 : 16;
+      // Kept in feed order, not arrival order. A newer render may start
+      // while we wait; the generation check below throws this one's results
+      // away (fetchNewsItems can't be aborted).
       const perFeedItems = await Promise.all(feeds.map(async (feed) =>
         normalizeTickerItems(await fetchNewsItems(feed.rss, perFeed, !force), feed.scope, feed.label)));
       if (myGen !== criticalTickerGen) return;
@@ -390,6 +394,7 @@
 
       const prioritized = dedupeTickerItems(allItems).slice(0, 16);
 
+      criticalNewsBar.classList.remove("isStatic");
       if (prioritized.length === 0) {
         criticalNewsBar.innerHTML = `<span class="criticalTickerEmpty">No headlines right now.</span>`;
         return;
@@ -408,7 +413,14 @@
         </div>
       `;
 
-      setupCriticalTicker(criticalNewsBar);
+      // Too few headlines to fill the bar: no loop. Show one copy, still and
+      // centred; the timer below refreshes it instead.
+      if (tickerFits()) {
+        criticalNewsBar.querySelector('.criticalTickerGroup[aria-hidden="true"]')?.remove();
+        criticalNewsBar.classList.add("isStatic");
+      } else {
+        setupCriticalTicker(criticalNewsBar);
+      }
       setupCriticalTickerHover(criticalNewsBar, prioritized);
     } catch (error) {
       if (myGen !== criticalTickerGen) return;
@@ -416,6 +428,25 @@
       criticalNewsBar.innerHTML = `<span class="criticalTickerEmpty">Headlines unavailable right now.</span>`;
     }
   }
+
+  function tickerFits() {
+    const viewport = criticalNewsBar.querySelector(".criticalTickerViewport");
+    const group = criticalNewsBar.querySelector(".criticalTickerGroup");
+    return Boolean(viewport && group && group.scrollWidth <= viewport.clientWidth);
+  }
+
+  // A still ticker refreshes itself; a scrolling one is left alone, since a
+  // redraw would jump it back to the start mid-read. The timer rests while
+  // the page is hidden.
+  const STATIC_TICKER_REFRESH_MS = 5 * 60 * 1000;
+  window.App.everyWhileVisible(() => {
+    if (criticalNewsBar?.classList.contains("isStatic")) renderCriticalTicker(true);
+  }, STATIC_TICKER_REFRESH_MS);
+  // Narrower window or bigger text: still headlines that no longer fit go
+  // back to scrolling (redrawn from the feed cache).
+  window.addEventListener("resize", () => {
+    if (criticalNewsBar?.classList.contains("isStatic") && !tickerFits()) renderCriticalTicker(false);
+  });
 
   function applyNewsStamps(savedAt) {
     const age = window.App.cacheAgeMs(savedAt);

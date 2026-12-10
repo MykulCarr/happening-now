@@ -66,7 +66,7 @@ html:has(#newsGrid) body { touch-action: pan-y pinch-zoom; }
   .tickerScopeBar::-webkit-scrollbar { display: none; }
 }
 
-/* The ticker's market mode (Settings > News > Ticker). Here, not in
+/* The ticker's market choices (Settings > News > Ticker). Here, not in
    styles.css, because only the news page has the ticker. */
 .criticalNewsBar .criticalBadge.watchlist {
   color: #cffafe;
@@ -80,3 +80,25 @@ html:has(#newsGrid) body { touch-action: pan-y pinch-zoom; }
 }
 [data-tone="light"] .criticalNewsBar .criticalBadge.watchlist { color: #0e7490; background: rgba(8, 145, 178, .10); }
 [data-tone="light"] .criticalNewsBar .criticalBadge.trending { color: #be185d; background: rgba(219, 39, 119, .10); }
+.criticalNewsBar .criticalBadge.active {
+  color: #fef9c3;
+  background: rgba(202, 138, 4, .22);
+  border-color: rgba(202, 138, 4, .48);
+}
+.criticalNewsBar .criticalBadge.gainers {
+  color: #dcfce7;
+  background: rgba(22, 163, 74, .22);
+  border-color: rgba(22, 163, 74, .48);
+}
+.criticalNewsBar .criticalBadge.losers {
+  color: #fee2e2;
+  background: rgba(220, 38, 38, .22);
+  border-color: rgba(220, 38, 38, .48);
+}
+[data-tone="light"] .criticalNewsBar .criticalBadge.active { color: #a16207; background: rgba(202, 138, 4, .10); }
+[data-tone="light"] .criticalNewsBar .criticalBadge.gainers { color: #15803d; background: rgba(22, 163, 74, .10); }
+[data-tone="light"] .criticalNewsBar .criticalBadge.losers { color: #b91c1c; background: rgba(220, 38, 38, .10); }
+
+/* Too few headlines to scroll (news.js tickerFits): one still copy, centred. */
+.criticalNewsBar.isStatic .criticalTickerViewport { cursor: default; }
+.criticalNewsBar.isStatic .criticalTickerTrack { width: 100%; justify-content: center; }

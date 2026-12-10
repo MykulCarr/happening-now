@@ -457,11 +457,15 @@
             <div class="settingRow" id="tickerShowsRow">
               <div>
                 <div class="settingLabel">Ticker Shows</div>
-                <div class="settingHint">News follows the tab you're on. Markets shows headlines about your watchlist and the ten stocks trending on Yahoo Finance</div>
+                <div class="settingHint">News follows the tab you're on. The others show headlines about your watchlist, or about the top 10 stocks on Yahoo Finance: most watched (Trending), most traded (Most active), or the day's biggest gainers or losers</div>
               </div>
               <div class="buttonGroup">
                 <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="news">News</button>
-                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="markets">Markets</button>
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="watchlist">Watchlist</button>
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="trending">Trending</button>
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="active">Most active</button>
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="gainers">Gainers</button>
+                <button class="buttonGroupItem" type="button" data-cfg="newsTickerContent" data-value="losers">Losers</button>
               </div>
             </div>
             <div class="settingRow" data-ticker-news-only>

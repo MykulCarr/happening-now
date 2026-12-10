@@ -888,7 +888,7 @@
       btn.setAttribute("aria-pressed", String(on));
     });
     // The Local/Regional/... default only applies when the ticker shows news.
-    const tickerNews = cfg.newsTickerContent !== "markets";
+    const tickerNews = (cfg.newsTickerContent || "news") === "news";
     document.querySelectorAll("[data-ticker-news-only]").forEach((el) => { el.style.display = tickerNews ? "" : "none"; });
     // With those hidden this row is the last one, so it drops its divider.
     document.getElementById("tickerShowsRow")?.style.setProperty("border-bottom", tickerNews ? "" : "0");
