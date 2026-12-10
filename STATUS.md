@@ -6,9 +6,11 @@ write freely.
 
 updated: 2026-12-09
 health: ok
-next: Mike tries "Show it big" in Settings > Appearance and the Marketing plan and Sharing kit tiles on /admin, does the four Cloudflare protection steps in YOUR-TURN, checks the Status tile's "today's requests" on /admin, installs widget 1.7, fills in names on the sharing documents and asks for board approvals; then Product Hunt art from the bluebird
+next: Logo mock-up for bigger logos everywhere (site pages, Settings, Today view, admin, Android widget app), then build it; Mike fills in names on the updated sharing kit (QR tear-offs, news-package offer) and asks for board approvals
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
+
+2026-12-09 (share kit): flyer tear-offs each carry a plain QR code (scan-tested), a "Build your own" point (your town's news and weather, your sources, your markets); both letters offer a custom news package Mike looks after (hospital view in the posting request, school view in the campus letter). Plain no-logo kit retired. News packages plan (admin-only, not built) in docs/news-packages-plan.md.
 
 2026-12-09 (errors): trouble notices on beta: a real 404 page, a notice bar on News/Weather/Markets for offline / daily limit (Cloudflare 1027, back at 00:00 UTC) / service down / a notice posted in status.json, per-card "isn't picking up", "ticker tape ran out" for prices, daily /v1/health probe. Price ticker now refreshes every 5 minutes.
 

@@ -6,13 +6,13 @@
 (function () {
   const KIT = "/admin/kit/";
   const TITLES = {
-    flyer: ["Flyer", "Letter size, with tear-off tabs. For approved boards."],
+    flyer: ["Flyer", "Letter size, with QR tear-off tabs. For approved boards."],
     "qr-cards": ["QR cards", "Ten business cards a page (3.5 × 2 in), cut on the lines."],
-    "posting-request": ["Posting request", "For whoever approves a board: hospital or university."],
-    letter: ["Campus letter", "Lobby screens and newsletters."],
+    "posting-request": ["Posting request", "For whoever approves a board; offers unit news packages."],
+    letter: ["Campus letter", "Screens, department news packages, newsletters."],
     "posts-and-listings": ["Posts and listings", "Ready-to-paste text for Mastodon, Reddit, AlternativeTo."],
   };
-  const SET_NAMES = { plain: "Plain", "on-air": "On air" };
+  const SET_NAMES = { plain: "Posts", "on-air": "On air" };
   const setName = (id) => SET_NAMES[id] || id.charAt(0).toUpperCase() + id.slice(1);
 
   function create({ esc, rerender, currentView }) {

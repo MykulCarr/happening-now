@@ -18,15 +18,23 @@ hummingbird; all are shown on the admin page's Examples tile). Each has:
 
 Every QR code was read back by a scanner from the printed PDF before it was kept.
 
-## Without a logo (the first versions)
+## Without a logo
 
-The main logo is the **Eastern bluebird** (`logos/bluebird/`).
+The main logo is the **Eastern bluebird** (`logos/bluebird/`). The first,
+no-logo flyer, cards and letters were retired on 2026-12-09 (they came from a
+one-off script, so they could not be kept in step); they are in git history.
+What is left here:
 
-The editable `.odt` copies are in `Templates/`; the `.pdf` copies sit here.
+- **posts-and-listings**: ready-to-paste text for Reddit, Mastodon, AlternativeTo, Product Hunt and Indie Hackers (editable copy in `Templates/`).
 
+## What the documents offer
 
-- **flyer**, **qr-cards**, **posting-request**, **letter**: as above, plain.
-- **posts-and-listings**: ready-to-paste text for Reddit, Mastodon, AlternativeTo, Product Hunt and Indie Hackers.
+- The flyer's tear-off tabs each carry a small plain QR code (no logo, so it
+  still scans at 0.8 in), checked by a scanner when `kit.js` runs.
+- Both letters offer a **custom news package** for a unit, department or
+  area, which Mike sets up on their screen and keeps current. That is all
+  that exists today; `docs/news-packages-plan.md` is how it would grow if
+  asked for. Keep the letters to what is real.
 
 ## Rebuilding the logo sets
 
