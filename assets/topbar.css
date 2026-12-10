@@ -1294,3 +1294,16 @@ header#topbar>.infoBar .infoBarRight {
     font-size: 10px;
   }
 }
+
+/* The reader's logo (Settings > General, cfg.logo, set on <html> by
+   applyThemeDensity). "classic" keeps icons/icon.svg; the others swap the
+   picture and, being a choice the reader made, also show on a phone, where
+   the classic icon is hidden to save room. */
+html[data-logo="sunrise"] .hn-dot { background-image: url("logos/sunrise.svg"); }
+html[data-logo="on-air"] .hn-dot { background-image: url("logos/on-air.svg"); }
+html[data-logo="scoop"] .hn-dot { background-image: url("logos/scoop.svg"); }
+html[data-logo="cardinal"] .hn-dot { background-image: url("logos/cardinal.svg"); }
+html[data-logo="bluebird"] .hn-dot { background-image: url("logos/bluebird.svg"); }
+html[data-logo="hummingbird"] .hn-dot { background-image: url("logos/hummingbird.svg"); }
+html[data-logo]:not([data-logo="classic"]) .hn-dot { width: 28px; height: 28px; box-shadow: none; }
+html[data-logo]:not([data-logo="classic"]) .hn-brand .hn-dot { display: block; }

@@ -52,3 +52,4 @@ See [docs/deploy.md](docs/deploy.md). Requires `npm install` once for esbuild.
 - [docs/ops-monitoring-checklist.md](docs/ops-monitoring-checklist.md) — check-in cadence
 - [docs/web-presence-baseline.md](docs/web-presence-baseline.md) — SEO/analytics setup
 - [docs/launch-signoff.md](docs/launch-signoff.md) — launch criteria (signed off)
+- [docs/sharing/README.md](docs/sharing/README.md) — flyers, QR cards, letters and posts, plain and per logo (beta serves them at /admin-kit/)

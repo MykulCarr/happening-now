@@ -1,5 +1,18 @@
 # Notes
 
+## 2026-12-09 (night) — trouble notices, market ticker, limits, logos and the sharing kit
+
+**Done (live on production unless noted):**
+- News ticker can show Market prices or Market news for the watchlist, trending, most active, gainers or losers; stands still and centred when it fits.
+- Trouble notices: a real 404 page ("Stop the presses!"), a notice bar for offline / daily limit (Cloudflare 1027, back at 00:00 UTC) / our service down / a posted notice in status.json, and per-card "<source> isn't picking up".
+- Limits: news was already capped (8 sources a section, 20 headlines). Watchlist now holds 18 (App.WATCHLIST_MAX). Its charts are one batched Yahoo spark call: a cold Markets load with 18 stocks went from 60 API calls to 33. Board tiles cost nothing extra (shared snapshot).
+- Logos: six ideas (sunrise, on-air, scoop, cardinal, bluebird, hummingbird) on the canvas claude.ai/artifact/5QaDRicZph6WS7JPYs3k29, which also holds the marketing plan. Settings > General has a logo picker (classic + the six); the top bar shows the choice on phone and desktop.
+- Sharing material in docs/sharing: plain flyer, QR cards, posting request, letter, posts-and-listings; and a full set per logo (flyer with QR-with-logo and tear-offs, ten business-card QR cards, letterhead letters). Every QR code was test-scanned from the printed PDF. Beta serves it all at /admin-kit/ from the admin page; production never gets it.
+
+**Decisions:** stay on the free Workers plan for now and watch real traffic (the exposure: one patient script could drain the 100k daily cap; Workers Paid closes it). Watchlist cap 18 (Mike's number). All six logos go in the picker, more may come; Mike still picks one main logo for the app icon. QR pieces are rectangles (business-card size).
+
+**Next:** Mike picks the main logo (then swap the app icon and make Product Hunt art from it); fill names in the documents; ask for board approvals. If the admin kit should do more than view and download (change the site's logo without a deploy), that needs a small server-side settings store: design it with Mike first.
+
 ## 2026-12-09 — Markets and Settings polish, sync clarity, clean-up
 
 **Done (all live on production):**

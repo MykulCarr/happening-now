@@ -38,3 +38,6 @@ unless the command itself changes folder.
 - cmd: Curation report: broken feeds plus working replacements to consider | where: OEMMEO, PowerShell | run: npm run curate
 - cmd: Regenerate the coverage list on sources.html after editing data/local-stations.json | where: OEMMEO, PowerShell | run: npm run coverage
 - cmd: Count rows in the live reports database (read-only) | where: OEMMEO, PowerShell | run: cd cloudflare-sync-worker; npx wrangler d1 execute hn-reports --remote --command "SELECT COUNT(*) FROM reports"
+- cmd: Rebuild the logo sets in docs/sharing (logos, QR codes with a scan test, flyers, cards, letters) | where: OEMMEO, Git Bash | run: cd docs/sharing/tools && npm install && node render-logos.js && node kit.js && sh to-odt-pdf.sh kit/*/*.docx
+- cmd: See the sharing kit (beta only, behind Access) | where: any browser | run: https://beta.happening-now.net/admin-kit/
+- cmd: Check no source file has grown past its line limit | where: OEMMEO, PowerShell | run: node scripts/check-file-sizes.mjs

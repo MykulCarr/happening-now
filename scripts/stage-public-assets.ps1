@@ -84,6 +84,44 @@ if (-not $IncludeUnreleased) {
   }
 }
 
+# Beta only, for good: the sharing kit (docs/sharing: logos, flyers, QR
+# cards, letters) at /admin-kit/, linked from the admin page. The beta host is
+# behind Cloudflare Access, so only Mike sees it; production gets neither the
+# files nor the link (the <!-- beta-only --> blocks are cut from its HTML).
+if ($IncludeUnreleased) {
+  $kitSrc = Join-Path $repoRoot "docs/sharing"
+  $kitDst = Join-Path $target "admin-kit"
+  New-Item -ItemType Directory -Force -Path $kitDst | Out-Null
+  $sections = @()
+  $groups = @(@{ Name = "Plain (no logo)"; Dir = $kitSrc; Rel = "" }, @{ Name = "Editable templates"; Dir = (Join-Path $kitSrc "Templates"); Rel = "Templates/" })
+  Get-ChildItem -Directory (Join-Path $kitSrc "logos") | ForEach-Object { $groups += @{ Name = "Logo: " + $_.Name; Dir = $_.FullName; Rel = "logos/" + $_.Name + "/"; Logo = "logos/" + $_.Name + "/logo-" + $_.Name + ".png" } }
+  foreach ($g in $groups) {
+    if (-not (Test-Path $g.Dir)) { continue }
+    $files = Get-ChildItem -File $g.Dir | Where-Object { $_.Extension -in ".pdf", ".odt", ".png", ".svg" }
+    if (-not $files) { continue }
+    $out = Join-Path $kitDst $g.Rel
+    New-Item -ItemType Directory -Force -Path $out | Out-Null
+    $files | Copy-Item -Destination $out
+    $img = if ($g.ContainsKey("Logo")) { "<img src=""$($g.Logo)"" width=""56"" height=""56"" alt="""">" } else { "" }
+    $links = ($files | ForEach-Object { "<li><a href=""$($g.Rel)$($_.Name)"">$($_.Name)</a></li>" }) -join ""
+    $sections += "<section>$img<h2>$($g.Name)</h2><ul>$links</ul></section>"
+  }
+  $kitPage = @"
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Sharing kit - Admin</title>
+<style>body{margin:0;background:#0c3142;color:#e6f1f5;font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:0 auto;padding:24px 16px}a{color:#4ade80}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}section{background:#12384a;border-radius:16px;padding:16px}h2{margin:8px 0;font-size:18px}ul{margin:0;padding-left:18px}li{padding:4px 0}</style></head>
+<body><main><p><a href="/admin">&larr; Admin</a></p><h1>Sharing kit</h1><p>Edit the .odt files in LibreOffice; print the .pdf files. Source: docs/sharing in the repo (its README says how to rebuild). Beta only.</p>
+<div class="grid">$($sections -join "`n")</div></main></body></html>
+"@
+  [System.IO.File]::WriteAllText((Join-Path $kitDst "index.html"), $kitPage)
+} else {
+  Get-ChildItem -Path $target -Filter *.html | ForEach-Object {
+    $html = [System.IO.File]::ReadAllText($_.FullName)
+    $kept = [regex]::Replace($html, "(?s)[ \t]*<!-- beta-only -->.*?<!-- /beta-only -->[ \t]*\r?\n?", "")
+    if ($kept -ne $html) { [System.IO.File]::WriteAllText($_.FullName, $kept) }
+  }
+}
+
 # Inject the static topbar HTML into every .html so the topbar paints with
 # its full structure on first paint, eliminating the brief flash that occurs
 # when topbar.js builds it post-load. topbar.js detects the existing markup

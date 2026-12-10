@@ -10,6 +10,8 @@ const ASSETS_TO_CACHE = [
   '/settings',
   '/feedback',
   '/assets/common.js',
+  '/assets/logos/sunrise.svg', '/assets/logos/on-air.svg', '/assets/logos/scoop.svg',
+  '/assets/logos/cardinal.svg', '/assets/logos/bluebird.svg', '/assets/logos/hummingbird.svg',
   '/assets/common-location.js',
   '/assets/common-sources.js',
   '/assets/common-feeds.js',

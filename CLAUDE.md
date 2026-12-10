@@ -279,6 +279,17 @@ Two traps that both produce confident, wrong answers:
   page reorder with ↑/↓ buttons, never drag (touch has no drag-and-drop).
   General's controls are buttons with `data-cfg` + `data-value`, wired once
   in `settings.js` (the `configButtons` block).
+- **The reader's logo is `data-logo` on `<html>` (`cfg.logo`, 2026-12-09).**
+  Settings > General offers `classic` (the old `icons/icon.svg`, the
+  default) and six more drawn in `assets/logos/<id>.svg`; `topbar.css`
+  swaps the `.hn-dot` picture by attribute and shows it on phones too (the
+  classic icon stays hidden there). A new logo = its SVG in `assets/logos/`,
+  its id in the `normalizeConfig` pattern in `common.js`, a rule in
+  `topbar.css`, a button in `settings.html` and a line in `sw.js`. The
+  installed app's icon (manifest) is one logo for everyone and is still the
+  classic one; Mike picks the main logo before that changes. The designs,
+  and where they came from, are on the "Happening Now: logos and marketing
+  plan" canvas (claude.ai/artifact/5QaDRicZph6WS7JPYs3k29)
 - **Text size is CSS `zoom` on `<html>` (`data-text-size`, `cfg.textSize`).**
   The site is sized in px, so a font-size change only ever reached ~18 rules
   (the old, never-exposed `data-font-size`). zoom scales like the browser's
@@ -581,7 +592,16 @@ the same `quoteFromMeta`, but they fetch differently:
   is what makes the board affordable — a Worker request may only make 50
   subrequests on the free plan, so one-call-per-symbol could never have grown
   past ~45 tiles.
-- The watchlist stays on **v8 `chart`**, one symbol at a time, via the exported
+- **The watchlist holds up to 18 (`App.WATCHLIST_MAX`, 2026-12-09)**, because
+  it is the one thing in Markets whose cost grows with what a reader adds
+  (board tiles cost nothing extra: one shared snapshot). Settings refuses a
+  19th; older, longer lists keep every entry but only the first 18 load,
+  with a note. Its **charts are one batched call**: `App.fetchSparkCandles`
+  (common-stocks.js) asks Yahoo's spark for 5 days at 30 minutes, 20
+  symbols per call, for stocks, futures and crypto alike; the old
+  per-stock chain (Twelve Data, then Yahoo chart) only fills gaps. That took
+  a cold Markets load with 18 stocks from 60 API calls to 33.
+- The watchlist prices stay on **v8 `chart`**, one symbol at a time, via the exported
   `fetchYahooChartQuote`.
 
 **The board catalog lives in two files that must agree**: `INSTRUMENTS` in the
@@ -954,6 +974,22 @@ Mail for both the digest and the reminders goes through
 `cloudflare-sync-worker/src/mailer.mjs`, which keeps the lazy
 `cloudflare:email` import in one place — a static top-level import would take
 the whole Worker down if the binding were ever misconfigured.
+
+## Sharing material and the beta-only kit
+
+`docs/sharing/` holds the flyers, QR business cards (3.5 x 2 in, ten a
+page), letters and ready-to-paste posts for telling people about the site:
+plain versions (editable `.odt` in `Templates/`), and a full set per logo
+idea in `logos/<id>/`. Its README says how to rebuild them
+(`docs/sharing/tools`, which also test-scans every QR code). Claims in
+them are checked against what the site does; keep them true.
+
+Beta serves the same files at **`/admin-kit/`**, linked from `/admin`:
+`stage-public-assets.ps1 -IncludeUnreleased` copies them and writes the
+page. Production gets neither: the link sits in a `<!-- beta-only -->`
+block that production staging cuts out. Beta is behind Access, so only
+Mike sees it. It is view-and-download; changing a file still means
+editing `docs/sharing` and redeploying beta.
 
 ## Deploying
 
