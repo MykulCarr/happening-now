@@ -450,7 +450,8 @@
     if(!marketSnapshotPromise){
       marketSnapshotPromise = fetch(MARKETS_SNAPSHOT_URL, { cache: "no-store" })
         .then(res => res.ok ? res.json() : null)
-        .catch(() => null);
+        .catch(() => null)
+        .then(json => { window.App.pageAlert?.markets(json); return json; });
     }
     return marketSnapshotPromise;
   }

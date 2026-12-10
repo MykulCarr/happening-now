@@ -320,6 +320,19 @@ Two traps that both produce confident, wrong answers:
   needs its three page SVGs, rules in `logo.css`, and lines in `sw.js`.
   The drawings were made by a Python script during the mock-up, not kept
   in the repo; edit the SVGs directly.
+- **Alert page icons (2026-12-10).** `assets/page-alerts.js` (loaded on
+  News, Weather, Markets) sets `data-alert` on `<html>` (`news`,
+  `weather`, `down`, `up`) from data the page already fetched: a local NWS
+  alert rated Severe/Extreme that hasn't ended (`weather.js`), the S&P 500
+  moving 3%+ on a weekday (`stocks.js`, snapshot key `sp500`), or two
+  national/international ticker outlets saying "breaking" within 30
+  minutes (`news.js`). News also reads `/v1/breaking`, the admin switch
+  (`cloudflare-sync-worker/src/breaking.mjs`, KV key `breaking`, 24h max),
+  set from the admin Status tile through `POST /v1/admin/breaking` (Access
+  JWT plus same-origin check; `npm run test:admin` covers it). `logo.css`
+  swaps the bluebird and gnu to `logos/alerts/<set>-<kind>.svg` and puts
+  `badge-<kind>.svg` over every other set. A market halt can't be detected
+  from the snapshot, so there is no alert for one.
 - **Text size is CSS `zoom` on `<html>` (`data-text-size`, `cfg.textSize`).**
   The site is sized in px, so a font-size change only ever reached ~18 rules
   (the old, never-exposed `data-font-size`). zoom scales like the browser's

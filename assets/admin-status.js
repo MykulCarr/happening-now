@@ -4,23 +4,26 @@
  * (100,000 Worker requests, reset 00:00 UTC) is used, and whether a notice is
  * posted in /status.json. Examples: every trouble notice exactly as readers
  * see it (built by site-status.js from its own wording), the real 404 page,
- * and the logos readers can pick. Read-only, like the rest of /admin.
+ * the logos readers can pick and their alert versions. The one thing it
+ * changes is the breaking-news switch (/v1/admin/breaking, which checks the
+ * Access login and the page's own origin itself).
  */
 (function () {
   "use strict";
   function create({ esc, row, rerender, currentView }) {
-    let st = null; // { health: {ok, ms}, notice, today }
+    let st = null; // { health: {ok, ms}, notice, today, breaking }
 
     async function load() {
       const t0 = performance.now();
       const health = await fetch(`${window.App.API_ORIGIN}/v1/health`, { cache: "no-store" })
         .then(async (r) => ({ ok: r.ok && !!(await r.json().catch(() => null))?.ok, ms: Math.round(performance.now() - t0) }))
         .catch(() => ({ ok: false, ms: null }));
-      const [notice, today] = await Promise.all([
+      const [notice, today, breaking] = await Promise.all([
         fetch("/status.json", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
         fetch("/v1/admin/today", { credentials: "same-origin", cache: "no-store" }).then((r) => r.json()).then((j) => j.today || { error: j.error || "no answer" }).catch(() => ({ error: "no answer from /v1/admin/today" })),
+        fetch("/v1/admin/breaking", { credentials: "same-origin", cache: "no-store" }).then((r) => r.json()).then((j) => j.ok ? j.breaking : { error: j.error }).catch(() => ({ error: "no answer" })),
       ]);
-      st = { health, notice, today };
+      st = { health, notice, today, breaking };
       if (["status", "examples"].includes(currentView())) rerender(currentView());
     }
 
@@ -49,7 +52,35 @@
         <h3 class="adH3">Today's free allowance</h3>${usage}
         <h3 class="adH3">Notice to readers</h3>
         ${noticeLive(n) ? `<p class="hint"><b>${esc(n.title || "We know. We're fixing it.")}</b> ${esc(n.message)}${n.until ? ` Until ${esc(new Date(n.until).toLocaleString())}.` : ""}</p>` : `<p class="hint">Nothing posted.</p>`}
-        <p class="adSmall">To post one: fill <code>message</code> (and <code>title</code>, <code>until</code>) in <code>status.json</code> and deploy. It shows on News, Weather and Markets until <code>until</code> passes.</p>`;
+        <p class="adSmall">To post one: fill <code>message</code> (and <code>title</code>, <code>until</code>) in <code>status.json</code> and deploy. It shows on News, Weather and Markets until <code>until</code> passes.</p>
+        ${viewBreaking()}`;
+    }
+
+    // The breaking-news switch: turns the News page icon to its alert
+    // version for everyone, until the time picked. It also turns on by
+    // itself when two outlets say "breaking" within 30 minutes.
+    function viewBreaking() {
+      const b = st.breaking;
+      const state = b?.error ? `<p class="hint adBad">Couldn't read the switch (${esc(b.error)}).</p>`
+        : b ? `<p class="hint"><b>On</b> until ${esc(new Date(b.until).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}${b.note ? `: ${esc(b.note)}` : ""}</p>`
+        : `<p class="hint">Off. It also comes on by itself when two outlets say "breaking" within 30 minutes.</p>`;
+      return `<h3 class="adH3">Breaking news alert</h3>${state}
+        <input id="adBreakNote" class="adInput" maxlength="120" placeholder="What's happening (shown when someone points at the icon)" aria-label="Note">
+        <div class="adKitSets">${[1, 3, 6, 12].map((h) => `<button type="button" class="adKitSet" data-breaking="${h}">On for ${h} hour${h > 1 ? "s" : ""}</button>`).join("")}
+          <button type="button" class="adKitSet" data-breaking="0"${b && !b.error ? "" : " disabled"}>Turn off</button></div>
+        <p class="adSmall">Readers see it within 5 minutes on the News page. It ends by itself; 24 hours at most.</p>`;
+    }
+
+    async function onClick(e) {
+      const btn = e.target.closest("[data-breaking]");
+      if (!btn) return false;
+      btn.disabled = true;
+      const note = document.getElementById("adBreakNote")?.value || "";
+      const j = await fetch("/v1/admin/breaking", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hours: Number(btn.dataset.breaking), note }) }).then((r) => r.json()).catch(() => ({ error: "no answer" }));
+      st.breaking = j.ok ? j.breaking : { error: j.error || "no answer" };
+      rerender(currentView());
+      return true;
     }
 
     // [kind, when readers see it]
@@ -59,6 +90,7 @@
       ["down", "Our data service doesn't answer at all."],
       ["notice", "Something is posted in status.json (example wording)."],
     ];
+    const ALERTS = [["news", "Breaking"], ["weather", "Weather"], ["down", "Market drop"], ["up", "Market jump"]];
     const LOGOS = [["bluebird", "Eastern bluebird (main)"], ["classic", "Classic"], ["sunrise", "Sunrise"], ["on-air", "On air"], ["cardinal", "Cardinal"], ["vixen", "Vixen"], ["wolf", "Wolf pup"], ["gnu", "Gnu"]];
 
     function viewExamples() {
@@ -75,10 +107,14 @@
         <iframe class="adFrame" src="/404" title="The 404 page" loading="lazy" sandbox="" referrerpolicy="no-referrer"></iframe>
         <p class="adSmall">Shown with its scripts off, so looking here never counts as a visit. <a href="/this-page-does-not-exist" target="_blank" rel="noopener">Open the real one</a>.</p>
         <h3 class="adH3">Logos readers can pick (Settings › General)</h3>
-        <div class="adLogos">${LOGOS.map(([id, name]) => `<figure><img src="/assets/logos/${id}.svg" width="72" height="72" alt=""><figcaption>${esc(name)}</figcaption></figure>`).join("")}</div>`;
+        <div class="adLogos">${LOGOS.map(([id, name]) => `<figure><img src="/assets/logos/${id}.svg" width="72" height="72" alt=""><figcaption>${esc(name)}</figcaption></figure>`).join("")}</div>
+        <h3 class="adH3">Page icons in alert</h3>
+        <p class="adSmall adGap">Breaking news, a severe local weather alert, the S&amp;P 500 down or up 3% in a day. The bluebird and gnu react; every other set wears the badge.</p>
+        <div class="adLogos">${ALERTS.map(([k, name]) => ["bluebird", "gnu"].map((s) => `<figure><img src="/assets/logos/alerts/${s}-${k}.svg" width="72" height="72" alt=""><figcaption>${esc(name)}</figcaption></figure>`).join("")
+          + `<figure class="adBadged"><img src="/assets/logos/pages/wolf-${k === "news" ? "news" : k === "weather" ? "weather" : "markets"}.svg" width="72" height="72" alt=""><img src="/assets/logos/alerts/badge-${k}.svg" width="72" height="72" alt=""><figcaption>${esc(name)} badge</figcaption></figure>`).join("")}</div>`;
     }
 
-    return { load, fillTiles, viewStatus, viewExamples };
+    return { load, fillTiles, viewStatus, viewExamples, onClick };
   }
   window.HNAdminStatus = { create };
 })();

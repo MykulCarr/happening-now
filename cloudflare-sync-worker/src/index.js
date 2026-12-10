@@ -8,6 +8,7 @@ import { fetchFavicon } from "./favicon.js";
 import { handleReport, handlePulse } from "./reports.mjs";
 import { handleSync } from "./sync.mjs";
 import { handleAdmin } from "./admin.mjs";
+import { readBreaking } from "./breaking.mjs";
 import { fetchFeedUpstream } from "./upstream-headers.mjs";
 import { looksLikeFeed, readLastGood, writeLastGood, staleAllowed, withoutBuster, mayPassThrough, trimForReaders } from "./rss-cache.mjs";
 
@@ -500,6 +501,11 @@ export default {
 
     if (url.pathname === "/v1/rss/raw") {
       return fetchRssThroughProxy(request, env, url, ctx);
+    }
+
+    // The admin's breaking-news switch, read by the News page (breaking.mjs).
+    if (url.pathname === "/v1/breaking") {
+      return jsonResponse({ ok: true, breaking: await readBreaking(env) }, 200, request, env);
     }
 
     // Reader "Report a problem". The only route that accepts data from a

@@ -386,6 +386,7 @@
       if (content === "prices") {
         const quotes = await window.App.tickerMarkets.prices(market);
         if (myGen !== criticalTickerGen) return;
+        window.App.pageAlert?.news(null);
         itemsHtml = quotes.map(window.App.tickerMarkets.priceItemHtml).join(sep);
       } else {
         const feeds = content === "news"
@@ -402,6 +403,7 @@
           normalizeTickerItems(await fetchNewsItems(feed.rss, perFeed, !force), feed.scope, feed.label)));
         if (myGen !== criticalTickerGen) return;
         headlines = dedupeTickerItems(perFeedItems.flat()).slice(0, 16);
+        window.App.pageAlert?.news(content === "news" ? perFeedItems : null, currentScope);
         itemsHtml = headlines.map((item, idx) => {
           return `<a class="criticalTickerItem" data-item-idx="${idx}" data-item-url="${escapeHtml(item.url)}" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(item.label)}: ${escapeHtml(item.title)}"><span class="criticalBadge ${escapeHtml(item.scope)}">${escapeHtml(item.label)}</span><span>${escapeHtml(item.title)}</span></a>`;
         }).join(sep);

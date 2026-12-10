@@ -139,3 +139,7 @@ a.adTileLink { text-decoration: none; color: inherit; }
 .adSwitch { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; margin-left: auto; text-decoration: none; font-size: 14px; }
 .adSwitch + .adIconBtn { margin-left: 0; }
 @media (max-width: 560px) { .adWho { order: 9; flex-basis: 100%; } }
+.adInput { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 16px; }
+.adKitSet:disabled { opacity: .45; cursor: default; }
+.adBadged { position: relative; }
+.adBadged img + img { position: absolute; top: 0; left: 50%; translate: -50% 0; }

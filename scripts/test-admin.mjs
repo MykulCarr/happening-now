@@ -5,6 +5,7 @@
 //
 //   npm run test:admin
 import { handleAdmin } from "../cloudflare-sync-worker/src/admin.mjs";
+import { readBreaking } from "../cloudflare-sync-worker/src/breaking.mjs";
 
 const TEAM = "example.cloudflareaccess.com";
 const AUD = "aud-123";
@@ -58,6 +59,31 @@ check("an edited payload with the original signature is refused", await status(r
 check("POST is refused", await status(req(t, { method: "POST" })) === 405);
 check("unknown admin path is 404 (after auth)", await status(req(t, { path: "/v1/admin/delete-everything" })) === 404);
 check("team keys are cached, not fetched per request", certFetches === 1);
+
+// The breaking-news switch: the one admin write. A stand-in KV in memory.
+const store = new Map();
+const kv = { get: async (k) => (store.has(k) ? JSON.parse(store.get(k)) : null),
+  put: async (k, v) => { store.set(k, v); }, delete: async (k) => { store.delete(k); } };
+const benv = { ...env, HN_STATE_DATA: kv };
+const post = (tok, body, origin = "https://happening-now.net") => ({
+  method: "POST", url: "https://happening-now.net/v1/admin/breaking",
+  headers: { get: (h) => (h === "Cf-Access-Jwt-Assertion" ? tok : h === "Origin" ? origin : null) },
+  json: async () => body,
+});
+check("breaking: POST without a token is refused", (await handleAdmin(post("", { hours: 1 }), benv, respond, fetchImpl)).status === 401 && !store.size);
+check("breaking: POST from another site is refused", (await handleAdmin(post(t, { hours: 1 }, "https://evil.example"), benv, respond, fetchImpl)).status === 403 && !store.size);
+const on = await handleAdmin(post(t, { hours: 3, note: "  Test  " }), benv, respond, fetchImpl);
+const until = Date.parse(on.body.breaking?.until);
+check("breaking: turned on for 3 hours with a trimmed note", on.status === 200 && Math.abs(until - Date.now() - 3 * 3600e3) < 5000 && on.body.breaking.note === "Test");
+check("breaking: the public read sees it", (await readBreaking(benv))?.note === "Test");
+const capped = await handleAdmin(post(t, { hours: 999 }), benv, respond, fetchImpl);
+check("breaking: capped at 24 hours", Date.parse(capped.body.breaking.until) - Date.now() <= 24 * 3600e3 + 1000);
+store.set("breaking", JSON.stringify({ until: new Date(Date.now() - 1000).toISOString(), note: "old" }));
+check("breaking: an ended switch reads as off", (await readBreaking(benv)) === null);
+const off = await handleAdmin(post(t, { hours: 0 }), benv, respond, fetchImpl);
+check("breaking: turned off clears it", off.body.breaking === null && !store.size);
+check("breaking: a broken KV reads as off, not an error", (await readBreaking({ HN_STATE_DATA: { get: async () => { throw new Error("x"); } } })) === null);
+check("breaking: POST to another admin path is still refused", (await status({ ...post(t, {}), url: "https://happening-now.net/v1/admin/summary" })) === 405);
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

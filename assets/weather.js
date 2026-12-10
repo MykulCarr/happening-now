@@ -1478,6 +1478,7 @@
         }
         console.warn("[weather] local alerts unavailable", localResult.reason);
       }
+      window.App.pageAlert?.weather(localAlerts);
 
       if(nationalResult.status === "fulfilled"){
         nationalAlerts = Array.isArray(nationalResult.value) ? nationalResult.value : [];

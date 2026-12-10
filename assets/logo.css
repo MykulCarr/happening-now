@@ -75,3 +75,29 @@ html[data-logo="sunrise"][data-sky="night"] .pageHeadLogo { background-image: ur
 
 /* Admin page header. */
 .adLogo { width: 56px; height: 56px; }
+
+/* Alert versions (page-alerts.js sets data-alert on <html>). The bluebird
+   and the gnu react themselves; every other set wears a badge in the
+   corner. Each SVG carries its own red (green for "up") ring. */
+.pageHeadLogo { position: relative; }
+html[data-alert]:not([data-logo="bluebird"]):not([data-logo="gnu"]) .pageHeadLogo::after {
+  content: ""; position: absolute; inset: 0; background-position: center; background-size: contain; background-repeat: no-repeat;
+}
+html[data-alert="news"] .pageHeadLogo::after { background-image: url("logos/alerts/badge-news.svg"); }
+html[data-alert="weather"] .pageHeadLogo::after { background-image: url("logos/alerts/badge-weather.svg"); }
+html[data-alert="down"] .pageHeadLogo::after { background-image: url("logos/alerts/badge-down.svg"); }
+html[data-alert="up"] .pageHeadLogo::after { background-image: url("logos/alerts/badge-up.svg"); }
+html[data-logo="bluebird"][data-alert="news"] .pageHeadLogo[data-page] { background-image: url("logos/alerts/bluebird-news.svg"); }
+html[data-logo="bluebird"][data-alert="weather"] .pageHeadLogo[data-page] { background-image: url("logos/alerts/bluebird-weather.svg"); }
+html[data-logo="bluebird"][data-alert="down"] .pageHeadLogo[data-page] { background-image: url("logos/alerts/bluebird-down.svg"); }
+html[data-logo="bluebird"][data-alert="up"] .pageHeadLogo[data-page] { background-image: url("logos/alerts/bluebird-up.svg"); }
+html[data-logo="gnu"][data-alert="news"] .pageHeadLogo[data-page] { background-image: url("logos/alerts/gnu-news.svg"); }
+html[data-logo="gnu"][data-alert="weather"] .pageHeadLogo[data-page] { background-image: url("logos/alerts/gnu-weather.svg"); }
+html[data-logo="gnu"][data-alert="down"] .pageHeadLogo[data-page] { background-image: url("logos/alerts/gnu-down.svg"); }
+html[data-logo="gnu"][data-alert="up"] .pageHeadLogo[data-page] { background-image: url("logos/alerts/gnu-up.svg"); }
+/* A slow pulse, only for readers whose device allows motion and who
+   haven't picked the still display. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-alert]:not([data-render-mode="stable"]) .pageHeadLogo { animation: hnAlertPulse 2.4s ease-in-out infinite; }
+}
+@keyframes hnAlertPulse { 50% { transform: scale(1.06); } }
