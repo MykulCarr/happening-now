@@ -925,7 +925,13 @@
       return;
     }
 
-    const sorted = sortedStocks(cfg.stocks || [], pins, sortMode);
+    // Lists saved before the 18-stock cap keep every entry; only the first
+    // 18 (pinned ones first) load, and the page says so.
+    const all = sortedStocks(cfg.stocks || [], pins, sortMode);
+    const sorted = all.slice(0, window.App.WATCHLIST_MAX);
+    const overCap = all.length > sorted.length
+      ? `<div class="hint">Showing ${sorted.length} of ${all.length}. The watchlist holds up to ${window.App.WATCHLIST_MAX}; remove some in <a href="/settings#stocks">Settings</a>.</div>`
+      : "";
     lastUpdateTime = Date.now();
     updateLastUpdated();
 
@@ -1059,7 +1065,7 @@
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') + overCap;
 
       // Attach pin listeners
       container.querySelectorAll(".pinBtn").forEach(btn => {

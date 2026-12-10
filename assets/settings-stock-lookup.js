@@ -78,6 +78,7 @@
 
   function add(r){
     if(isAdded(r)){ showStatus(`${r.symbol} is already on your watchlist.`); return; }
+    if((S.cfg.stocks || []).length >= window.App.WATCHLIST_MAX){ showStatus(`Your watchlist holds up to ${window.App.WATCHLIST_MAX} stocks. Remove one to add another.`); return; }
     S.cfg.stocks = S.cfg.stocks || [];
     S.cfg.stocks.push({ symbol: savedSymbol(r), label: r.label || r.symbol });
     renderStocks();

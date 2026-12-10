@@ -253,7 +253,7 @@
   function renderStocks(){
     const list = cfg.stocks || [];
     stocksEditor.innerHTML = "";
-    if(watchlistCount) watchlistCount.textContent = list.length ? `${list.length} symbol${list.length === 1 ? "" : "s"}` : "";
+    if(watchlistCount) watchlistCount.textContent = !list.length ? "" : list.length > window.App.WATCHLIST_MAX ? `${list.length} saved, first ${window.App.WATCHLIST_MAX} load` : `${list.length} of ${window.App.WATCHLIST_MAX}`;
 
     if(list.length === 0){
       const empty = document.createElement("div");

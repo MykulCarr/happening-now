@@ -1407,6 +1407,7 @@
     everyWhileVisible,
     LS_KEY,
     API_ORIGIN,
+    WATCHLIST_MAX: 18, // each stock costs its own chart request, so one reader's list stays cheap
     RSS_PROXY_BASE,
     RSS_AGGREGATORS,
     STOCKS_PROXY_BASE,
