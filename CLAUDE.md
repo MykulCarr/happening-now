@@ -345,6 +345,12 @@ Two traps that both produce confident, wrong answers:
   (2) are its whole fix. Check with a frame-by-frame recording (CDP
   `Page.startScreencast`) of a nav click on a **staged** build: the dev
   server builds the top bar in JS and flashes the legacy one first.
+- **Hover hints (#xshhy, 2026-12-10).** `assets/hints.js` (News, Weather,
+  Markets, Today view) holds one table of selector -> hint and applies it
+  to controls drawn later too; it never overwrites a `title`. A new control
+  on those pages gets its line there. Settings explains its controls in
+  words beside each, so it doesn't load it. Hints must be true: check what
+  the control really does or offers.
 - **Dateline (2026-12-10, option D of the "Page heading fillers" mock-up).**
   `assets/dateline.js` fills `.pageDateline` (two spans: long form for
   wide screens, sized by `cqi` in `styles.css`; short form in its own row

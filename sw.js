@@ -37,6 +37,7 @@ const ASSETS_TO_CACHE = [
   '/assets/logos/alerts/gnu-up.svg',
   '/assets/page-alerts.js',
   '/assets/dateline.js',
+  '/assets/hints.js',
   '/assets/common-location.js',
   '/assets/common-sources.js',
   '/assets/common-feeds.js',
