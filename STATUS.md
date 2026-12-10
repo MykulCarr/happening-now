@@ -10,6 +10,8 @@ next: Mike decides Workers Paid (#og4qp) and asks for board approvals (#yfqfo)
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
+2026-12-10 (weather default): a visitor with no location sees Springfield, OR (ZIP 97477, Homer Simpson's town's namesake; App.WEATHER_DEFAULT_ZIP) in the top bar, Weather page (labelled "set your location to see yours") and Today view. Weather only: never saved, local news still asks.
+
 2026-12-10 (Product Hunt art): docs/sharing/product-hunt/ has a 240px bluebird thumbnail and five 1270x760 gallery images (cover, then live News, Weather, Markets, Today), made by docs/sharing/tools/product-hunt.js and listed under Posts on the admin Sharing kit. The welcome box no longer claims a night-sky feature; four British spellings made US.
 
 2026-12-10 (widget 1.9): the wide (tablet) large widget shows the name beside a 52dp logo and keeps the forecast and watchlist open, so its left column is no longer empty. Installed on the tablet over USB.

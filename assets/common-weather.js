@@ -242,6 +242,21 @@
         source: "zip"
       };
     }
+    // Weather callers only (options.weatherDefault): a place to show until
+    // the reader sets theirs. The label says so; nothing is saved.
+    const fallbackZip = window.App?.WEATHER_DEFAULT_ZIP;
+    if(options?.weatherDefault === true && fallbackZip){
+      const byDefault = await geocodeZip(fallbackZip);
+      return {
+        lat: byDefault.lat,
+        lon: byDefault.lon,
+        city: byDefault.city,
+        state: byDefault.state,
+        zipCode: "",
+        label: `${byDefault.city}, ${abbreviateState(byDefault.state)}`,
+        source: "default"
+      };
+    }
     return null;
   }
 
@@ -340,7 +355,8 @@
       console.log("[topbar] fetchAndDisplayWeather start", cfg);
       const loc = await resolvePreferredLocation({
         cfg,
-        autoDetect: false
+        autoDetect: false,
+        weatherDefault: true
       });
       if(!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lon))){
         console.warn("[topbar] fetchAndDisplayWeather: unable to resolve location");

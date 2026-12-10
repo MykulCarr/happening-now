@@ -130,19 +130,14 @@
   async function loadWeather(){
     // Always read fresh config so location changes are picked up immediately
     const liveCfg = window.App?.cfg || loadConfig();
-    const zip = liveCfg.zipCode;
     const hasDevice = liveCfg.useDeviceLocation
       && Number.isFinite(Number(liveCfg.deviceLat))
       && Number.isFinite(Number(liveCfg.deviceLon));
     const hasOverride = !!window.App?.getActiveLocationOverride?.();
-    const hasAnyLocation = (zip && /^\d{5}$/.test(zip)) || hasDevice || hasOverride;
-
-    // If the user has no location set anywhere, show an actionable prompt
-    // in the widget instead of placeholder "--°" everywhere.
-    if(!hasAnyLocation){
-      updateWeatherDisplay("no-location");
-      return;
-    }
+    const savedZip = /^\d{5}$/.test(liveCfg.zipCode || "") ? liveCfg.zipCode : "";
+    // No location anywhere yet: show the default place (App.WEATHER_DEFAULT_ZIP)
+    // rather than an empty widget. Its town name is shown, so it reads as a place.
+    const zip = savedZip || (hasDevice || hasOverride ? "" : (window.App?.WEATHER_DEFAULT_ZIP || ""));
 
     // Render last-known weather immediately so the widget never starts at "--°"
     // on a slow/failed fetch. Only do this if the persisted ZIP still matches

@@ -1133,7 +1133,8 @@
       console.log("[topbar] fetchAndDisplayWeather start", cfg);
       const loc = await resolvePreferredLocation({
         cfg,
-        autoDetect: false
+        autoDetect: false,
+        weatherDefault: true
       });
       if (!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lon))) {
         console.warn("[topbar] fetchAndDisplayWeather: unable to resolve location");
@@ -1408,6 +1409,10 @@
     everyWhileVisible,
     LS_KEY,
     API_ORIGIN,
+    // Weather for a reader who hasn't set a location yet: Springfield, Oregon,
+    // the town Homer Simpson's Springfield was named after (Mike's pick,
+    // 2026-12-10). Weather only: never saved to cfg, never used for local news.
+    WEATHER_DEFAULT_ZIP: "97477",
     WATCHLIST_MAX: 18, // each stock costs its own chart request, so one reader's list stays cheap
     RSS_PROXY_BASE,
     RSS_AGGREGATORS,

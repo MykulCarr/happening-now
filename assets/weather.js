@@ -1208,25 +1208,10 @@
 
     const hasLocation = (cfg.zipCode && /^\d{5}$/.test(cfg.zipCode)) ||
       (cfg.useDeviceLocation && Number.isFinite(Number(cfg.deviceLat)) && Number.isFinite(Number(cfg.deviceLon)));
+    // No location yet: show the default place's weather (App.WEATHER_DEFAULT_ZIP,
+    // labelled as such below) and offer the first-run welcome to set theirs.
     if(!hasLocation && !window.App?.getActiveLocationOverride?.()){
-      if(weatherCurrent){
-        weatherCurrent.innerHTML = `<div class="weatherNoLocPrompt">
-          <div class="weatherNoLocIcon">📍</div>
-          <div class="weatherNoLocMsg">No location set</div>
-          <button class="btn weatherNoLocBtn" onclick="changeLocationPrompt()">Set My Location</button>
-        </div>`;
-      }
-      if(weatherHourly) weatherHourly.innerHTML = `<div class="hint">Set a location to see hourly forecast.</div>`;
-      if(weatherDaily)  weatherDaily.innerHTML  = `<div class="hint">Set a location to see 7-day forecast.</div>`;
-      if(weatherAlerts) weatherAlerts.innerHTML = `<div class="hint">Set a location to see alerts.</div>`;
-      if(weatherSub) weatherSub.textContent = "No location set";
-      if(weatherCurrentUpdated) weatherCurrentUpdated.textContent = "";
-      weatherCurrent?.classList.remove("isLoading");
-      inFlight = false;
-      // Weather page is useless without a location — surface the first-run
-      // welcome modal so the user can set one with one click.
       window.App?.openWelcomeIfNeeded?.();
-      return;
     }
 
     weatherCurrent?.classList.add("isLoading");
@@ -1251,7 +1236,7 @@
       // single call honors whatever the user picked last.
       let resolvedLoc = null;
       try{
-        resolvedLoc = await resolvePreferredLocation({ cfg, autoDetect: true });
+        resolvedLoc = await resolvePreferredLocation({ cfg, autoDetect: true, weatherDefault: true });
       }catch(locError){
         console.warn("[weather] location resolve failed", locError);
       }
@@ -1277,7 +1262,8 @@
       // `precise`: the position came from the device's GPS, not a ZIP or city
       // lookup (which only knows the town centre). Drives the map's zoom.
       lastGeo = { city, state, lat, lon, label: resolvedLoc.label, precise: String(resolvedLoc.source || "").startsWith("device") };
-      weatherSub.textContent = resolvedLoc.label || [city, state].filter(Boolean).join(", ") || "Current Location";
+      weatherSub.textContent = (resolvedLoc.label || [city, state].filter(Boolean).join(", ") || "Current Location") +
+        (resolvedLoc.source === "default" ? " (set your location to see yours)" : "");
       if(radarOpenBtn) radarOpenBtn.disabled = false;
 
       // Update map to center on the ZIP code location

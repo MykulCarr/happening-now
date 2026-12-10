@@ -39,7 +39,8 @@
   // Compact: place on the left, icon + temperature + today's forecast on the
   // right, the next eight hours underneath. The summary row links to /weather.
   async function weather() {
-    const loc = await location_();
+    const loc = (await location_()) ||
+      await App.resolvePreferredLocation({ cfg: App.cfg, autoDetect: false, weatherDefault: true }).catch(() => null);
     if (!loc || !Number.isFinite(+loc.lat) || !Number.isFinite(+loc.lon)) {
       throw new Notice(`No location set. <a href="/settings#weather" target="_top">Set one in Settings</a>.`);
     }
