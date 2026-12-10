@@ -11,7 +11,9 @@
 
 **Decisions:** stay on the free Workers plan for now and watch real traffic (the exposure: one patient script could drain the 100k daily cap; Workers Paid closes it). Watchlist cap 18 (Mike's number). All six logos go in the picker, more may come; Mike still picks one main logo for the app icon. QR pieces are rectangles (business-card size).
 
-**Next:** Mike picks the main logo (then swap the app icon and make Product Hunt art from it); fill names in the documents; ask for board approvals. If the admin kit should do more than view and download (change the site's logo without a deploy), that needs a small server-side settings store: design it with Mike first.
+**Main logo: the Eastern bluebird** (Mike, end of session): favicon, app icons (maskable art shrunk to fit Android's circle), social card and the default top-bar logo. The old mark is the "classic" choice.
+
+**Next:** make Product Hunt art from the bluebird; give the Android widget app the new icon at its next release; fill names in the documents; ask for board approvals. If the admin kit should do more than view and download (change the site's logo without a deploy), that needs a small server-side settings store: design it with Mike first.
 
 ## 2026-12-09 — Markets and Settings polish, sync clarity, clean-up
 

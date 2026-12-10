@@ -1296,9 +1296,10 @@ header#topbar>.infoBar .infoBarRight {
 }
 
 /* The reader's logo (Settings > General, cfg.logo, set on <html> by
-   applyThemeDensity). "classic" keeps icons/icon.svg; the others swap the
-   picture and, being a choice the reader made, also show on a phone, where
-   the classic icon is hidden to save room. */
+   applyThemeDensity). icons/icon.svg is the main logo (the bluebird since
+   2026-12-09); "classic" is the old concentric-square mark, kept as a choice
+   and still hidden on phones; every other choice shows on phones too. */
+html[data-logo="classic"] .hn-dot { background-image: url("logos/classic.svg"); }
 html[data-logo="sunrise"] .hn-dot { background-image: url("logos/sunrise.svg"); }
 html[data-logo="on-air"] .hn-dot { background-image: url("logos/on-air.svg"); }
 html[data-logo="scoop"] .hn-dot { background-image: url("logos/scoop.svg"); }

@@ -21,6 +21,8 @@ Every QR code was read back by a scanner from the printed PDF before it was kept
 
 ## Without a logo (the first versions)
 
+The main logo is the **Eastern bluebird** (`logos/bluebird/`).
+
 The editable `.odt` copies are in `Templates/`; the `.pdf` copies sit here.
 
 

@@ -280,14 +280,20 @@ Two traps that both produce confident, wrong answers:
   General's controls are buttons with `data-cfg` + `data-value`, wired once
   in `settings.js` (the `configButtons` block).
 - **The reader's logo is `data-logo` on `<html>` (`cfg.logo`, 2026-12-09).**
-  Settings > General offers `classic` (the old `icons/icon.svg`, the
-  default) and six more drawn in `assets/logos/<id>.svg`; `topbar.css`
-  swaps the `.hn-dot` picture by attribute and shows it on phones too (the
-  classic icon stays hidden there). A new logo = its SVG in `assets/logos/`,
+  **The main logo is the Eastern bluebird** (Mike's pick, 2026-12-09): it
+  is `assets/icons/icon.svg`, the favicon, every app icon PNG, the social
+  card (`og-image.svg`) and the default `cfg.logo`. Settings > General also
+  offers `classic` (the old concentric-square mark, now
+  `assets/logos/classic.svg`, still hidden on phones) and the five other
+  ideas in `assets/logos/<id>.svg`; `topbar.css` swaps the `.hn-dot`
+  picture by attribute. To change the main logo, run
+  `node docs/sharing/tools/make-icons.js <id> assets/icons` (the maskable
+  icons keep the art inside Android's round crop) and move the
+  `og-image.svg` mark. A new logo = its SVG in `assets/logos/`,
   its id in the `normalizeConfig` pattern in `common.js`, a rule in
   `topbar.css`, a button in `settings.html` and a line in `sw.js`. The
-  installed app's icon (manifest) is one logo for everyone and is still the
-  classic one; Mike picks the main logo before that changes. The designs,
+  Android widget app (`android-widget/`) still has its own old icon until
+  its next release. The designs,
   and where they came from, are on the "Happening Now: logos and marketing
   plan" canvas (claude.ai/artifact/5QaDRicZph6WS7JPYs3k29)
 - **Text size is CSS `zoom` on `<html>` (`data-text-size`, `cfg.textSize`).**

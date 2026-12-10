@@ -258,7 +258,7 @@
     renderMode: "smooth",
     // Whole-site text size (styles.css scales the page with zoom) and the
     // top-bar clock's format; both set on Settings > General.
-    textSize: "normal", logo: "classic", // logo: Settings > General; other ids are assets/logos/<id>.svg
+    textSize: "normal", logo: "bluebird", // logo: Settings > General (assets/logos/<id>.svg); bluebird is the main logo
     clock24: false,
     startupPage: "news",
     zipCode: "",
