@@ -6,9 +6,11 @@ write freely.
 
 updated: 2026-12-10
 health: ok
-next: Mike tries widget 1.10 from beta on the tablet (One UI Home for the ticker), then production; then plan page-header icons per page and logo (mock-up first)
+next: Mike checks page icons and widget 1.10 on beta, then production; then seasonal / time-of-day icons (mock-up first)
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
+
+2026-12-10 (page icons, on beta): desktop News / Weather / Markets headings show a picture for the page from the reader's logo set (assets/logos/pages/), so the logo no longer shows twice. New logos Vixen, Wolf pup, Gnu; Scoop and Hummingbird retired. Sunrise set follows the reader's sky (data-sky from the top bar weather). New main bluebird on a hill at sunrise: app icons and social card rebuilt.
 
 2026-12-10 (widget 1.10, on beta): tablet weather tile draws feels-like / wind / rain / sunset, a 6-hour temperature line and 5-day high-low bars (Charts.kt); markets is a striped grid with column labels and five list buttons (watchlist, trending, most active, gainers, losers; Markets.kt, MarketPanel.kt); phone taps the list name to step lists; the 4x2 ticker shows headlines, market prices or market news (app settings). Top bar has more room at its ends and between time and AM/PM.
 

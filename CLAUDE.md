@@ -307,6 +307,19 @@ Two traps that both produce confident, wrong answers:
   `ic_launcher_bg`). All seven
   logos are on the admin page's Examples tile, and the marketing plan on
   its Marketing plan tile (the design canvases were retired 2026-12-09)
+- **Page icons (2026-12-10, from the page-icons mock-up Mike approved).**
+  On desktop News, Weather and Markets, the picture beside the heading is
+  `.pageHeadLogo[data-page]` (no longer `.hn-logo`), drawn from
+  `assets/logos/pages/<logo>-<page>.svg` by rules in `logo.css`. The
+  Sunrise set instead follows the reader's sky: `App.setSky` in
+  `common-weather.js`, called by the top bar's weather (`infobar.js`), sets
+  `data-sky` on `<html>` (clear, partly, cloudy, rain, snow, storm, night),
+  and `logo.css` picks `pages/sky-<sky>.svg`. The lineup is now classic,
+  sunrise, on-air, cardinal, bluebird, vixen, wolf, gnu (scoop and
+  hummingbird retired; a saved one falls back to the bluebird). A new set
+  needs its three page SVGs, rules in `logo.css`, and lines in `sw.js`.
+  The drawings were made by a Python script during the mock-up, not kept
+  in the repo; edit the SVGs directly.
 - **Text size is CSS `zoom` on `<html>` (`data-text-size`, `cfg.textSize`).**
   The site is sized in px, so a font-size change only ever reached ~18 rules
   (the old, never-exposed `data-font-size`). zoom scales like the browser's

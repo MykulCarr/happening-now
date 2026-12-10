@@ -59,7 +59,7 @@
       ["down", "Our data service doesn't answer at all."],
       ["notice", "Something is posted in status.json (example wording)."],
     ];
-    const LOGOS = [["bluebird", "Eastern bluebird (main)"], ["classic", "Classic"], ["sunrise", "Sunrise"], ["on-air", "On air"], ["scoop", "Scoop"], ["cardinal", "Cardinal"], ["hummingbird", "Hummingbird"]];
+    const LOGOS = [["bluebird", "Eastern bluebird (main)"], ["classic", "Classic"], ["sunrise", "Sunrise"], ["on-air", "On air"], ["cardinal", "Cardinal"], ["vixen", "Vixen"], ["wolf", "Wolf pup"], ["gnu", "Gnu"]];
 
     function viewExamples() {
       const S = window.App.siteStatus, I = window.App.statusIcons || {};

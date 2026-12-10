@@ -407,7 +407,7 @@
       ? String(out.renderMode).toLowerCase()
       : DEFAULTS.renderMode;
     out.textSize = TEXT_SIZES.includes(out.textSize) ? out.textSize : DEFAULTS.textSize;
-    out.logo = /^(classic|sunrise|on-air|scoop|cardinal|bluebird|hummingbird)$/.test(out.logo) ? out.logo : DEFAULTS.logo;
+    out.logo = /^(classic|sunrise|on-air|cardinal|bluebird|vixen|wolf|gnu)$/.test(out.logo) ? out.logo : DEFAULTS.logo;
     out.clock24 = out.clock24 === true;
     out.startupPage = ["news", "weather", "stocks", "today"].includes(out.startupPage) ? out.startupPage : DEFAULTS.startupPage;
     out.stocksNewsMode = ["watchlist", "major"].includes(out.stocksNewsMode) ? out.stocksNewsMode : DEFAULTS.stocksNewsMode;

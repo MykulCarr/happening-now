@@ -12,19 +12,52 @@
 html[data-logo="classic"] .hn-logo { background-image: url("logos/classic.svg"); }
 html[data-logo="sunrise"] .hn-logo { background-image: url("logos/sunrise.svg"); }
 html[data-logo="on-air"] .hn-logo { background-image: url("logos/on-air.svg"); }
-html[data-logo="scoop"] .hn-logo { background-image: url("logos/scoop.svg"); }
 html[data-logo="cardinal"] .hn-logo { background-image: url("logos/cardinal.svg"); }
 html[data-logo="bluebird"] .hn-logo { background-image: url("logos/bluebird.svg"); }
-html[data-logo="hummingbird"] .hn-logo { background-image: url("logos/hummingbird.svg"); }
+html[data-logo="vixen"] .hn-logo { background-image: url("logos/vixen.svg"); }
+html[data-logo="wolf"] .hn-logo { background-image: url("logos/wolf.svg"); }
+html[data-logo="gnu"] .hn-logo { background-image: url("logos/gnu.svg"); }
 
-/* News, Weather and Markets: the logo beside the page name, wide screens
-   only (on a phone that space belongs to the headlines). */
-.pageHeadLogo { display: none; }
+/* News, Weather and Markets: an icon for the page beside its name, from
+   the reader's logo set (2026-12-10, from the page-icons mock-up), wide
+   screens only (on a phone that space belongs to the headlines). The top
+   bar keeps the plain logo, so the page no longer shows it twice. The
+   Sunrise set follows the sky: common-weather.js sets data-sky on <html>
+   from the reader's current weather. */
+.pageHeadLogo { display: none; background: center/contain no-repeat; }
 @media (min-width: 981px) {
   .pageHead>div:first-child:has(.pageHeadLogo) { align-items: center; gap: 18px; }
-  .pageHeadLogo { display: block; width: 88px; height: 88px; }
+  .pageHeadLogo { display: block; flex-shrink: 0; width: 88px; height: 88px; }
   .pageHead:has(.pageHeadLogo) h1 { font-size: 30px; }
 }
+.pageHeadLogo[data-page="news"], html[data-logo="bluebird"] .pageHeadLogo[data-page="news"] { background-image: url("logos/pages/bluebird-news.svg"); }
+.pageHeadLogo[data-page="weather"], html[data-logo="bluebird"] .pageHeadLogo[data-page="weather"] { background-image: url("logos/pages/bluebird-weather.svg"); }
+.pageHeadLogo[data-page="markets"], html[data-logo="bluebird"] .pageHeadLogo[data-page="markets"] { background-image: url("logos/pages/bluebird-markets.svg"); }
+html[data-logo="cardinal"] .pageHeadLogo[data-page="news"] { background-image: url("logos/pages/cardinal-news.svg"); }
+html[data-logo="cardinal"] .pageHeadLogo[data-page="weather"] { background-image: url("logos/pages/cardinal-weather.svg"); }
+html[data-logo="cardinal"] .pageHeadLogo[data-page="markets"] { background-image: url("logos/pages/cardinal-markets.svg"); }
+html[data-logo="vixen"] .pageHeadLogo[data-page="news"] { background-image: url("logos/pages/vixen-news.svg"); }
+html[data-logo="vixen"] .pageHeadLogo[data-page="weather"] { background-image: url("logos/pages/vixen-weather.svg"); }
+html[data-logo="vixen"] .pageHeadLogo[data-page="markets"] { background-image: url("logos/pages/vixen-markets.svg"); }
+html[data-logo="wolf"] .pageHeadLogo[data-page="news"] { background-image: url("logos/pages/wolf-news.svg"); }
+html[data-logo="wolf"] .pageHeadLogo[data-page="weather"] { background-image: url("logos/pages/wolf-weather.svg"); }
+html[data-logo="wolf"] .pageHeadLogo[data-page="markets"] { background-image: url("logos/pages/wolf-markets.svg"); }
+html[data-logo="gnu"] .pageHeadLogo[data-page="news"] { background-image: url("logos/pages/gnu-news.svg"); }
+html[data-logo="gnu"] .pageHeadLogo[data-page="weather"] { background-image: url("logos/pages/gnu-weather.svg"); }
+html[data-logo="gnu"] .pageHeadLogo[data-page="markets"] { background-image: url("logos/pages/gnu-markets.svg"); }
+html[data-logo="classic"] .pageHeadLogo[data-page="news"] { background-image: url("logos/pages/classic-news.svg"); }
+html[data-logo="classic"] .pageHeadLogo[data-page="weather"] { background-image: url("logos/pages/classic-weather.svg"); }
+html[data-logo="classic"] .pageHeadLogo[data-page="markets"] { background-image: url("logos/pages/classic-markets.svg"); }
+html[data-logo="on-air"] .pageHeadLogo[data-page="news"] { background-image: url("logos/pages/on-air-news.svg"); }
+html[data-logo="on-air"] .pageHeadLogo[data-page="weather"] { background-image: url("logos/pages/on-air-weather.svg"); }
+html[data-logo="on-air"] .pageHeadLogo[data-page="markets"] { background-image: url("logos/pages/on-air-markets.svg"); }
+html[data-logo="sunrise"] .pageHeadLogo { background-image: url("logos/pages/sky-clear.svg"); }
+html[data-logo="sunrise"][data-sky="partly"] .pageHeadLogo { background-image: url("logos/pages/sky-partly.svg"); }
+html[data-logo="sunrise"][data-sky="cloudy"] .pageHeadLogo { background-image: url("logos/pages/sky-cloudy.svg"); }
+html[data-logo="sunrise"][data-sky="rain"] .pageHeadLogo { background-image: url("logos/pages/sky-rain.svg"); }
+html[data-logo="sunrise"][data-sky="snow"] .pageHeadLogo { background-image: url("logos/pages/sky-snow.svg"); }
+html[data-logo="sunrise"][data-sky="storm"] .pageHeadLogo { background-image: url("logos/pages/sky-storm.svg"); }
+html[data-logo="sunrise"][data-sky="night"] .pageHeadLogo { background-image: url("logos/pages/sky-night.svg"); }
 
 /* Settings > General: the chosen logo, big, under its label. */
 .settingsLogoBig { width: 120px; height: 120px; margin-top: 12px; }

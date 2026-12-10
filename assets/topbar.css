@@ -1302,10 +1302,11 @@ header#topbar>.infoBar .infoBarRight {
 html[data-logo="classic"] .hn-dot { background-image: url("logos/classic.svg"); }
 html[data-logo="sunrise"] .hn-dot { background-image: url("logos/sunrise.svg"); }
 html[data-logo="on-air"] .hn-dot { background-image: url("logos/on-air.svg"); }
-html[data-logo="scoop"] .hn-dot { background-image: url("logos/scoop.svg"); }
 html[data-logo="cardinal"] .hn-dot { background-image: url("logos/cardinal.svg"); }
 html[data-logo="bluebird"] .hn-dot { background-image: url("logos/bluebird.svg"); }
-html[data-logo="hummingbird"] .hn-dot { background-image: url("logos/hummingbird.svg"); }
+html[data-logo="vixen"] .hn-dot { background-image: url("logos/vixen.svg"); }
+html[data-logo="wolf"] .hn-dot { background-image: url("logos/wolf.svg"); }
+html[data-logo="gnu"] .hn-dot { background-image: url("logos/gnu.svg"); }
 /* Bigger logos (2026-12-09, option A): 40px on phones, 44px from tablet up,
    both inside the bar's existing height. */
 html[data-logo]:not([data-logo="classic"]) .hn-dot { width: 40px; height: 40px; box-shadow: none; }

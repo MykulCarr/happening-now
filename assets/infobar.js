@@ -168,6 +168,7 @@
       try {
         const current = await fetchCurrentWeather(geo.lat, geo.lon);
         Object.assign(weatherData, current);
+        if(current) window.App.setSky?.(current.code, current.isDay);
       } catch(e) {
         console.error("Error fetching current weather:", e);
       }

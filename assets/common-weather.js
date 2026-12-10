@@ -313,7 +313,7 @@
       const url =
         `https://api.open-meteo.com/v1/forecast` +
         `?latitude=${lat}&longitude=${lon}` +
-        `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m` +
+        `&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m` +
         `&hourly=precipitation_probability` +
         `&forecast_hours=2` +
         `&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;
@@ -332,6 +332,7 @@
         temp: data.current?.temperature_2m,
         feels: data.current?.apparent_temperature,
         code: data.current?.weather_code,
+        isDay: data.current?.is_day,
         wind: data.current?.wind_speed_10m,
         windGust: data.current?.wind_gusts_10m,
         windDirection: data.current?.wind_direction_10m,
@@ -425,6 +426,21 @@
     return m[code] || `Code ${code}`;
   }
 
+  // The Sunrise logo set's page icons follow the reader's sky (logo.css,
+  // data-sky on <html>); the top bar's weather (infobar.js) calls this.
+  function setSky(code, isDay){
+    if(Number.isFinite(code)) document.documentElement.setAttribute("data-sky", skyFor(code, isDay));
+  }
+  function skyFor(code, isDay){
+    if(code >= 95) return "storm";
+    if((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+    if(code >= 51 && code <= 82) return "rain";
+    if(isDay === 0) return "night";
+    if(code === 3 || code === 45 || code === 48) return "cloudy";
+    if(code === 2) return "partly";
+    return "clear";
+  }
+
   function getWeatherIcon(code){
     // Simple emoji-based icons
     if(code === 0 || code === 1) return "☀️";
@@ -500,6 +516,7 @@
     syncTimezoneFromZip,
     fetchCurrentWeather,
     fetchAndDisplayWeather,
+    setSky,
     wmoDesc,
     getWeatherIcon,
     TIMEZONES,
