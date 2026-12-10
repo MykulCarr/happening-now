@@ -150,7 +150,20 @@
 
   if (!navigator.onLine) { problem = "offline"; render(); } // scripts are deferred, so the page is there
 
+  // For /admin's Examples view: the bar readers would see for `kind`, built
+  // from the same wording, without changing what this page shows. A posted
+  // notice uses `sample` ({ title, message, until }) for its text.
+  function example(kind, sample) {
+    const keep = [problem, notice, retryAt];
+    problem = kind === "notice" ? null : kind;
+    notice = kind === "notice" ? sample : null;
+    retryAt = Date.now() + 42000;
+    const [k, head, rest] = current();
+    [problem, notice, retryAt] = keep;
+    return `<div class="siteStatusBar ${k}">${ICONS[k]}<div class="siteStatusText"><b>${App.escapeHtml(head)}</b> ${App.escapeHtml(rest)}</div></div>`;
+  }
+
   App.statusIcons = ICONS;
   // news.js asks this before blaming a publisher for an empty card.
-  App.siteStatus = { problem: () => problem, ourTrouble: OUR_TROUBLE };
+  App.siteStatus = { problem: () => problem, ourTrouble: OUR_TROUBLE, example };
 })();

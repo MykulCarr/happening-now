@@ -292,8 +292,9 @@ Two traps that both produce confident, wrong answers:
   `og-image.svg` mark. A new logo = its SVG in `assets/logos/`,
   its id in the `normalizeConfig` pattern in `common.js`, a rule in
   `topbar.css`, a button in `settings.html` and a line in `sw.js`. The
-  Android widget app (`android-widget/`) still has its own old icon until
-  its next release. The designs,
+  Android widget app (`android-widget/`) has the bluebird as its launcher
+  icon since 1.7 (adaptive icon in `res/mipmap-anydpi/`, tile colour
+  `ic_launcher_bg`). The designs,
   and where they came from, are on the "Happening Now: logos and marketing
   plan" canvas (claude.ai/artifact/5QaDRicZph6WS7JPYs3k29)
 - **Text size is CSS `zoom` on `<html>` (`data-text-size`, `cfg.textSize`).**
@@ -980,6 +981,24 @@ Mail for both the digest and the reminders goes through
 `cloudflare-sync-worker/src/mailer.mjs`, which keeps the lazy
 `cloudflare:email` import in one place — a static top-level import would take
 the whole Worker down if the binding were ever misconfigured.
+
+## The admin page (`/admin`, behind Access)
+
+Tiles in two groups, the site first (Mike asked, 2026-12-09):
+
+- **The site:** *Status* (does `/v1/health` answer, is a notice posted in
+  `status.json`, and today's Worker requests against the 100,000 free
+  daily allowance from `/v1/admin/today` → `workersToday` in
+  `cf-analytics.mjs`); *Examples* (every trouble bar drawn by the real
+  `App.siteStatus.example()` in `site-status.js`, the news-card notices,
+  the 404 page in a **sandboxed** frame so it runs no scripts and is never
+  counted as a visit, and all seven logos); *Sharing kit* (beta only).
+  All of it lives in `assets/admin-status.js`.
+- **Readers and traffic:** reports, useful, Cloudflare, feed sweep.
+
+Everything shown is escaped through `esc()`; `/v1/admin/*` checks the
+Access JWT in `admin.mjs` before any route, so a new admin route goes
+after that check.
 
 ## Sharing material and the beta-only kit
 

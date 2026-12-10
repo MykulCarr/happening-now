@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="assets/topbar.css">
   <link rel="stylesheet" href="assets/report.css">
+  <link rel="stylesheet" href="assets/site-status.css">
   <link rel="stylesheet" href="assets/admin.css?v=20261019c">
 </head>
 <body>
@@ -25,8 +26,30 @@
       <button type="button" class="btn adIconBtn" id="adRefresh" aria-label="Refresh" title="Refresh">↻</button>
     </div>
 
-    <!-- Summary tiles: everything at a glance; tap one to open its detail view. -->
-    <div class="adTiles" role="tablist" aria-label="Sections">
+    <!-- Summary tiles: everything at a glance; tap one to open its detail view.
+         The site's own state first, then what readers did, then tool links. -->
+    <h2 class="adGroupHead">The site</h2>
+    <div class="adTiles" role="tablist" aria-label="The site">
+      <button type="button" class="adTile" role="tab" data-view="status" aria-selected="false" aria-controls="adDetail">
+        <span class="adTileNum" id="tStatus">–</span>
+        <span class="adTileLabel">Status</span>
+        <span class="adTileSub" id="tStatusSub">&nbsp;</span>
+      </button>
+      <button type="button" class="adTile" role="tab" data-view="examples" aria-selected="false" aria-controls="adDetail">
+        <span class="adTileNum">6</span>
+        <span class="adTileLabel">Examples</span>
+        <span class="adTileSub">notices, 404 page, logos</span>
+      </button>
+      <!-- beta-only -->
+      <a class="adTile adTileLink" href="/admin-kit/">
+        <span class="adTileNum">&#8599;</span>
+        <span class="adTileLabel">Sharing kit</span>
+        <span class="adTileSub">flyers, cards, letters (beta)</span>
+      </a>
+      <!-- /beta-only -->
+    </div>
+    <h2 class="adGroupHead">Readers and traffic</h2>
+    <div class="adTiles" role="tablist" aria-label="Readers and traffic">
       <button type="button" class="adTile" role="tab" data-view="reports" aria-selected="false" aria-controls="adDetail">
         <span class="adTileNum" id="tReports">–</span>
         <span class="adTileLabel">Reports</span>
@@ -62,9 +85,6 @@
       <a href="https://dash.cloudflare.com/3949da63d9ab140c1997f85b14086013/workers/d1/databases/7b2d7670-f0db-40a3-8fa3-ca102585b6dc" target="_blank" rel="noopener">Database</a>
       <a href="https://dash.cloudflare.com/3949da63d9ab140c1997f85b14086013/one/access-controls/apps" target="_blank" rel="noopener">Access</a>
       <a href="https://analytics.happening-now.net/admin" target="_blank" rel="noopener">Usage</a>
-      <!-- beta-only -->
-      <a href="/admin-kit/">Sharing kit</a>
-      <!-- /beta-only -->
       <a href="https://analytics.google.com/" target="_blank" rel="noopener">Analytics</a>
       <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a>
       <a href="/feedback">Feedback page</a>
@@ -72,9 +92,11 @@
   </main>
 
   <script defer src="assets/common.js"></script>
+  <script defer src="assets/site-status.js"></script>
   <script defer src="assets/common-location.js"></script>
   <script defer src="assets/topbar.js"></script>
   <script defer src="assets/admin-analytics.js?v=20261025a"></script>
+  <script defer src="assets/admin-status.js"></script>
   <script defer src="assets/admin.js?v=20261019c"></script>
 </body>
 </html>
