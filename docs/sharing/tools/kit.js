@@ -25,6 +25,18 @@ const cell = (w, children, o = {}) => new TableCell({ width: { size: w, type: Wi
 const table = (widths, rows, o = {}) => new Table({ width: { size: widths.reduce((a, b) => a + b), type: WidthType.DXA }, columnWidths: widths,
   borders: { ...noBorders, insideHorizontal: none, insideVertical: none }, rows, ...o });
 const shade = (fill) => ({ fill, type: ShadingType.CLEAR, color: "auto" });
+// The logo lockup every document uses (Mike's pick, 2026-12-10): the logo tile,
+// then HAPPENING NOW! with the tagline under it; the tagline line ends with the
+// address where one is wanted. The site's About page shows the same lockup
+// without the address (.brandLockup in assets/styles.css).
+const TAGLINE = "free news, weather and markets";
+const lockup = (logo, { width, px, name, tag, withSite = true, tagline = TAGLINE }) => table([px * 15 + 200, width - px * 15 - 200], [new TableRow({ children: [
+  cell(px * 15 + 200, [para([img(logo, px)])], { verticalAlign: VerticalAlign.CENTER }),
+  cell(width - px * 15 - 200, [
+    para([run("HAPPENING NOW!", { bold: true, size: name, color: DKGREEN })]),
+    para([run(withSite ? `${tagline}  ·  ${SITE}` : tagline, { size: tag, color: GREY })]),
+  ], { verticalAlign: VerticalAlign.CENTER }),
+] })]);
 const save = async (dir, name, title, sections, extra = {}) => {
   const doc = new Document({ creator: "Happening Now", title, sections, ...extra });
   fs.writeFileSync(path.join(dir, name + ".docx"), await Packer.toBuffer(doc));
@@ -92,9 +104,8 @@ function cards(logo, qr) {
     margins: { left: 140, right: 140 }, children: [table([2060, CW - 280 - 2060], [new TableRow({ children: [
       cell(2060, [para([img(qr, 128)], { alignment: AlignmentType.CENTER })], { verticalAlign: VerticalAlign.CENTER }),
       cell(CW - 280 - 2060, [
-        para([img(logo, 26), run(" HAPPENING NOW!", { bold: true, size: 20, color: DKGREEN })], { spacing: { after: 60 } }),
-        para([run("News, weather & markets", { size: 18, color: TEAL, bold: true })], { spacing: { after: 20 } }),
-        para([run("on one calm page.", { size: 18, color: TEAL })], { spacing: { after: 60 } }),
+        lockup(logo, { width: CW - 280 - 2060, px: 30, name: 19, tag: 14, withSite: false, tagline: "news, weather and markets" }) /* "Free." is two lines down */,
+        para([run("All on one calm page.", { size: 18, color: TEAL, bold: true })], { spacing: { before: 100, after: 60 } }),
         para([run("Free. No ads. No sign-up.", { size: 16, color: GREY })], { spacing: { after: 60 } }),
         para([run(SITE, { bold: true, size: 20, color: TEAL })]),
       ], { verticalAlign: VerticalAlign.CENTER }),
@@ -110,10 +121,7 @@ const P = (text, after = 140) => para(runsOf(text), { spacing: { after, line: 28
 const B = (text) => para(runsOf(text), { numbering: { reference: "dots", level: 0 }, spacing: { after: 140, line: 288 } });
 const numbering = { config: [{ reference: "dots", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 540, hanging: 270 } } } }] }] };
 const letterhead = (logo) => new Header({ children: [
-  table([1000, 8360], [new TableRow({ children: [
-    cell(1000, [para([img(logo, 52)])], { verticalAlign: VerticalAlign.CENTER }),
-    cell(8360, [para([run("HAPPENING NOW!", { bold: true, size: 30, color: DKGREEN })]), para([run("happening-now.net  ·  free news, weather and markets", { size: 18, color: GREY })])], { verticalAlign: VerticalAlign.CENTER }),
-  ] })]),
+  lockup(logo, { width: 9360, px: 52, name: 30, tag: 18 }),
   para([], { border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: ORANGE, space: 4 } }, spacing: { after: 0 } }),
 ] });
 const letterSection = (logo, children) => [{ properties: { page: { size: LETTER, margin: { top: 1900, bottom: 1300, left: 1440, right: 1440, header: 600 } } }, headers: { default: letterhead(logo) }, children }];

@@ -10,6 +10,8 @@ next: Mike decides Workers Paid (#og4qp) and asks for board approvals (#yfqfo)
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
+2026-12-10 (logo lockup): one lockup everywhere (bluebird tile, HAPPENING NOW!, tagline under it): letterheads read "free news, weather and markets · happening-now.net", QR cards carry it with "news, weather and markets", About page shows it without the address (.brandLockup). All six kit sets rebuilt. About, Terms, Privacy, Feedback, Android and 404 now load common-weather.js, so their top-bar weather works (it showed a warning sign).
+
 2026-12-10 (weather default): a visitor with no location sees New York City (ZIP 10001; App.WEATHER_DEFAULT_ZIP) in the top bar, Weather page (labelled "set your location to see yours") and Today view. Weather only: never saved, local news still asks.
 
 2026-12-10 (Product Hunt art): docs/sharing/product-hunt/ has a 240px bluebird thumbnail and five 1270x760 gallery images (cover, then live News, Weather, Markets, Today), made by docs/sharing/tools/product-hunt.js and listed under Posts on the admin Sharing kit. The welcome box no longer claims a night-sky feature; four British spellings made US.
