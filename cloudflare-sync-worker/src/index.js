@@ -1,5 +1,6 @@
 import { runCurationSweep } from "./curate.js";
 import { runReminders } from "./reminders.mjs";
+import { runUsageAlert } from "./usage.mjs";
 import { getMarketSnapshot } from "./markets.js";
 import { getEconomicCalendar } from "./calendar.mjs";
 import { getQuotes, parseSymbols } from "./quotes.js";
@@ -467,6 +468,12 @@ export default {
       runReminders(env)
         .then(r => console.log("[reminders]", JSON.stringify(r)))
         .catch(err => console.error("[reminders] failed:", err?.message || err)),
+    );
+    // Free-plan request watch (usage.mjs): same firing, same isolation.
+    ctx.waitUntil(
+      runUsageAlert(env)
+        .then(r => console.log("[usage]", JSON.stringify(r)))
+        .catch(err => console.error("[usage] failed:", err?.message || err)),
     );
   },
 

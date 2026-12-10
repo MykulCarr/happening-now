@@ -107,12 +107,17 @@ function summarizeTraffic(rows) {
 // "Status" view on /admin. This is what the free plan's 100,000-a-day limit
 // counts (it resets at 00:00 UTC); static pages are not in it. Same token.
 export async function workersToday(env, fetchImpl = fetch) {
-  if (!env.CF_ANALYTICS_TOKEN) return { error: "CF_ANALYTICS_TOKEN is not set on this Worker." };
   const now = new Date();
-  const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  return workersRequests(env, new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())), now, fetchImpl);
+}
+
+// Worker requests across the account between two times, per Worker. The
+// free plan's 100,000 a day counts all Workers together, UTC days.
+export async function workersRequests(env, since, until, fetchImpl = fetch) {
+  if (!env.CF_ANALYTICS_TOKEN) return { error: "CF_ANALYTICS_TOKEN is not set on this Worker." };
   try {
     const d = await gql(env, `{viewer{accounts(filter:{accountTag:"${env.CF_ACCOUNT_ID}"}){
-      w:workersInvocationsAdaptive(limit:50,filter:{datetime_geq:"${since.toISOString()}",datetime_leq:"${now.toISOString()}"}){
+      w:workersInvocationsAdaptive(limit:50,filter:{datetime_geq:"${since.toISOString()}",datetime_leq:"${until.toISOString()}"}){
         sum{requests errors} dimensions{scriptName}}}}}`, fetchImpl);
     const rows = (d.viewer.accounts?.[0]?.w || []).map((r) => ({ name: r.dimensions.scriptName, requests: r.sum.requests, errors: r.sum.errors }))
       .sort((a, b) => b.requests - a.requests);

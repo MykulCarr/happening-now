@@ -1,5 +1,26 @@
 # Notes
 
+## 2026-12-09 (night) — sharing kit, bigger logos, widget 1.8, usage alert
+
+- Sharing kit: QR codes on every flyer tear-off (scan-tested), a "Build your
+  own" point (your town's news and weather, sources, markets); both letters
+  offer a custom news package Mike looks after (hospital view in the posting
+  request, school view in the campus letter). Plain no-logo kit retired.
+  docs/news-packages-plan.md: admin-only plan, build only when asked.
+- Bigger logos everywhere (option A of the mock-up Mike picked):
+  assets/logo.css (hn-logo); top bar 44/40px, desktop page headings,
+  Settings, Today view header with address and big clock, admin. Live.
+- Widget app 1.8: bluebird in the top row (logo only on the 4x5). Live.
+- YOUR-TURN rewritten with checked Cloudflare steps; Bot Fight Mode now
+  "recommend skipping" (it would challenge the widget app, no exceptions
+  possible on free); the "usage alert" step didn't exist on the free plan.
+- usage.mjs: emails when yesterday used >=70% or today >=50% by 13:00 UTC,
+  on the daily cron. Tested (npm run test:usage). **Not deployed yet**:
+  run `pwsh -File scripts/deploy-worker.ps1`, then check the [usage] log
+  line after the next 13:00 UTC cron.
+- New ideas parked in TODO: favorite teams, a Sports page, every news
+  category built out the same way (no betting odds).
+
 ## 2026-12-09 (late) — beaks, widget icon, admin Status and Examples
 
 - Bluebird and hummingbird beaks got a cream outline (invisible on the dark
