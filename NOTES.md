@@ -9,6 +9,8 @@
   analytics tiles underneath. Status reads today's Worker requests via the
   new /v1/admin/today (not testable locally: check it live). Security pass:
   all output escaped, route behind the JWT check, 404 preview sandboxed.
+- Marketing plan moved from the canvas onto /admin (template in admin.html,
+  so it stays behind Access). Settings logo picker: "Show it big" viewer.
 - Next: Mike checks the Status tile, installs widget 1.7; Product Hunt art.
 
 ## 2026-12-09 (night) — trouble notices, market ticker, limits, logos and the sharing kit

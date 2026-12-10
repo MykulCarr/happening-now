@@ -40,6 +40,11 @@
         <span class="adTileLabel">Examples</span>
         <span class="adTileSub">notices, 404 page, logos</span>
       </button>
+      <button type="button" class="adTile" role="tab" data-view="plan" aria-selected="false" aria-controls="adDetail">
+        <span class="adTileNum">4</span>
+        <span class="adTileLabel">Marketing plan</span>
+        <span class="adTileSub">steps, load, house rules</span>
+      </button>
       <!-- beta-only -->
       <a class="adTile adTileLink" href="/admin-kit/">
         <span class="adTileNum">&#8599;</span>
@@ -90,6 +95,23 @@
       <a href="/feedback">Feedback page</a>
     </nav>
   </main>
+  <!-- Marketing plan (moved from the design canvas, 2026-12-09). It lives here,
+       not in a script under /assets/, because only /admin is behind Access. -->
+  <template id="adPlanTpl">
+    <p class="adSmall">Goal: let people who want a calm, ad-free place for news, weather and markets find it, starting close to home and growing only as fast as the site can carry. Everything is ready in <code>docs/sharing</code>, with a full set for each logo; the main logo is the Eastern bluebird.</p>
+    <div class="adPlan">
+      <article class="adPlanCard"><p class="adPlanKick">Step 1 · Close to home</p><h3>The hospital and the university</h3><ul><li>Fill in your name on the bluebird flyer and letters.</li><li>Hand the posting request, with a printed flyer, to whoever approves each board (Volunteer Services, Communications, Facilities, Student Life).</li><li>Post only on approved boards, with their stamp and a take-down date.</li><li>Send the campus letter about lobby screens and the newsletter.</li><li>Hand out QR cards to people directly.</li></ul></article>
+      <article class="adPlanCard"><p class="adPlanKick">Step 2 · Around town</p><h3>Community boards, with permission</h3><ul><li>Coffee shops, libraries, laundromats, grocery and co-working boards; ask at the counter.</li><li>QR cards on counters or in card holders where the owner says yes.</li><li>Never near payment (meters, chargers, pumps, card readers), never in mailboxes, on cars, poles or in patient areas.</li></ul></article>
+      <article class="adPlanCard"><p class="adPlanKick">Step 3 · Small online</p><h3>Friendly communities first</h3><ul><li>Mastodon, r/SideProject and an AlternativeTo listing (posts-and-listings has the text).</li><li>Read each community&#39;s rules first; say it&#39;s yours.</li><li>Stay around a few hours to answer comments and thank people for bug reports.</li></ul></article>
+      <article class="adPlanCard"><p class="adPlanKick">Step 4 · The big ones</p><h3>Product Hunt, Indie Hackers, r/InternetIsBeautiful</h3><ul><li>Only after deciding on Workers Paid ($5 a month): one good day can pass the free plan&#39;s 100,000 data requests.</li><li>Product Hunt also wants a square thumbnail and screenshots; make them from the bluebird and the live site.</li><li>Pick a weekday morning, and be free all day to reply.</li></ul></article>
+    </div>
+    <div class="adPlan">
+      <article class="adPlanCard quiet"><h3>Watching the load</h3><ul><li>Free plan for now, by choice: see how the site behaves with real traffic.</li><li>Already done: watchlist capped at 18, its charts batched (a Markets visit went from 60 data calls to 33), news capped at 8 sources a section.</li><li>The Status tile above shows today&#39;s requests against the 100,000 allowance.</li><li>If the limit is hit, readers see &ldquo;We read the whole internet today&rdquo; until 7 PM Eastern. Seeing that, or busy days, is the signal to switch to Workers Paid.</li></ul></article>
+      <article class="adPlanCard quiet"><h3>Knowing if it worked</h3><ul><li>Visits and pages, counted anonymously, on the site-analytics admin page.</li><li>The one-question survey on /feedback (the Useful tile), and the &#9873; problem reports (the Reports tile).</li><li>Compare the week after each step with the week before; keep what brings people back.</li></ul></article>
+      <article class="adPlanCard quiet"><h3>House rules for every post</h3><ul><li>Every claim true: free, no ads, no account, no cookies of its own, free-to-read sources.</li><li>Ask before posting anywhere that has an owner.</li><li>Say plainly it&#39;s a personal project.</li></ul></article>
+    </div>
+  </template>
+
 
   <script defer src="assets/common.js"></script>
   <script defer src="assets/site-status.js"></script>

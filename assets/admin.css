@@ -115,3 +115,10 @@
 .adLogos figure { margin: 0; display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
 .adGroupHead { margin: 18px 0 8px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 a.adTileLink { text-decoration: none; color: inherit; }
+/* Marketing plan view (template in admin.html) */
+.adPlan { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+.adPlanCard { padding: 14px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); }
+.adPlanCard.quiet { background: transparent; }
+.adPlanCard h3 { margin: 0 0 6px; font-size: 16px; }
+.adPlanCard ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.adPlanKick { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fbbf24; }

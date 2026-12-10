@@ -37,6 +37,7 @@ const ASSETS_TO_CACHE = [
   '/assets/settings-markets.js',
   '/assets/settings-stock-lookup.js',
   '/assets/settings-nav.js',
+  '/assets/settings-logo-show.js',
   '/assets/settings.js',
   '/assets/news-picker.js',
   '/assets/news-picker.css',

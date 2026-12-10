@@ -286,7 +286,10 @@ Two traps that both produce confident, wrong answers:
   offers `classic` (the old concentric-square mark, now
   `assets/logos/classic.svg`, still hidden on phones) and the five other
   ideas in `assets/logos/<id>.svg`; `topbar.css` swaps the `.hn-dot`
-  picture by attribute. To change the main logo, run
+  picture by attribute. "Show it big" under the picker
+  (`assets/settings-logo-show.js`, standalone) shows each logo full size
+  for showing off; it reads the picker buttons, so a new logo needs
+  nothing extra there. To change the main logo, run
   `node docs/sharing/tools/make-icons.js <id> assets/icons` (the maskable
   icons keep the art inside Android's round crop) and move the
   `og-image.svg` mark. A new logo = its SVG in `assets/logos/`,
@@ -994,6 +997,9 @@ Tiles in two groups, the site first (Mike asked, 2026-12-09):
   the 404 page in a **sandboxed** frame so it runs no scripts and is never
   counted as a visit, and all seven logos); *Sharing kit* (beta only).
   All of it lives in `assets/admin-status.js`.
+  *Marketing plan* is static text in a `<template>` in `admin.html`
+  itself, **not** in a script: `/admin` is behind Access, `/assets/` is
+  public. Keep anything private out of `assets/`.
 - **Readers and traffic:** reports, useful, Cloudflare, feed sweep.
 
 Everything shown is escaped through `esc()`; `/v1/admin/*` checks the
