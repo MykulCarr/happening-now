@@ -345,6 +345,12 @@ Two traps that both produce confident, wrong answers:
   (2) are its whole fix. Check with a frame-by-frame recording (CDP
   `Page.startScreencast`) of a nav click on a **staged** build: the dev
   server builds the top bar in JS and flashes the legacy one first.
+- **Dateline (2026-12-10, option D of the "Page heading fillers" mock-up).**
+  `assets/dateline.js` fills `.pageDateline` (two spans: long form for
+  wide screens, sized by `cqi` in `styles.css`; short form in its own row
+  under 981px) on News, Weather and Markets, and gives the Today view
+  `App.dateline.text()` for its header line. Saved location only, never a
+  lookup; "National edition" without one.
 - **Alert page icons (2026-12-10).** `assets/page-alerts.js` (loaded on
   News, Weather, Markets) sets `data-alert` on `<html>` (`news`,
   `weather`, `down`, `up`) from data the page already fetched: a local NWS

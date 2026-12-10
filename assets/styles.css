@@ -965,6 +965,28 @@ h2 {
   align-items: baseline;
 }
 
+/* The dateline between the heading and its buttons (assets/dateline.js,
+   2026-12-10): wide screens only, its type scaled by the room it has
+   (cqi = % of its own width), 14px at the least. When the words don't fit,
+   dateline.js adds .isTight and only the rules show. */
+.pageDateline { display: flex; align-items: center; gap: 12px; min-width: 0; container-type: inline-size; }
+.pageDateline::before, .pageDateline::after { content: ""; flex: 1; min-width: 16px; border-top: 1px solid var(--border); }
+.pageDateline span { white-space: nowrap; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.pageDateline span:empty { display: none; }
+/* Phones and tablets: its own slim row under the heading, short form. */
+@media (max-width: 980px) {
+  .pageHead:has(.pageDateline) { flex-wrap: wrap; row-gap: 6px; }
+  .pageDateline { order: 3; flex-basis: 100%; }
+  .pageDateline span:first-child { display: none; }
+  .pageDateline span:last-child { font-size: 12px; letter-spacing: .08em; }
+}
+@media (min-width: 981px) {
+  .pageDateline { flex: 1; gap: 18px; padding: 0 12px; }
+  .pageDateline span:last-child { display: none; }
+  .pageDateline span:first-child { letter-spacing: .16em; font-size: clamp(14px, 1.9cqi, 22px); }
+  .pageDateline.isTight span:first-child { display: none; }
+}
+
 .pageHead h1 {
   margin: 0;
   font-size: 24px;
