@@ -17,6 +17,8 @@ const ASSETS_TO_CACHE = [
   '/assets/common-stocks.js',
   '/assets/top-feeds.js',
   '/assets/ticker-markets.js',
+  '/assets/site-status.js',
+  '/assets/site-status.css',
   '/assets/widget-link.js',
   '/assets/news.js',
   '/assets/news-swipe.js',

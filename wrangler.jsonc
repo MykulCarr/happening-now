@@ -6,7 +6,9 @@
     "enabled": true
   },
   "assets": {
-    "directory": ".deploy-public"
+    "directory": ".deploy-public",
+    // Any address with no file gets 404.html, with a real 404 status.
+    "not_found_handling": "404-page"
     // html_handling stays at the default ("auto-trailing-slash") so requests
     // to /weather still serve /weather.html's content without a redirect.
     // Our _redirects file declares explicit 301s for the reverse direction
@@ -31,7 +33,7 @@
     "beta": {
       "name": "news-pages-beta",
       "main": "scripts/beta-router.js",
-      "assets": { "directory": ".deploy-public", "binding": "ASSETS" },
+      "assets": { "directory": ".deploy-public", "binding": "ASSETS", "not_found_handling": "404-page" },
       "routes": [
         { "pattern": "beta.happening-now.net", "custom_domain": true }
       ],

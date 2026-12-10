@@ -674,7 +674,7 @@
         .filter(g => g.items.length);
 
       if(!groups.length){
-        container.innerHTML = `<h2 class="marketIndicesLabel">Indices</h2><div class="hint">Market data is unavailable right now.</div>`;
+        container.innerHTML = `<h2 class="marketIndicesLabel">Indices</h2><div class="hint">The ticker tape ran out. Yahoo Finance isn't sending prices right now.</div>`;
         return;
       }
       if(activeMarketGroup !== "all" && !groups.some(g => g.group === activeMarketGroup)){

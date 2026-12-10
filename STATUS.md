@@ -6,9 +6,11 @@ write freely.
 
 updated: 2026-12-09
 health: ok
-next: trim the three files over 1,500 lines (styles.css, weather.js, settings.css) when next touched; check-file-sizes.mjs runs monthly (passes today)
+next: put the trouble notices live after a look on beta; then the sharing documents (flyer, posts, listings, letter); trim the three files over 1,500 lines (styles.css, weather.js, settings.css) when next touched; check-file-sizes.mjs runs monthly (passes today)
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
+
+2026-12-09 (errors): trouble notices on beta: a real 404 page, a notice bar on News/Weather/Markets for offline / daily limit (Cloudflare 1027, back at 00:00 UTC) / service down / a notice posted in status.json, per-card "isn't picking up", "ticker tape ran out" for prices, daily /v1/health probe. Price ticker now refreshes every 5 minutes.
 
 2026-12-09 (wrap): the news page ticker has three modes (Settings > News > Ticker): News (Local..International), Market prices and Market news, the market two for Watchlist / Trending / Most active / Gainers / Losers (assets/ticker-markets.js; prices from /v1/stocks/quotes, lists and headlines from Yahoo via /v1/rss/raw). Prices update in place every minute; when everything fits the bar it stands still, centred (a still ticker is redrawn every 5 minutes). File-size check run: passes. Live on production.
 

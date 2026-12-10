@@ -27,6 +27,8 @@ $publicFiles = @(
   "feedback.html",
   "admin.html",
   "widget.html",
+  "404.html",
+  "status.json",
   "android.html",
   "about.html",
   "robots.txt",

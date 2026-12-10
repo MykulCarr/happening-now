@@ -409,7 +409,9 @@
 
       criticalNewsBar.classList.remove("isStatic");
       if (!itemsHtml) {
-        criticalNewsBar.innerHTML = `<span class="criticalTickerEmpty">${content === "prices" ? "No prices right now." : "No headlines right now."}</span>`;
+        criticalNewsBar.innerHTML = content === "prices"
+          ? `<span class="criticalTickerEmpty tickerTapeOut">${window.App.statusIcons?.tape || ""}<span>The ticker tape ran out. Yahoo Finance isn't sending prices right now.</span></span>`
+          : `<span class="criticalTickerEmpty">No headlines right now.</span>`;
         return;
       }
 
@@ -438,6 +440,15 @@
     }
   }
 
+  // One publisher not answering is that card's business, not the site's: a
+  // quiet note in the card, no site-wide bar (site-status.js).
+  function sourceDownHtml(name) {
+    // During a site-wide problem the publisher isn't to blame; say so.
+    const ours = window.App.siteStatus?.problem?.();
+    const text = ours ? window.App.siteStatus.ourTrouble : `${name} isn't picking up. We'll ring again on the next refresh.`;
+    return `<div class="sourceDown" role="status">${window.App.statusIcons?.phone || ""}<span>${escapeHtml(text)}</span></div>`;
+  }
+
   function tickerFits() {
     const viewport = criticalNewsBar.querySelector(".criticalTickerViewport");
     const group = criticalNewsBar.querySelector(".criticalTickerGroup");
@@ -446,8 +457,9 @@
 
   // A still ticker is redrawn every 5 minutes; a scrolling one is not, since
   // a redraw would jump it back to the start mid-read. Prices are rewritten
-  // in place every minute, scrolling or not, like the Markets board. Both
-  // timers rest while the page is hidden.
+  // in place every 5 minutes, scrolling or not: the Worker refreshes each
+  // stock's price that often (quotes.js FRESH_MS), so asking more often only
+  // spends the daily request allowance. Both timers rest while hidden.
   window.App.everyWhileVisible(() => {
     if (criticalNewsBar?.classList.contains("isStatic")) renderCriticalTicker(true);
   }, 5 * 60 * 1000);
@@ -455,7 +467,7 @@
     if (criticalNewsBar && window.App.cfg?.newsTickerContent === "prices") {
       window.App.tickerMarkets.update(criticalNewsBar, window.App.cfg.newsTickerMarket || "watchlist");
     }
-  }, 60 * 1000);
+  }, 5 * 60 * 1000);
   // Narrower window or bigger text: still headlines that no longer fit go
   // back to scrolling (redrawn from the feed cache).
   window.addEventListener("resize", () => {
@@ -767,6 +779,13 @@
       try {
         const items = await fetchNewsItems(w.rss, w.headlinesCount || 6, !fresh);
 
+        // A feed that failed comes back empty too, but leaves a retry wait
+        // behind: that is the publisher not answering, not a quiet feed.
+        if (items.length === 0 && window.App.getRssCooldownStatus?.(w.rss)?.routesOnCooldown > 0) {
+          list.innerHTML = sourceDownHtml(w.name);
+          errorCount++;
+          return;
+        }
         if (items.length === 0) {
           list.innerHTML = "";
           const emptyMsg = document.createElement("div");
@@ -787,7 +806,7 @@
         successCount++;
       } catch (error) {
         handleError(error, `Loading ${w.name}`);
-        showError(`Failed to load ${w.name}. Please try again.`, list);
+        list.innerHTML = sourceDownHtml(w.name);
         errorCount++;
       }
     }));

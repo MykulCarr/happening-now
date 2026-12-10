@@ -1,0 +1,6 @@
+{
+  "_how": "A notice for a problem we know about. Fill message and until (ISO time, e.g. 2026-12-10T13:00:00Z) and deploy; it hides itself once until has passed. Leave message empty for none. See CLAUDE.md, Trouble notices.",
+  "title": "",
+  "message": "",
+  "until": ""
+}

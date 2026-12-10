@@ -892,6 +892,33 @@ That rewrites the block between the `coverage:start`/`coverage:end` markers from
 the JSON, so the page can't drift from the data. It's written into the committed
 HTML rather than rendered client-side so crawlers can see the city names.
 
+## Trouble notices (2026-12-09)
+
+What readers see when something fails, designed on the "When things go
+wrong" canvas Mike approved (claude.ai/artifact/317jZ1AhTCrPB1hPUtavK2).
+
+- **`404.html`**: Cloudflare serves it for any address with no file
+  (`not_found_handling: "404-page"` in `wrangler.jsonc`, production and
+  beta), with a real 404 status. It can be served at any depth, so every
+  path in it is absolute (`/assets/...`); it is `noindex`.
+- **`assets/site-status.js` + `site-status.css`** (News, Weather, Markets;
+  loaded right after `common.js`). It watches our own `/v1` calls only
+  (it wraps `fetch` but never changes a call), and when one fails in a way
+  our API never answers (a network error, or a response that is not our
+  JSON) it asks `/v1/health`. Our JSON = fine; text with `1027` =
+  Cloudflare's free daily limit (100,000 Worker requests; resets 00:00 UTC,
+  shown in the reader's time zone); anything else = our service is down
+  (retries every minute). Offline comes from the browser. A normal visit
+  costs no extra request. Our API's own JSON errors (a publisher down) are
+  left to the card: `news.js` shows "<source> isn't picking up", unless
+  `App.siteStatus.problem()` says the trouble is ours.
+- Static pages never count toward the limit (no Worker script in front
+  of them), so pages, `404.html` and `status.json` load on a limit day.
+- **Posting a notice:** fill `message` (and optional `title`) and `until`
+  (ISO time) in `status.json` and deploy. It shows on those pages until
+  `until` passes, then hides itself. Empty `message` = none.
+- Priority: offline, then limit, then down, then a posted notice.
+
 ## Ops reminders
 
 The two things here that fail *silently* get an email, sent by
