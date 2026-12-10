@@ -258,7 +258,7 @@
     renderMode: "smooth",
     // Whole-site text size (styles.css scales the page with zoom) and the
     // top-bar clock's format; both set on Settings > General.
-    textSize: "normal", logo: "bluebird", // logo: Settings > General (assets/logos/<id>.svg); bluebird is the main logo
+    textSize: "normal", logo: "bluebird", pageIcons: true, // logo: Settings > General (assets/logos/<id>.svg); bluebird is the main logo
     clock24: false,
     startupPage: "news",
     zipCode: "",
@@ -407,6 +407,7 @@
       ? String(out.renderMode).toLowerCase()
       : DEFAULTS.renderMode;
     out.textSize = TEXT_SIZES.includes(out.textSize) ? out.textSize : DEFAULTS.textSize;
+    out.pageIcons = out.pageIcons !== false;
     out.logo = /^(classic|sunrise|on-air|cardinal|bluebird|vixen|wolf|gnu)$/.test(out.logo) ? out.logo : DEFAULTS.logo;
     out.clock24 = out.clock24 === true;
     out.startupPage = ["news", "weather", "stocks", "today"].includes(out.startupPage) ? out.startupPage : DEFAULTS.startupPage;
@@ -870,6 +871,7 @@
     document.documentElement.setAttribute("data-render-mode", cfg.renderMode || "smooth");
     document.documentElement.setAttribute("data-font-size", "normal");
     document.documentElement.setAttribute("data-text-size", cfg.textSize || "normal"); document.documentElement.setAttribute("data-logo", cfg.logo || "classic");
+    document.documentElement.setAttribute("data-page-icons", cfg.pageIcons === false ? "off" : "on");
   }
 
   function escapeHtml(s) {

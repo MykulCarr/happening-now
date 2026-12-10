@@ -324,6 +324,11 @@ Two traps that both produce confident, wrong answers:
   needs its three page SVGs, rules in `logo.css`, and lines in `sw.js`.
   The drawings were made by a Python script during the mock-up, not kept
   in the repo; edit the SVGs directly.
+  Since 2026-12-10 (#smh0w) they are 59px on desktop and 30px on phones,
+  and Settings > General can hide them (`cfg.pageIcons` ->
+  `data-page-icons="off"`, set by `look.js` too); the side-by-side heading
+  layout in `logo.css` applies only while they show. Every set is on the
+  admin Examples tile.
 - **No shake between pages (2026-12-10, #ltwba).** Three causes, all fixed;
   keep them fixed. (1) The reader's look (`data-theme`, `data-logo`,
   `data-text-size`, ...) is set by `assets/look.js`, loaded **first in

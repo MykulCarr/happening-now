@@ -18,5 +18,6 @@
   h.setAttribute("data-render-mode", mode === "stable" ? "stable" : "smooth");
   h.setAttribute("data-font-size", "normal");
   h.setAttribute("data-text-size", pick(c.textSize, ["small", "normal", "large", "larger"], "normal", "normal"));
+  h.setAttribute("data-page-icons", c.pageIcons === false ? "off" : "on");
   h.setAttribute("data-logo", /^(classic|sunrise|on-air|cardinal|bluebird|vixen|wolf|gnu)$/.test(c.logo) ? c.logo : "bluebird");
 })();

@@ -108,6 +108,9 @@
         <p class="adSmall">Shown with its scripts off, so looking here never counts as a visit. <a href="/this-page-does-not-exist" target="_blank" rel="noopener">Open the real one</a>.</p>
         <h3 class="adH3">Logos readers can pick (Settings › General)</h3>
         <div class="adLogos">${LOGOS.map(([id, name]) => `<figure><img src="/assets/logos/${id}.svg" width="72" height="72" alt=""><figcaption>${esc(name)}</figcaption></figure>`).join("")}</div>
+        <h3 class="adH3">Page pictures (beside the News, Weather and Markets headings; readers can hide them)</h3>
+        <div class="adLogos">${LOGOS.filter(([id]) => id !== "sunrise").map(([id, name]) => ["news", "weather", "markets"].map((p) => `<figure><img src="/assets/logos/pages/${id}-${p}.svg" width="72" height="72" alt="" loading="lazy"><figcaption>${esc(name)} · ${p}</figcaption></figure>`).join("")).join("")
+          + ["clear", "partly", "cloudy", "rain", "snow", "storm", "night"].map((k) => `<figure><img src="/assets/logos/pages/sky-${k}.svg" width="72" height="72" alt="" loading="lazy"><figcaption>Sunrise · ${k}</figcaption></figure>`).join("")}</div>
         <h3 class="adH3">Page icons in alert</h3>
         <p class="adSmall adGap">Breaking news, a severe local weather alert, the S&amp;P 500 down or up 3% in a day. The bluebird and gnu react; every other set wears the badge.</p>
         <div class="adLogos">${ALERTS.map(([k, name]) => ["bluebird", "gnu"].map((s) => `<figure><img src="/assets/logos/alerts/${s}-${k}.svg" width="72" height="72" alt=""><figcaption>${esc(name)}</figcaption></figure>`).join("")
