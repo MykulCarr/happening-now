@@ -6,7 +6,7 @@ write freely.
 
 updated: 2026-12-10
 health: ok
-next: decide on the swirly-lines heading idea (mock-up first); then #xshhy hints; widget 1.11 is live, install on Pixel and tablet when plugged in
+next: Mike picks a heading filler from the mock-up (DQoRiUZYbfmLBA4vxYw1Uv), then build; #smh0w page pictures on beta, waiting for prod OK
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
