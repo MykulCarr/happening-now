@@ -1,5 +1,15 @@
 # Notes
 
+## 2026-12-10 — Product Hunt art, NYC weather default, one logo lockup
+
+- Product Hunt art in docs/sharing/product-hunt/ (240px thumbnail, five 1270x760 gallery images from the live site), made by docs/sharing/tools/product-hunt.js; on the admin Sharing kit under Posts. Re-take before launch.
+- New visitors with no location see New York City (10001, App.WEATHER_DEFAULT_ZIP) in the top bar, Weather page (labelled) and Today view. Mike first picked Springfield (Homer's town), then chose NYC. Weather only: never saved, local news still asks.
+- One logo lockup: letterheads "free news, weather and markets · happening-now.net", QR cards with "news, weather and markets", About page without the address. All six kit sets rebuilt.
+- Fixed: six info pages (About, Terms, Privacy, Feedback, Android, 404) never loaded common-weather.js, so their top-bar weather showed a warning sign.
+- Welcome box no longer claims a night-sky feature; four British spellings made US.
+- #ohrhn split: Mike's remaining steps moved to YOUR-TURN (look over beta, names in the documents).
+- All on beta, not production. Next: Mike looks over beta, then one production deploy.
+
 ## 2026-12-10 — DDoS alert
 
 Mike set up the Cloudflare HTTP DDoS Attack Alert (email only; Destinations are for webhooks/PagerDuty and stay empty). Ticked in YOUR-TURN (#5fjmn) on his word. Mike also answered a dashboard question; nothing had reached this project yet at sync time. Next: the Workers Paid decision (#og4qp) and the board approvals (#yfqfo).
