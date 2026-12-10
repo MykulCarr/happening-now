@@ -5,21 +5,39 @@
 }
 
 
-/* Keep the topbar fully static — no animation between pages */
+/* The top bar holds still: its frame never morphs (the group animates
+   position and size unless told not to), and the old and new bars, now the
+   same shape (look.js, the reserved clock and weather room), cross-fade
+   quickly so the clock and weather don't blink while the new page fills
+   them in. */
+::view-transition-group(topbar) { animation: none; }
 ::view-transition-old(topbar),
-::view-transition-new(topbar) {
-  animation: none;
-  mix-blend-mode: normal;
-}
+::view-transition-new(topbar) { animation-duration: 120ms; }
 
-/* Slide main content in from slightly below on arrival */
+/* The page itself: the browser's own quick cross-fade. It used to slide 6px
+   and fade out before fading in, which dipped to dark under the frosted top
+   bar and read as a shake (2026-12-10, #ltwba). */
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: 220ms ease hn-page-in;
+  animation-duration: 150ms;
 }
 
-::view-transition-old(root) {
-  animation: 180ms ease hn-page-out;
+/* Reduced effects, or a device asking for less motion: no animation at all. */
+html[data-render-mode="stable"]::view-transition-group(*),
+html[data-render-mode="stable"]::view-transition-old(*),
+html[data-render-mode="stable"]::view-transition-new(*) {
+  animation: none !important;
 }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Same width on every page, scrollbar or not, so nothing jumps sideways. */
+html { scrollbar-gutter: stable; }
 
 
 

@@ -320,6 +320,22 @@ Two traps that both produce confident, wrong answers:
   needs its three page SVGs, rules in `logo.css`, and lines in `sw.js`.
   The drawings were made by a Python script during the mock-up, not kept
   in the repo; edit the SVGs directly.
+- **No shake between pages (2026-12-10, #ltwba).** Three causes, all fixed;
+  keep them fixed. (1) The reader's look (`data-theme`, `data-logo`,
+  `data-text-size`, ...) is set by `assets/look.js`, loaded **first in
+  `<head>`, not deferred**, on every page; `common.js` is deferred, so
+  pages used to paint once in the default look and snap (logo grew, bar
+  re-centered, light themes flashed dark). Its rules must match
+  `normalizeConfig` / `applyThemeDensity`. (2) The top bar's clock and
+  weather hosts hold their filled size while `:empty` (end of
+  `topbar.css`); re-measure if the bar's contents change. (3) The view
+  transition never morphs the top bar's frame and cross-fades the page in
+  150ms (it used to slide and fade through dark); Reduced effects and
+  `prefers-reduced-motion` turn it off. `header#topbar` transitions only
+  `top`, never `all`. Firefox has no cross-page transitions, so (1) and
+  (2) are its whole fix. Check with a frame-by-frame recording (CDP
+  `Page.startScreencast`) of a nav click on a **staged** build: the dev
+  server builds the top bar in JS and flashes the legacy one first.
 - **Alert page icons (2026-12-10).** `assets/page-alerts.js` (loaded on
   News, Weather, Markets) sets `data-alert` on `<html>` (`news`,
   `weather`, `down`, `up`) from data the page already fetched: a local NWS

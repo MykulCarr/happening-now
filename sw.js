@@ -9,6 +9,7 @@ const ASSETS_TO_CACHE = [
   '/markets',
   '/settings',
   '/feedback',
+  '/assets/look.js',
   '/assets/common.js',
   '/assets/logos/classic.svg', '/assets/logos/sunrise.svg', '/assets/logos/on-air.svg', '/assets/logos/cardinal.svg',
   '/assets/logos/bluebird.svg', '/assets/logos/vixen.svg', '/assets/logos/wolf.svg', '/assets/logos/gnu.svg',

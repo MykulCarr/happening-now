@@ -9,18 +9,6 @@ header#topbar {
   view-transition-name: topbar;
 }
 
-@keyframes hn-page-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-@keyframes hn-page-out {
-  to {
-    opacity: 0;
-  }
-}
 
 /* On a phone the top bar's menu, logo, clock and weather only just fit at
    normal size, so it opts out (zoom multiplies: 1/1.12, 1/1.25), the way a
@@ -64,8 +52,14 @@ header#topbar {
   backdrop-filter: blur(20px) saturate(180%);
   background: linear-gradient(to bottom, rgba(0, 0, 0, .40), rgba(0, 0, 0, .15));
   border-bottom: 1px solid rgba(255, 255, 255, .10);
-  transition: all 0.3s ease;
+  /* Only its slide down under a location banner. "all" also animated the
+     theme being applied on every page load. */
+  transition: top 0.3s ease;
 }
+
+/* Reduced effects: no frosted blur behind the top bar (a solid bar instead). */
+html[data-render-mode="stable"] header#topbar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-render-mode="stable"][data-tone="dark"] header#topbar { background: #0c3142; }
 
 /* Topbar layout */
 header#topbar .pageHeadActions {
@@ -1312,3 +1306,15 @@ html[data-logo="gnu"] .hn-dot { background-image: url("logos/gnu.svg"); }
 html[data-logo]:not([data-logo="classic"]) .hn-dot { width: 40px; height: 40px; box-shadow: none; }
 @media (min-width: 761px) { html[data-logo]:not([data-logo="classic"]) .hn-dot { width: 44px; height: 44px; } }
 html[data-logo]:not([data-logo="classic"]) .hn-brand .hn-dot { display: block; }
+
+/* Hold the clock's and weather's room before infobar.js fills them, so the
+   bar is its finished shape from the first paint and nothing re-centers or
+   wraps when they arrive (2026-12-10, #ltwba). Sizes measured from the
+   filled bar; :empty lets the real content decide once it is there. */
+@media (min-width: 761px) {
+  .hn-time-section:empty { min-width: 143px; min-height: 45px; }
+  .hn-host-weather:empty { min-height: 71px; }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  .hn-host-weather:empty { min-height: 126px; }
+}
