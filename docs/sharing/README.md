@@ -5,8 +5,31 @@ Printable and pasteable material for telling people about the site. Edit the
 copies are ready to print. Every claim is checked against what the site really
 does: if you change one, keep it true.
 
-- **flyer**: the one-page poster with QR code and tear-off tabs. This is what goes on the board.
-- **qr-cards**: twelve small QR cards per page, to cut out along the dashed lines.
-- **posting-request**: a letter asking a bulletin-board approver (hospital or university) for permission to post the flyer.
-- **letter**: a letter to campus communications / signage about screens and newsletters.
+## With a logo: `logos/<idea>/`
+
+One folder per logo idea (sunrise, on-air, scoop, cardinal, bluebird,
+hummingbird; drawn on the "Happening Now logo ideas" canvas,
+https://claude.ai/artifact/5QaDRicZph6WS7JPYs3k29). Each has:
+
+- **flyer**: the poster for a bulletin board, with the QR code and tear-off tabs.
+- **qr-cards**: ten 3.5 x 2 in cards per page (business-card size; cut on the dashes, or print on card stock).
+- **posting-request**: asks a bulletin-board approver (hospital or university) for permission to post the flyer.
+- **letter**: to campus communications / signage about screens and newsletters.
+- `logo-<idea>.png` / `.svg` and `qr-<idea>.png` (the QR code with the logo in the middle).
+
+Every QR code was read back by a scanner from the printed PDF before it was kept.
+
+## Without a logo (the first versions)
+
+The editable `.odt` copies are in `Templates/`; the `.pdf` copies sit here.
+
+
+- **flyer**, **qr-cards**, **posting-request**, **letter**: as above, plain.
 - **posts-and-listings**: ready-to-paste text for Reddit, Mastodon, AlternativeTo, Product Hunt and Indie Hackers.
+
+## Rebuilding the logo sets
+
+In `tools/`: `npm install`, then `node render-logos.js` (draws `art/` with
+headless Chrome and test-scans each QR code), `node kit.js` (writes
+`kit/<idea>/*.docx`), and `sh to-odt-pdf.sh kit/*/*.docx`. Copy the `.odt`
+and `.pdf` files into `logos/<idea>/`. `art/` and `kit/` are scratch.
