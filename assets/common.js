@@ -1409,10 +1409,9 @@
     everyWhileVisible,
     LS_KEY,
     API_ORIGIN,
-    // Weather for a reader who hasn't set a location yet: Springfield, Oregon,
-    // the town Homer Simpson's Springfield was named after (Mike's pick,
-    // 2026-12-10). Weather only: never saved to cfg, never used for local news.
-    WEATHER_DEFAULT_ZIP: "97477",
+    // Weather for a reader who hasn't set a location yet: New York City (Mike's
+    // pick, 2026-12-10). Weather only: never saved to cfg, never used for local news.
+    WEATHER_DEFAULT_ZIP: "10001",
     WATCHLIST_MAX: 18, // each stock costs its own chart request, so one reader's list stays cheap
     RSS_PROXY_BASE,
     RSS_AGGREGATORS,
