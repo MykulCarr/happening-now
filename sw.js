@@ -105,7 +105,7 @@ self.addEventListener('fetch', (event) => {
   // sees, which would leave reader reports on the device after one visit and
   // serve them offline with no login.
   const path = new URL(event.request.url).pathname;
-  if (path === '/admin' || path === '/admin.html' || path.startsWith('/v1/admin/')) return;
+  if (path === '/admin' || path === '/admin.html' || path.startsWith('/admin/') || path.startsWith('/v1/admin/')) return;
   // Nor the widget app download: an offline copy of an installer is no use,
   // and a stale version.json would hide an update.
   if (path.startsWith('/assets/widget-app/')) return;

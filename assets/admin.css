@@ -122,3 +122,20 @@ a.adTileLink { text-decoration: none; color: inherit; }
 .adPlanCard h3 { margin: 0 0 6px; font-size: 16px; }
 .adPlanCard ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; color: var(--muted); }
 .adPlanKick { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fbbf24; }
+/* Sharing kit view (admin-kit.js) */
+.adKitSets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.adKitSet { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px;
+  border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+.adKitSet img { border-radius: 6px; }
+.adKitSet.active { border-color: var(--accent, #4ade80); background: var(--panel); font-weight: 700; }
+.adKitDocs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.adKitDoc { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); }
+.adKitDoc h3 { margin: 4px 0 0; font-size: 16px; }
+.adKitDoc .adSmall { margin: 0; }
+.adKitPic img { display: block; width: 100%; height: auto; aspect-ratio: 8.5 / 11; object-fit: cover; object-position: top; border-radius: 6px; background: #fff; }
+.adKitDoc .adLinks a { min-height: 36px; font-size: 13px; padding: 0 10px; }
+/* Beta / live switch in the admin header */
+.adWhere { font-size: 15px; font-weight: 600; color: var(--muted); }
+.adSwitch { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; margin-left: auto; text-decoration: none; font-size: 14px; }
+.adSwitch + .adIconBtn { margin-left: 0; }
+@media (max-width: 560px) { .adWho { order: 9; flex-basis: 100%; } }

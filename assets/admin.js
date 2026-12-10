@@ -1,6 +1,6 @@
 /* /admin: three summary tiles that fit one screen; tapping a tile opens its
  * detail view below. Rows in a detail view are one line each and expand on
- * tap. The open view lives in the URL hash (#status, #plan, #reports, #pulse, #cloudflare, #sweep, #examples) so
+ * tap. The open view lives in the URL hash (#status, #plan, #kit, #reports, #pulse, #cloudflare, #sweep, #examples) so
  * refresh and Back keep your place. Read-only. Status and Examples are
  * in admin-status.js.
  *
@@ -12,7 +12,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => window.App.escapeHtml(String(s ?? ""));
-  const VIEWS = { status: "Status · right now", examples: "What readers see when something goes wrong", plan: "Marketing plan", reports: "Reader reports · last 30 days", pulse: "Is it useful? · last 30 days", cloudflare: "Cloudflare analytics", sweep: "Feed sweep" };
+  const VIEWS = { status: "Status · right now", examples: "What readers see when something goes wrong", plan: "Marketing plan", kit: "Sharing kit", reports: "Reader reports · last 30 days", pulse: "Is it useful? · last 30 days", cloudflare: "Cloudflare analytics", sweep: "Feed sweep" };
   let data = null;
   let names = null;          // rss URL -> source name, from the three catalogs
   let reasonFilter = "all";
@@ -104,10 +104,11 @@
   const status = window.HNAdminStatus.create({ esc, row, rerender: (v) => show(v), currentView: () => currentView() });
   // The plan is static text kept in admin.html (Access-protected), not in this public script.
   const viewPlan = () => $("adPlanTpl")?.innerHTML || "";
-  const RENDER = { status: status.viewStatus, examples: status.viewExamples, plan: viewPlan, reports: viewReports, pulse: viewPulse, cloudflare: analytics.viewCloudflare, sweep: viewSweep };
+  const kit = window.HNAdminKit.create({ esc, rerender: (v) => show(v), currentView: () => currentView() });
+  const RENDER = { status: status.viewStatus, examples: status.viewExamples, plan: viewPlan, kit: kit.view, reports: viewReports, pulse: viewPulse, cloudflare: analytics.viewCloudflare, sweep: viewSweep };
 
   function show(view) {
-    const open = RENDER[view] && (data || ["status", "examples", "plan"].includes(view)) ? view : "";
+    const open = RENDER[view] && (data || ["status", "examples", "plan", "kit"].includes(view)) ? view : "";
     document.querySelectorAll(".adTile[data-view]").forEach((t) => {
       const on = t.dataset.view === open;
       t.classList.toggle("active", on);
@@ -154,6 +155,15 @@
   }
   const loadAll = () => { load(); status.load().then(() => status.fillTiles($)); };
   $("adRefresh").addEventListener("click", loadAll);
+  // Beta and live each have their own admin page; this button jumps to the
+  // other one, keeping the open view (#kit, #status...).
+  const onBeta = location.hostname.startsWith("beta.");
+  $("adWhere").textContent = onBeta ? "· Beta" : location.hostname === "happening-now.net" ? "· Live" : "· Local";
+  $("adSwitch").textContent = onBeta ? "Open live admin ↗" : "Open beta admin ↗";
+  $("adSwitch").addEventListener("click", (e) => {
+    e.preventDefault();
+    location.href = (onBeta ? "https://happening-now.net/admin" : "https://beta.happening-now.net/admin") + location.hash;
+  });
   show(currentView()); // views that need no data (plan, examples) open at once
   loadAll();
 })();

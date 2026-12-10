@@ -8,8 +8,7 @@ does: if you change one, keep it true.
 ## With a logo: `logos/<idea>/`
 
 One folder per logo idea (sunrise, on-air, scoop, cardinal, bluebird,
-hummingbird; drawn on the "Happening Now logo ideas" canvas,
-https://claude.ai/artifact/5QaDRicZph6WS7JPYs3k29). Each has:
+hummingbird; all are shown on the admin page's Examples tile). Each has:
 
 - **flyer**: the poster for a bulletin board, with the QR code and tear-off tabs.
 - **qr-cards**: ten 3.5 x 2 in cards per page (business-card size; cut on the dashes, or print on card stock).
@@ -35,3 +34,8 @@ In `tools/`: `npm install`, then `node render-logos.js` (draws `art/` with
 headless Chrome and test-scans each QR code), `node kit.js` (writes
 `kit/<idea>/*.docx`), and `sh to-odt-pdf.sh kit/*/*.docx`. Copy the `.odt`
 and `.pdf` files into `logos/<idea>/`. `art/` and `kit/` are scratch.
+
+Then, from the repo root, `sh docs/sharing/tools/make-previews.sh` writes a
+first-page picture (`<name>.jpg`) beside every PDF. The admin page's
+Sharing kit tile (beta and live, behind the login) shows those pictures with
+open and download buttons; each deploy copies this folder to `/admin/kit/`.

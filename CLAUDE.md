@@ -297,9 +297,9 @@ Two traps that both produce confident, wrong answers:
   `topbar.css`, a button in `settings.html` and a line in `sw.js`. The
   Android widget app (`android-widget/`) has the bluebird as its launcher
   icon since 1.7 (adaptive icon in `res/mipmap-anydpi/`, tile colour
-  `ic_launcher_bg`). The designs,
-  and where they came from, are on the "Happening Now: logos and marketing
-  plan" canvas (claude.ai/artifact/5QaDRicZph6WS7JPYs3k29)
+  `ic_launcher_bg`). All seven
+  logos are on the admin page's Examples tile, and the marketing plan on
+  its Marketing plan tile (the design canvases were retired 2026-12-09)
 - **Text size is CSS `zoom` on `<html>` (`data-text-size`, `cfg.textSize`).**
   The site is sized in px, so a font-size change only ever reached ~18 rules
   (the old, never-exposed `data-font-size`). zoom scales like the browser's
@@ -924,8 +924,8 @@ HTML rather than rendered client-side so crawlers can see the city names.
 
 ## Trouble notices (2026-12-09)
 
-What readers see when something fails, designed on the "When things go
-wrong" canvas Mike approved (claude.ai/artifact/317jZ1AhTCrPB1hPUtavK2).
+What readers see when something fails, designed on a canvas Mike approved
+(since retired; every notice is drawn live on the admin page's Examples tile).
 
 - **`404.html`**: Cloudflare serves it for any address with no file
   (`not_found_handling: "404-page"` in `wrangler.jsonc`, production and
@@ -995,7 +995,7 @@ Tiles in two groups, the site first (Mike asked, 2026-12-09):
   `cf-analytics.mjs`); *Examples* (every trouble bar drawn by the real
   `App.siteStatus.example()` in `site-status.js`, the news-card notices,
   the 404 page in a **sandboxed** frame so it runs no scripts and is never
-  counted as a visit, and all seven logos); *Sharing kit* (beta only).
+  counted as a visit, and all seven logos); *Sharing kit* (`admin-kit.js`, see "Sharing material" below).
   All of it lives in `assets/admin-status.js`.
   *Marketing plan* is static text in a `<template>` in `admin.html`
   itself, **not** in a script: `/admin` is behind Access, `/assets/` is
@@ -1006,7 +1006,7 @@ Everything shown is escaped through `esc()`; `/v1/admin/*` checks the
 Access JWT in `admin.mjs` before any route, so a new admin route goes
 after that check.
 
-## Sharing material and the beta-only kit
+## Sharing material and the admin kit
 
 `docs/sharing/` holds the flyers, QR business cards (3.5 x 2 in, ten a
 page), letters and ready-to-paste posts for telling people about the site:
@@ -1015,12 +1015,16 @@ idea in `logos/<id>/`. Its README says how to rebuild them
 (`docs/sharing/tools`, which also test-scans every QR code). Claims in
 them are checked against what the site does; keep them true.
 
-Beta serves the same files at **`/admin-kit/`**, linked from `/admin`:
-`stage-public-assets.ps1 -IncludeUnreleased` copies them and writes the
-page. Production gets neither: the link sits in a `<!-- beta-only -->`
-block that production staging cuts out. Beta is behind Access, so only
-Mike sees it. It is view-and-download; changing a file still means
-editing `docs/sharing` and redeploying beta.
+The admin page's **Sharing kit** tile shows them, on beta and live: pick a
+logo set, see each document's first page, open or download the PDF and the
+.odt (`assets/admin-kit.js`). Staging copies `docs/sharing` to
+`/admin/kit/` with a `files.json` list. **Everything under `/admin/` is
+behind Access on both hosts** (checked 2026-12-09: `/admin/x.pdf` answers
+302 to the login), and `sw.js` never caches `/admin/*`. Keep private files
+under `/admin/`, never `/assets/`. The first-page pictures (`<name>.jpg`
+beside each PDF) come from `sh docs/sharing/tools/make-previews.sh` (uses
+LibreOffice); rerun it after rebuilding the kit. The admin header's
+"Open live / beta admin" button jumps between the two admin pages.
 
 ## Deploying
 

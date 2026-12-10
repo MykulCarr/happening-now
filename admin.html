@@ -21,8 +21,9 @@
 
   <main class="container adPage">
     <div class="adHead">
-      <h1>Admin</h1>
+      <h1>Admin <span class="adWhere" id="adWhere"></span></h1>
       <span class="adWho" id="adSignedIn">Loading…</span>
+      <a class="btn adSwitch" id="adSwitch" href="https://beta.happening-now.net/admin">Beta admin</a>
       <button type="button" class="btn adIconBtn" id="adRefresh" aria-label="Refresh" title="Refresh">↻</button>
     </div>
 
@@ -45,13 +46,11 @@
         <span class="adTileLabel">Marketing plan</span>
         <span class="adTileSub">steps, load, house rules</span>
       </button>
-      <!-- beta-only -->
-      <a class="adTile adTileLink" href="/admin-kit/">
-        <span class="adTileNum">&#8599;</span>
+      <button type="button" class="adTile" role="tab" data-view="kit" aria-selected="false" aria-controls="adDetail">
+        <span class="adTileNum">7</span>
         <span class="adTileLabel">Sharing kit</span>
-        <span class="adTileSub">flyers, cards, letters (beta)</span>
-      </a>
-      <!-- /beta-only -->
+        <span class="adTileSub">flyers, QR cards, letters</span>
+      </button>
     </div>
     <h2 class="adGroupHead">Readers and traffic</h2>
     <div class="adTiles" role="tablist" aria-label="Readers and traffic">
@@ -119,6 +118,7 @@
   <script defer src="assets/topbar.js"></script>
   <script defer src="assets/admin-analytics.js?v=20261025a"></script>
   <script defer src="assets/admin-status.js"></script>
+  <script defer src="assets/admin-kit.js"></script>
   <script defer src="assets/admin.js?v=20261019c"></script>
 </body>
 </html>

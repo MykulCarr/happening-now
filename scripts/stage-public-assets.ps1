@@ -84,37 +84,54 @@ if (-not $IncludeUnreleased) {
   }
 }
 
-# Beta only, for good: the sharing kit (docs/sharing: logos, flyers, QR
-# cards, letters) at /admin-kit/, linked from the admin page. The beta host is
-# behind Cloudflare Access, so only Mike sees it; production gets neither the
-# files nor the link (the <!-- beta-only --> blocks are cut from its HTML).
-if ($IncludeUnreleased) {
-  $kitSrc = Join-Path $repoRoot "docs/sharing"
-  $kitDst = Join-Path $target "admin-kit"
-  New-Item -ItemType Directory -Force -Path $kitDst | Out-Null
-  $sections = @()
-  $groups = @(@{ Name = "Plain (no logo)"; Dir = $kitSrc; Rel = "" }, @{ Name = "Editable templates"; Dir = (Join-Path $kitSrc "Templates"); Rel = "Templates/" })
-  Get-ChildItem -Directory (Join-Path $kitSrc "logos") | ForEach-Object { $groups += @{ Name = "Logo: " + $_.Name; Dir = $_.FullName; Rel = "logos/" + $_.Name + "/"; Logo = "logos/" + $_.Name + "/logo-" + $_.Name + ".png" } }
-  foreach ($g in $groups) {
-    if (-not (Test-Path $g.Dir)) { continue }
-    $files = Get-ChildItem -File $g.Dir | Where-Object { $_.Extension -in ".pdf", ".odt", ".png", ".svg" }
-    if (-not $files) { continue }
-    $out = Join-Path $kitDst $g.Rel
-    New-Item -ItemType Directory -Force -Path $out | Out-Null
-    $files | Copy-Item -Destination $out
-    $img = if ($g.ContainsKey("Logo")) { "<img src=""$($g.Logo)"" width=""56"" height=""56"" alt="""">" } else { "" }
-    $links = ($files | ForEach-Object { "<li><a href=""$($g.Rel)$($_.Name)"">$($_.Name)</a></li>" }) -join ""
-    $sections += "<section>$img<h2>$($g.Name)</h2><ul>$links</ul></section>"
+# The sharing kit (docs/sharing: logos, flyers, QR cards, letters) at
+# /admin/kit/, on beta and production. Everything under /admin is behind
+# Cloudflare Access on both hosts, so only Mike can open it. files.json is
+# the list the admin page's Sharing kit tile draws (assets/admin-kit.js).
+$kitSrc = Join-Path $repoRoot "docs/sharing"
+$kitDst = Join-Path $target "admin/kit"
+New-Item -ItemType Directory -Force -Path $kitDst | Out-Null
+function Get-KitDocs($pdfDir, $odtDir, $rel, $odtRel, $suffix) {
+  Get-ChildItem -File $pdfDir -Filter *.pdf | Sort-Object Name | ForEach-Object {
+    $base = $_.BaseName
+    $kind = $base -replace '^Happening-Now-', ''
+    if ($suffix) { $kind = $kind -replace ("-" + [regex]::Escape($suffix) + '$'), '' }
+    $odt = Join-Path $odtDir ($base + ".odt")
+    [ordered]@{
+      kind = $kind
+      pdf = $rel + $_.Name
+      jpg = $(if (Test-Path (Join-Path $pdfDir ($base + ".jpg"))) { $rel + $base + ".jpg" } else { $null })
+      odt = $(if (Test-Path $odt) { $odtRel + $base + ".odt" } else { $null })
+    }
   }
-  $kitPage = @"
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Sharing kit - Admin</title>
-<style>body{margin:0;background:#0c3142;color:#e6f1f5;font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:0 auto;padding:24px 16px}a{color:#4ade80}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}section{background:#12384a;border-radius:16px;padding:16px}h2{margin:8px 0;font-size:18px}ul{margin:0;padding-left:18px}li{padding:4px 0}</style></head>
-<body><main><p><a href="/admin">&larr; Admin</a></p><h1>Sharing kit</h1><p>Edit the .odt files in LibreOffice; print the .pdf files. Source: docs/sharing in the repo (its README says how to rebuild). Beta only.</p>
-<div class="grid">$($sections -join "`n")</div></main></body></html>
-"@
-  [System.IO.File]::WriteAllText((Join-Path $kitDst "index.html"), $kitPage)
-} else {
+}
+$sets = @()
+$logoDirs = Get-ChildItem -Directory (Join-Path $kitSrc "logos") | Sort-Object { if ($_.Name -eq "bluebird") { 0 } else { 1 } }, Name
+foreach ($d in $logoDirs) {
+  $id = $d.Name
+  $out = Join-Path $kitDst ("logos/" + $id)
+  New-Item -ItemType Directory -Force -Path $out | Out-Null
+  Get-ChildItem -File $d.FullName | Where-Object { $_.Extension -in ".pdf", ".odt", ".png", ".svg", ".jpg" } | Copy-Item -Destination $out
+  $rel = "logos/$id/"
+  $sets += [ordered]@{
+    id = $id
+    logo = $rel + "logo-$id.png"
+    docs = @(Get-KitDocs $d.FullName $d.FullName $rel $rel $id)
+    images = @(
+      [ordered]@{ name = "Logo (PNG)"; href = $rel + "logo-$id.png" },
+      [ordered]@{ name = "Logo (SVG)"; href = $rel + "logo-$id.svg" },
+      [ordered]@{ name = "QR code (PNG)"; href = $rel + "qr-$id.png" }
+    ) | Where-Object { Test-Path (Join-Path $kitDst $_.href) }
+  }
+}
+New-Item -ItemType Directory -Force -Path (Join-Path $kitDst "Templates") | Out-Null
+Get-ChildItem -File $kitSrc | Where-Object { $_.Extension -in ".pdf", ".jpg" } | Copy-Item -Destination $kitDst
+Get-ChildItem -File (Join-Path $kitSrc "Templates") -Filter *.odt | Copy-Item -Destination (Join-Path $kitDst "Templates")
+$sets += [ordered]@{ id = "plain"; logo = $null; docs = @(Get-KitDocs $kitSrc (Join-Path $kitSrc "Templates") "" "Templates/" $null); images = @() }
+[System.IO.File]::WriteAllText((Join-Path $kitDst "files.json"), (ConvertTo-Json -Depth 6 -Compress ([ordered]@{ sets = $sets })))
+
+# Production cuts <!-- beta-only --> blocks from every page; beta keeps them.
+if (-not $IncludeUnreleased) {
   Get-ChildItem -Path $target -Filter *.html | ForEach-Object {
     $html = [System.IO.File]::ReadAllText($_.FullName)
     $kept = [regex]::Replace($html, "(?s)[ \t]*<!-- beta-only -->.*?<!-- /beta-only -->[ \t]*\r?\n?", "")

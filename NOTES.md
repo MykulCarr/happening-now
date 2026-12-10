@@ -11,6 +11,11 @@
   all output escaped, route behind the JWT check, 404 preview sandboxed.
 - Marketing plan moved from the canvas onto /admin (template in admin.html,
   so it stays behind Access). Settings logo picker: "Show it big" viewer.
+- Canvases deleted (Mike's OK); everything is on /admin now.
+- #andgc Sharing kit on /admin, beta and live: /admin/kit/ (behind Access on
+  both, verified), files.json from staging, first-page pictures via
+  LibreOffice (make-previews.sh). Header button jumps beta <-> live admin.
+- YOUR-TURN: Bot Fight Mode, Under Attack switch, DDoS alert email, 2FA.
 - Next: Mike checks the Status tile, installs widget 1.7; Product Hunt art.
 
 ## 2026-12-09 (night) — trouble notices, market ticker, limits, logos and the sharing kit
