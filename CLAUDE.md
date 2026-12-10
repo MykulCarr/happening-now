@@ -28,6 +28,13 @@ runbook and an ops monitoring checklist in `docs/`. Treat changes accordingly.
   `node scripts/css-compare.mjs` (dev server on 8091): it compares every
   element's computed style on all 12 pages, 3 themes, 5 widths against the
   last commit and must report no differences
+- `assets/logo.css` — the reader's logo drawn big (class `hn-logo`, follows
+  `data-logo` like the top bar's `.hn-dot`): the page headings on desktop
+  (>980px), Settings > General, the Today view header (with a big clock and
+  the address, for lobby screens) and the admin header. Linked on those
+  pages only. Added 2026-12-09 (option A of the bigger-logos mock-up); the
+  Android widget (1.8) has the bluebird in its top row, logo only on the 4x5
+  because the name doesn't fit beside its big clock
 - `assets/topbar.css` — every rule for the top bar and its clock and weather
   (`.hn-*` plus the classes only `infobar.js` uses), split out of
   `styles.css` on 2026-12-09 in original order and linked right after it on
@@ -293,8 +300,8 @@ Two traps that both produce confident, wrong answers:
   `node docs/sharing/tools/make-icons.js <id> assets/icons` (the maskable
   icons keep the art inside Android's round crop) and move the
   `og-image.svg` mark. A new logo = its SVG in `assets/logos/`,
-  its id in the `normalizeConfig` pattern in `common.js`, a rule in
-  `topbar.css`, a button in `settings.html` and a line in `sw.js`. The
+  its id in the `normalizeConfig` pattern in `common.js`, a rule in both
+  `topbar.css` and `logo.css`, a button in `settings.html` and a line in `sw.js`. The
   Android widget app (`android-widget/`) has the bluebird as its launcher
   icon since 1.7 (adaptive icon in `res/mipmap-anydpi/`, tile colour
   `ic_launcher_bg`). All seven

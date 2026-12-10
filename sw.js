@@ -53,6 +53,7 @@ const ASSETS_TO_CACHE = [
   '/assets/infobar.js',
   '/assets/styles.css',
   '/assets/topbar.css',
+  '/assets/logo.css',
   '/assets/news.css',
   '/assets/weather.css',
   '/assets/markets.css',

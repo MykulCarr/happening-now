@@ -1306,5 +1306,8 @@ html[data-logo="scoop"] .hn-dot { background-image: url("logos/scoop.svg"); }
 html[data-logo="cardinal"] .hn-dot { background-image: url("logos/cardinal.svg"); }
 html[data-logo="bluebird"] .hn-dot { background-image: url("logos/bluebird.svg"); }
 html[data-logo="hummingbird"] .hn-dot { background-image: url("logos/hummingbird.svg"); }
-html[data-logo]:not([data-logo="classic"]) .hn-dot { width: 28px; height: 28px; box-shadow: none; }
+/* Bigger logos (2026-12-09, option A): 40px on phones, 44px from tablet up,
+   both inside the bar's existing height. */
+html[data-logo]:not([data-logo="classic"]) .hn-dot { width: 40px; height: 40px; box-shadow: none; }
+@media (min-width: 761px) { html[data-logo]:not([data-logo="classic"]) .hn-dot { width: 44px; height: 44px; } }
 html[data-logo]:not([data-logo="classic"]) .hn-brand .hn-dot { display: block; }

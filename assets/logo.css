@@ -1,0 +1,33 @@
+/* The reader's logo, drawn big (2026-12-09, option A of the "bigger logos"
+   mock-up): the page headings on desktop, Settings > General, the Today view
+   and the admin page. Any element with class hn-logo shows whichever logo
+   the reader picked (cfg.logo, set on <html> as data-logo by common.js);
+   the element sets its own size. The top bar's small .hn-dot has its own
+   rules in topbar.css. Paths are relative to this file. */
+.hn-logo {
+  display: block;
+  flex-shrink: 0;
+  background: url("icons/icon.svg") center/contain no-repeat;
+}
+html[data-logo="classic"] .hn-logo { background-image: url("logos/classic.svg"); }
+html[data-logo="sunrise"] .hn-logo { background-image: url("logos/sunrise.svg"); }
+html[data-logo="on-air"] .hn-logo { background-image: url("logos/on-air.svg"); }
+html[data-logo="scoop"] .hn-logo { background-image: url("logos/scoop.svg"); }
+html[data-logo="cardinal"] .hn-logo { background-image: url("logos/cardinal.svg"); }
+html[data-logo="bluebird"] .hn-logo { background-image: url("logos/bluebird.svg"); }
+html[data-logo="hummingbird"] .hn-logo { background-image: url("logos/hummingbird.svg"); }
+
+/* News, Weather and Markets: the logo beside the page name, wide screens
+   only (on a phone that space belongs to the headlines). */
+.pageHeadLogo { display: none; }
+@media (min-width: 981px) {
+  .pageHead>div:first-child:has(.pageHeadLogo) { align-items: center; gap: 18px; }
+  .pageHeadLogo { display: block; width: 88px; height: 88px; }
+  .pageHead:has(.pageHeadLogo) h1 { font-size: 30px; }
+}
+
+/* Settings > General: the chosen logo, big, under its label. */
+.settingsLogoBig { width: 120px; height: 120px; margin-top: 12px; }
+
+/* Admin page header. */
+.adLogo { width: 56px; height: 56px; }

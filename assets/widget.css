@@ -16,8 +16,18 @@
 .widget a { color: var(--accent); }
 
 /* ---- page header (Today view) and card header ---- */
-.wTop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 2px 4px; }
+.wTop { display: flex; align-items: center; gap: 14px; padding: 2px 4px; }
+.wTopLogo { width: 64px; height: 64px; }
+.wTopText { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.wTopText .wMeta { white-space: normal; }
 .wTopTitle { font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }
+.wClock { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 520px) {
+  .wTop { gap: 10px; }
+  .wTopLogo { width: 48px; height: 48px; }
+  .wTopTitle { font-size: 1.2rem; }
+  .wClock { font-size: 1.25rem; }
+}
 .wHead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .wTitle { font-weight: 600; font-size: 1rem; }
 .wMeta { color: var(--muted); font-size: .75rem; white-space: nowrap; }

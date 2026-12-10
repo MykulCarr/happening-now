@@ -6,9 +6,11 @@ write freely.
 
 updated: 2026-12-09
 health: ok
-next: Logo mock-up for bigger logos everywhere (site pages, Settings, Today view, admin, Android widget app), then build it; Mike fills in names on the updated sharing kit (QR tear-offs, news-package offer) and asks for board approvals
+next: Mike installs widget 1.8 on both phone copies and checks the bigger logos on beta and live; fills in names on the sharing kit and asks for board approvals
 blocked:
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
+
+2026-12-09 (logos): bigger logos everywhere (option A): 44px in the desktop top bar, 40px on phones, 88px beside the page name on desktop News/Weather/Markets, 120px in Settings > General, a Today view header with logo, address and big clock, the admin header; assets/logo.css. Widget app 1.8: the bluebird in its top row (logo only on the 4x5).
 
 2026-12-09 (share kit): flyer tear-offs each carry a plain QR code (scan-tested), a "Build your own" point (your town's news and weather, your sources, your markets); both letters offer a custom news package Mike looks after (hospital view in the posting request, school view in the campus letter). Plain no-logo kit retired. News packages plan (admin-only, not built) in docs/news-packages-plan.md.
 

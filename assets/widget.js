@@ -329,7 +329,7 @@
     const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
     if (!root.querySelector("[data-part]")) {
       root.innerHTML = `
-        <header class="wTop"><span class="wTopTitle">Today</span><span class="wMeta"></span></header>
+        <header class="wTop"><span class="hn-logo wTopLogo" aria-hidden="true"></span><div class="wTopText"><span class="wTopTitle">Happening Now · Today</span><span class="wMeta"></span></div><span class="wClock"></span></header>
         ${showSend ? sendCard() : ""}
         ${Object.keys(PARTS).map((k) => `<section class="wCard" data-part="${k}" style="min-height:${reserved(k)}px"><div class="wEmpty">Loading…</div></section>`).join("")}`;
       if (showSend) App.widgetLink.build().then((built) => {
@@ -339,7 +339,9 @@
         a.textContent = "Send to phone widget";
       }).catch((e) => { console.warn("[widget] send", e); root.querySelector(".wSend").textContent = "Couldn't prepare settings. Reload to retry."; });
     }
-    root.querySelector(".wTop .wMeta").textContent = `${today} · Updated ${clock()}`;
+    // The address is in the header for lobby screens: people reading it on a
+    // wall need to know where to find it themselves.
+    root.querySelector(".wTop .wMeta").textContent = `happening-now.net · ${today} · Updated ${clock()}`;
     await Promise.all(Object.keys(PARTS).map(fill));
   }
 
@@ -434,4 +436,10 @@
   run().finally(() => setTimeout(() => root.classList.add("wSettled"), 400));
   // A plain timer if a cached older common.js lacks everyWhileVisible.
   (App.everyWhileVisible || ((fn, ms) => { const id = setInterval(fn, ms); return () => clearInterval(id); }))(run, Math.max(2, +App.cfg.weatherRefreshMinutes || 10) * 60_000);
+  // The Today view's big clock (a lobby screen's clock too). No network.
+  if (name === "all") {
+    const tick = () => { const c = root.querySelector(".wClock"); if (c) c.textContent = clock(); };
+    tick(); setTimeout(tick, 500);
+    (App.everyWhileVisible || ((fn, ms) => { const id = setInterval(fn, ms); return () => clearInterval(id); }))(tick, 15_000);
+  }
 })();
