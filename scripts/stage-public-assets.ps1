@@ -127,7 +127,14 @@ foreach ($d in $logoDirs) {
 New-Item -ItemType Directory -Force -Path (Join-Path $kitDst "Templates") | Out-Null
 Get-ChildItem -File $kitSrc | Where-Object { $_.Extension -in ".pdf", ".jpg" } | Copy-Item -Destination $kitDst
 Get-ChildItem -File (Join-Path $kitSrc "Templates") -Filter *.odt | Copy-Item -Destination (Join-Path $kitDst "Templates")
-$sets += [ordered]@{ id = "plain"; logo = $null; docs = @(Get-KitDocs $kitSrc (Join-Path $kitSrc "Templates") "" "Templates/" $null); images = @() }
+# Product Hunt art (docs/sharing/tools/product-hunt.js) beside the posts text.
+$phDst = Join-Path $kitDst "product-hunt"
+New-Item -ItemType Directory -Force -Path $phDst | Out-Null
+$phImages = @(Get-ChildItem -File (Join-Path $kitSrc "product-hunt") -Filter *.png | Sort-Object Name | ForEach-Object {
+  Copy-Item $_.FullName -Destination $phDst
+  [ordered]@{ name = "Product Hunt: " + ($_.BaseName -replace '^gallery-\d-', '' -replace '-240$', ' 240px'); href = "product-hunt/" + $_.Name }
+})
+$sets += [ordered]@{ id = "plain"; logo = $null; docs = @(Get-KitDocs $kitSrc (Join-Path $kitSrc "Templates") "" "Templates/" $null); images = $phImages }
 [System.IO.File]::WriteAllText((Join-Path $kitDst "files.json"), (ConvertTo-Json -Depth 6 -Compress ([ordered]@{ sets = $sets })))
 
 # Production cuts <!-- beta-only --> blocks from every page; beta keeps them.

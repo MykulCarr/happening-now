@@ -235,7 +235,7 @@
           <div class="hnWelcomeDot" aria-hidden="true"></div>
           <h2 id="hnWelcomeTitle" class="hnWelcomeTitle">Welcome to Happening Now!</h2>
         </div>
-        <p class="hnWelcomeSub">Your personal dashboard for news, weather, stocks, and the night sky. Set your location to see a live weather summary everywhere in the app — pick from ZIP code, city name, or GPS.</p>
+        <p class="hnWelcomeSub">Your personal dashboard for news, weather and markets. Set your location to see a live weather summary everywhere in the app — pick from ZIP code, city name, or GPS.</p>
 
         <div class="hnWelcomeActions">
           <button id="hnWelcomeSetLocBtn" class="btn primary hnWelcomeSetLocBtn" type="button">📍 Set my location</button>

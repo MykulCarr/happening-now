@@ -27,6 +27,15 @@ What is left here:
 
 - **posts-and-listings**: ready-to-paste text for Reddit, Mastodon, AlternativeTo, Product Hunt and Indie Hackers (editable copy in `Templates/`).
 
+## Product Hunt art: `product-hunt/`
+
+`thumbnail-240.png` (the bluebird, 240 x 240, the square Product Hunt asks
+for) and five 1270 x 760 gallery images: a cover card, then real screenshots
+of the live News, Weather, Markets and Today pages with only ZIP 60601
+(downtown Chicago) set. Rebuild with `node tools/product-hunt.js` from this
+folder's `tools/` (needs Chrome; analytics are blocked so it counts no
+visits). Re-take them before launching, so the headlines are current.
+
 ## What the documents offer
 
 - The flyer's tear-off tabs each carry a small plain QR code (no logo, so it
