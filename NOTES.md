@@ -1,5 +1,11 @@
 # Notes
 
+## 2026-12-10 — usage alert live, wrangler 4.173.0
+
+- wrangler updated 4.172.1 -> 4.173.0 (global), all 7 test suites passed,
+  beta deployed, then the production Worker with usage.mjs. /v1/health 200.
+- First real run: the 13:00 UTC cron today; its log line starts `[usage]`.
+
 ## 2026-12-09 (night) — sharing kit, bigger logos, widget 1.8, usage alert
 
 - Sharing kit: QR codes on every flyer tear-off (scan-tested), a "Build your
