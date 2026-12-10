@@ -8,7 +8,7 @@
 - Fixed: six info pages (About, Terms, Privacy, Feedback, Android, 404) never loaded common-weather.js, so their top-bar weather showed a warning sign.
 - Welcome box no longer claims a night-sky feature; four British spellings made US.
 - #ohrhn split: Mike's remaining steps moved to YOUR-TURN (look over beta, names in the documents).
-- All on beta, not production. Next: Mike looks over beta, then one production deploy.
+- Deployed to production the same day on Mike's OK (checked live: About lockup, NYC default, /v1/health 200).
 
 ## 2026-12-10 — DDoS alert
 
