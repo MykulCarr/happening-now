@@ -19,15 +19,26 @@ html[data-logo="wolf"] .hn-logo { background-image: url("logos/wolf.svg"); }
 html[data-logo="gnu"] .hn-logo { background-image: url("logos/gnu.svg"); }
 
 /* News, Weather and Markets: an icon for the page beside its name, from
-   the reader's logo set (2026-12-10, from the page-icons mock-up), wide
-   screens only (on a phone that space belongs to the headlines). The top
-   bar keeps the plain logo, so the page no longer shows it twice. The
+   the reader's logo set (2026-12-10, from the page-icons mock-up): 88px on
+   wide screens, 44px left of the title and its status line on phones and
+   tablets (Mike asked the same day). The top bar keeps the plain logo, so
+   the page no longer shows it twice. The
    Sunrise set follows the sky: common-weather.js sets data-sky on <html>
    from the reader's current weather. */
-.pageHeadLogo { display: none; background: center/contain no-repeat; }
+.pageHeadLogo { display: block; flex-shrink: 0; background: center/contain no-repeat; }
+@media (max-width: 980px) {
+  .pageHead>div:first-child:has(.pageHeadLogo) { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 10px; row-gap: 2px; align-items: center; }
+  .pageHead>div:first-child:has(.pageHeadLogo)>:not(.pageHeadLogo) { grid-column: 2; }
+  .pageHeadLogo { grid-row: 1 / span 2; width: 44px; height: 44px; }
+}
+/* At text size Large or Larger a phone has no room for it: the buttons
+   beside the title would run off the screen. */
+@media (max-width: 760px) {
+  html[data-text-size="large"] .pageHeadLogo, html[data-text-size="larger"] .pageHeadLogo { display: none; }
+}
 @media (min-width: 981px) {
   .pageHead>div:first-child:has(.pageHeadLogo) { align-items: center; gap: 18px; }
-  .pageHeadLogo { display: block; flex-shrink: 0; width: 88px; height: 88px; }
+  .pageHeadLogo { width: 88px; height: 88px; }
   .pageHead:has(.pageHeadLogo) h1 { font-size: 30px; }
 }
 .pageHeadLogo[data-page="news"], html[data-logo="bluebird"] .pageHeadLogo[data-page="news"] { background-image: url("logos/pages/bluebird-news.svg"); }
