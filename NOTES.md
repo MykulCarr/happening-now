@@ -2,7 +2,7 @@
 
 ## 2026-12-10 — DDoS alert
 
-Mike set up the Cloudflare HTTP DDoS Attack Alert (email only; Destinations are for webhooks/PagerDuty and stay empty). Not yet ticked in YOUR-TURN (#5fjmn): waiting on a screenshot of Notifications > All Notifications attached to that step, since this session can't read Cloudflare notifications. Mike also answered a dashboard question; nothing had reached this project yet at sync time. Next: tick #5fjmn from the screenshot, then the Workers Paid decision (#og4qp) and the board approvals (#yfqfo).
+Mike set up the Cloudflare HTTP DDoS Attack Alert (email only; Destinations are for webhooks/PagerDuty and stay empty). Ticked in YOUR-TURN (#5fjmn) on his word. Mike also answered a dashboard question; nothing had reached this project yet at sync time. Next: the Workers Paid decision (#og4qp) and the board approvals (#yfqfo).
 
 ## 2026-12-10 — widget 1.9 for the tablet
 
