@@ -2,7 +2,7 @@
 
 ## 2026-12-10 — widget 1.9 for the tablet
 
-The large widget looked empty on Mike's tablet (1186x663dp, wide): forecast and watchlist folded, small logo, and days stale because Samsung put the app in the "rare" standby bucket. 1.9: when wide, the name shows beside a 52dp logo and the forecast and watchlist stay open (their fold buttons hide). Installed on the tablet over adb; the stale part needs Battery > Unrestricted (YOUR-TURN).
+The large widget looked empty on Mike's tablet (1186x663dp, wide): forecast and watchlist folded, small logo, and days stale because Samsung put the app in the "rare" standby bucket. 1.9: when wide, the name shows beside a 52dp logo and the forecast and watchlist stay open (their fold buttons hide). Installed on the tablet over adb; the stale part needs Battery > Unrestricted (YOUR-TURN). Deployed to beta and production (version.json says 1.9 live), and installed on the phone over adb. Mike says he set Unrestricted on the tablet; not yet checked (tablet unplugged). Next: check it via adb when the tablet is plugged in, then tick the YOUR-TURN item.
 
 ## 2026-12-10 — usage alert live, wrangler 4.173.0
 
