@@ -1,5 +1,9 @@
 # Notes
 
+## 2026-12-10 — DDoS alert
+
+Mike set up the Cloudflare HTTP DDoS Attack Alert (email only; Destinations are for webhooks/PagerDuty and stay empty). Not yet ticked in YOUR-TURN (#5fjmn): waiting on a screenshot of Notifications > All Notifications attached to that step, since this session can't read Cloudflare notifications. Mike also answered a dashboard question; nothing had reached this project yet at sync time. Next: tick #5fjmn from the screenshot, then the Workers Paid decision (#og4qp) and the board approvals (#yfqfo).
+
 ## 2026-12-10 — widget 1.9 for the tablet
 
 The large widget looked empty on Mike's tablet (1186x663dp, wide): forecast and watchlist folded, small logo, and days stale because Samsung put the app in the "rare" standby bucket. 1.9: when wide, the name shows beside a 52dp logo and the forecast and watchlist stay open (their fold buttons hide). Installed on the tablet over adb; the stale part needs Battery > Unrestricted (YOUR-TURN). Deployed to beta and production (version.json says 1.9 live), and installed on the phone over adb. Mike set Unrestricted on the tablet.
