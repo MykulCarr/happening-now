@@ -4,7 +4,7 @@ Read by the Projects Dashboard's sync and used to rank what to work on next.
 Only the `key: value` lines below are parsed; prose around them is ignored, so
 write freely.
 
-updated: 2026-12-10
+updated: 2026-12-12
 health: ok
 next: next to-do by size: #vhi6p icons that change on their own (mock-up first); Android widget dateline at the next app release
 blocked:

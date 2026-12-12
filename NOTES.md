@@ -1121,3 +1121,11 @@ Next: re-run check-feeds mid-December.
 
 Next: re-run check-feeds mid-December. Text size syncs with settings like
 theme; ask Mike if he'd rather it be per-device if it comes up.
+
+## 2026-12-12: feed sweep (maintenance #ez0wv)
+
+Full `check-feeds` sweep: 474 feeds, 3 "dead" and 1 "stale" on the first
+pass. A slow re-probe through the proxy (unique `_hn`, `nostale=1`) cleared
+all four: both Jacksonville feeds were our own 429s again, Premium Times was
+a passing 502, and Good News Network has items from today. No catalog
+changes. Both feed checks in MAINTENANCE.md set to today.

@@ -10,7 +10,7 @@ may have been done, but nothing wrote it down.
 
 ### Automated
 
-- check: Source integrity — every news feed still returns fresh, well-formed articles that the browser can parse (DEAD/STALE/unparseable), across both catalogs | every: 2w | last: 2026-11-30 | auto: daily 13:00 UTC cron in cloudflare-sync-worker (curate.js) sweeps 40 feeds a day with feed-health.mjs, verifies failures through /v1/rss/raw on a second day, and emails the digest; a full pass takes ~10 days
+- check: Source integrity — every news feed still returns fresh, well-formed articles that the browser can parse (DEAD/STALE/unparseable), across both catalogs | every: 2w | last: 2026-12-12 | auto: daily 13:00 UTC cron in cloudflare-sync-worker (curate.js) sweeps 40 feeds a day with feed-health.mjs, verifies failures through /v1/rss/raw on a second day, and emails the digest; a full pass takes ~10 days
 - check: security.txt Expires is more than 60 days away (live: 2027-11-21) | every: 1y | last: 2026-11-21 | auto: reminders.mjs on the daily cron emails from 60 days out; every deploy re-stamps it a year ahead
 - check: Live pages and /v1 endpoints answer 200 (core, legal, robots, sitemap, snapshot, calendar, quotes) | every: weekly | run: node scripts/check-live.mjs | auto: the dashboard runs the script, which GETs every public page plus robots, sitemap, security.txt and the /v1 health, snapshot, calendar and quotes routes and fails on anything but 200
 - check: Data API answers today (a hit daily limit or an outage fails this first; readers see the notice bar from site-status.js) | every: 1d | probe: https://happening-now.net/v1/health | auto: the dashboard probes it daily and emails the day it fails
@@ -23,7 +23,7 @@ The daily cron also emails a reminder when the weekly, monthly and quarterly
 check-ins come due (`reminders.mjs`). That only nags; the checks themselves are
 done by hand, so they have no `auto:`.
 
-- check: Full feed sweep with npm run check-feeds; re-probe any 429 slowly before dropping a feed (the sweep trips our own rate limit) | every: 1m | last: 2026-12-09
+- check: Full feed sweep with npm run check-feeds; re-probe any 429 slowly before dropping a feed (the sweep trips our own rate limit) | every: 1m | last: 2026-12-12
 - check: Weekly ops check-in — read the curation digest, Cloudflare analytics and error spikes, Search Console and Bing indexing, phone-width spot check (docs/ops-monitoring-checklist.md, Weekly) | every: weekly | last: 2026-12-03
 - check: Monthly check-in — CSP and headers still match what the pages call, rollback steps from docs/rollback-runbook.md, weather/RSS/market API behaviour and limits (docs/ops-monitoring-checklist.md, Monthly) | every: monthly | last: 2026-12-06
 - check: Quarterly review — launch checklist, legal pages and dates, tooling versions, Cloudflare config drift (docs/ops-monitoring-checklist.md, Quarterly) | every: 3m | last: 2026-11-30
