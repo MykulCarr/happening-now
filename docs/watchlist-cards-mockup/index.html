@@ -1,0 +1,145 @@
+<!doctype html>
+<!-- First-round mock-up for #meaas: a richer watchlist card that stays small.
+     Nothing is built yet; this is for Mike to react to (see "Decisions" at
+     the bottom). Every number on this page is a SAMPLE typed in for the
+     mock-up, not a live quote. Open it from the dev server
+     (python scripts/dev-server.py 8080, then /docs/watchlist-cards-mockup/)
+     or straight from disk. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watchlist cards: first mock-up</title>
+<style>
+  :root{--bg:#0f1720;--card:#1e293b;--edge:#334155;--muted:#94a3b8;--up:#22c55e;--down:#ef4444;--accent:#93c5fd}
+  body{margin:0;padding:20px;background:var(--bg);color:#e5e7eb;font:15px/1.45 "Segoe UI",Roboto,sans-serif}
+  h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:30px 0 6px;color:var(--accent)}
+  .lead,.note{max-width:900px;color:#cbd5e1}.note{font-size:13px;color:var(--muted)}
+  .sample{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:2px 8px;border-radius:9px;background:#7c2d12;color:#fed7aa}
+  .pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+  .pick button{font:inherit;padding:8px 14px;border-radius:18px;border:1px solid var(--edge);background:var(--card);color:#e5e7eb;cursor:pointer;min-height:40px}
+  .pick button.on{background:#1d4ed8;border-color:#1d4ed8}
+  .stage{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+  .frame{border:1px solid var(--edge);border-radius:18px;padding:12px;background:#111b27}
+  .frame>.cap{font-size:12px;color:var(--muted);margin:0 0 8px}
+  .phone{width:366px}.desk{width:min(980px,100%);box-sizing:border-box}
+  .deskGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .panel{background:var(--card);border-radius:14px;padding:10px}
+  .panel h3{margin:0 0 8px;font-size:15px}
+  .news{display:flex;flex-direction:column;gap:8px}
+  .news div{height:44px;border-radius:8px;background:#0f1720;border:1px dashed var(--edge);font-size:12px;color:var(--muted);padding:4px 8px}
+  .pos{color:var(--up)}.neg{color:var(--down)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--up);display:inline-block}.dot.closed{background:#64748b}
+  .chip{font-size:10px;font-weight:700;letter-spacing:.04em;padding:1px 5px;border-radius:6px;background:#0f1720;color:var(--muted);border:1px solid var(--edge)}
+  /* range bar: where today's price sits between the low and the high */
+  .bar{position:relative;height:4px;border-radius:2px;background:#334155}
+  .bar i{position:absolute;top:-3px;width:3px;height:10px;border-radius:2px;background:#e5e7eb;transform:translateX(-50%)}
+  .barRow{display:grid;grid-template-columns:24px 1fr;gap:6px;align-items:center;font-size:10px;color:var(--muted)}
+  .barEnds{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:1px}
+
+  /* Today: a full-width row per holding */
+  .cur{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--edge);border-radius:12px;margin-bottom:8px}
+  .cur .l{flex:1;min-width:0}.cur b{font-size:16px}.cur .nm{font-size:12px;color:var(--muted)}.cur .st{font-size:12px;color:var(--muted)}
+  .cur .r{text-align:right}.cur .p{font-weight:700}
+
+  /* A: board-style tiles, two lines richer */
+  .gridA{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .tA{border:1px solid var(--edge);border-radius:12px;padding:7px 9px;display:flex;flex-direction:column;gap:3px}
+  .tA .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .tA .sym{font-weight:700}.tA .px{display:flex;justify-content:space-between;align-items:baseline}
+  .tA .px b{font-size:15px}.tA .px span{font-size:12px;font-weight:600}
+  .tA svg{width:100%;height:22px;display:block}
+
+  /* B: one dense line per holding */
+  .rowB{display:grid;grid-template-columns:minmax(64px,1fr) 64px 70px auto;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--edge)}
+  .rowB:last-child{border-bottom:0}
+  .rowB .sym{font-weight:700;line-height:1.1}.rowB .nm{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rowB svg{width:64px;height:24px;display:block}
+  .rowB .r{text-align:right;line-height:1.15}.rowB .r b{font-size:14px}.rowB .r span{font-size:12px;font-weight:600;display:block}
+
+  /* C: index-sized glance tiles that open in place */
+  .gridC{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+  .tC{border:1px solid var(--edge);border-radius:12px;padding:7px 9px;cursor:pointer}
+  .tC .top{display:flex;justify-content:space-between;align-items:center}.tC .sym{font-weight:700}
+  .tC .px{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 6px;font-size:13px}.tC .px span{font-size:12px;font-weight:600}
+  .tC .heat{height:3px;border-radius:2px;margin-top:5px}
+  .tC.open{grid-column:1/-1;background:#0f1720}
+  .tC .more{display:none;margin-top:8px;gap:6px;flex-direction:column}.tC.open .more{display:flex}
+  .tC .more svg{width:100%;height:40px}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:11px;color:var(--muted)}.facts b{display:block;color:#e5e7eb;font-size:12px}
+
+  table{border-collapse:collapse;width:100%;max-width:900px;font-size:14px}
+  td,th{text-align:left;padding:7px 8px;border-top:1px solid var(--edge);vertical-align:top}th{color:var(--accent);font-weight:600}
+  .decide li{margin:6px 0;max-width:900px}
+  @media (max-width:760px){.deskGrid{grid-template-columns:1fr}.phone{width:100%;box-sizing:border-box}}
+</style>
+
+<h1>Watchlist cards, richer but small (first mock-up, #meaas)</h1>
+<p class="lead">Three ways to show more about each stock, fund, coin or future in less room than today's full-width rows, borrowing the look of the board's index tiles. The News panel beside it stays exactly the size it is now. <span class="sample">SAMPLE NUMBERS</span> every price, range and chart below is typed in for the mock-up.</p>
+
+<div class="pick" id="pick"></div>
+<p class="note" id="blurb"></p>
+<div class="stage">
+  <div class="frame phone"><p class="cap">Phone, ~390px</p><div class="panel"><h3>Watchlist</h3><div id="phoneBody"></div></div></div>
+  <div class="frame desk"><p class="cap">Desktop: watchlist beside news (news unchanged)</p>
+    <div class="deskGrid"><div class="panel"><h3>Watchlist</h3><div id="deskBody"></div></div>
+      <div class="panel"><h3>Market news</h3><div class="news"><div>headline</div><div>headline</div><div>headline</div><div>headline</div><div>headline</div><div>headline</div></div></div></div>
+  </div>
+</div>
+
+<h2>What each card can show, and where it comes from</h2>
+<table>
+  <tr><th>Fact</th><th>Have it?</th><th>Where</th></tr>
+  <tr><td>Price, change %, day low / high</td><td>Yes, shown today</td><td>Yahoo chart call the watchlist already makes</td></tr>
+  <tr><td>5-day line chart</td><td>Yes, shown today</td><td>the one batched spark call</td></tr>
+  <tr><td>52-week low / high (the second bar)</td><td>In the same answer, not read yet</td><td>same Yahoo chart call (<code>fiftyTwoWeekLow/High</code>); the quote pop-up already reads it</td></tr>
+  <tr><td>Volume</td><td>Same answer, not read yet</td><td>same call (<code>regularMarketVolume</code>)</td></tr>
+  <tr><td>Kind chip: STOCK / ETF / FUND / CRYPTO / FUTURE</td><td>Same answer, not read yet</td><td>same call (<code>instrumentType</code>); no extra request</td></tr>
+  <tr><td>Open / closed dot</td><td>Yes</td><td>the board's own <code>EXCHANGE_HOURS</code> table, by the symbol's exchange</td></tr>
+  <tr><td>Market cap, P/E, dividend, a fund's expense ratio</td><td><b>No</b></td><td>Yahoo's chart call doesn't carry them and the quote call needs a login crumb; left out of every option rather than faked</td></tr>
+</table>
+<p class="note">So all three options cost <b>no extra requests</b>: the Worker's per-symbol quote cache would keep three or four more fields it already receives.</p>
+
+<h2>Decisions for Mike</h2>
+<ol class="decide">
+  <li><b>Which shape?</b> (a) A: board-style tiles with a mini chart and two range bars; (b) B: one tight line per holding; (c) C: index-sized glance tiles that open in place; (d) a mix, e.g. C on phones and A on desktop.</li>
+  <li><b>The 52-week bar:</b> keep it (where today sits in the year is the most useful new fact), or day range only?</li>
+  <li><b>The kind chip</b> (STOCK / ETF / FUND ...): worth the space, or leave it to the pop-up?</li>
+  <li><b>Tap:</b> keep opening the price-and-charts pop-up (A and B), or open in place (C)?</li>
+  <li><b>Pin:</b> today every row has a 📍 button. In the smaller cards it moves to the pop-up (already there) and a pinned card shows a small 📌. OK?</li>
+</ol>
+
+<script>
+// SAMPLE holdings for the mock-up only (typed in, not live).
+const H=[
+ {s:"NVDA",n:"NVIDIA",k:"STOCK",p:181.42,c:2.31,lo:176.10,hi:182.05,ylo:86.62,yhi:212.19,vol:"212M",open:true,line:[170,172,171,175,174,178,177,181]},
+ {s:"VOO",n:"Vanguard S&P 500 ETF",k:"ETF",p:612.08,c:0.42,lo:608.3,hi:613.9,ylo:482.1,yhi:620.4,vol:"6.1M",open:true,line:[605,607,604,609,608,610,611,612]},
+ {s:"FXAIX",n:"Fidelity 500 Index",k:"FUND",p:228.77,c:-0.18,lo:228.77,hi:228.77,ylo:178.6,yhi:232.0,vol:"",open:false,line:[230,229.5,230.2,229.8,229.1,229.4,229.0,228.8]},
+ {s:"BTC-USD",n:"Bitcoin",k:"CRYPTO",p:94210,c:-3.84,lo:93100,hi:98400,ylo:74400,yhi:126200,vol:"",open:true,line:[99000,98200,98600,97100,96400,95800,94900,94210]},
+ {s:"GC=F",n:"Gold futures",k:"FUTURE",p:4212.5,c:0.95,lo:4170,hi:4220,ylo:2610,yhi:4380,vol:"",open:true,line:[4150,4162,4158,4175,4181,4190,4204,4212]},
+ {s:"AAPL",n:"Apple",k:"STOCK",p:271.30,c:-0.62,lo:270.1,hi:274.0,ylo:169.2,yhi:288.6,vol:"48M",open:true,line:[276,275,277,274,273,272.5,272,271.3],pin:true},
+];
+const money=v=>v>=1000?v.toLocaleString("en-US",{maximumFractionDigits:0}):v.toFixed(2);
+const pct=c=>`<span class="${c>=0?"pos":"neg"}">${c>=0?"▲ +":"▼ "}${c.toFixed(2)}%</span>`;
+const at=(v,a,b)=>b>a?Math.max(0,Math.min(100,(v-a)/(b-a)*100)):50;
+function spark(line,up,w,h){const a=Math.min(...line),b=Math.max(...line);
+ const pts=line.map((v,i)=>`${(i/(line.length-1)*w).toFixed(1)},${(h-2-(v-a)/(b-a||1)*(h-4)).toFixed(1)}`).join(" ");
+ return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${up?"#22c55e":"#ef4444"}" stroke-width="1.6"/></svg>`}
+const bar=(lab,v,a,b)=>`<div class="barRow"><span>${lab}</span><div class="bar"><i style="left:${at(v,a,b)}%"></i></div></div>`;
+const dot=h=>`<span class="dot ${h.open?"":"closed"}" title="${h.open?"Open":"Closed"}"></span>`;
+
+const V={
+ now:{name:"Today (for comparison)",blurb:"What ships now: one full-width row each, with symbol, name, day range in words, a 5-day chart, price and a pin button. Six holdings fill a phone screen and more.",
+  html:()=>H.map(h=>`<div class="cur"><div class="l"><b>${h.s}</b><div class="nm">${h.n}</div><div class="st">Range: L $${money(h.lo)} • H $${money(h.hi)}</div></div><div style="width:80px">${spark(h.line,h.c>=0,80,30)}</div><div class="r"><div class="p">$${money(h.p)}</div>${pct(h.c)}</div><span>${h.pin?"📌":"📍"}</span></div>`).join("")},
+ A:{name:"A · Board-style tiles",blurb:"The index tile, two lines taller: kind chip and open dot on top, price and move, a thin 5-day chart, then where today's price sits in the day (D) and in the year (Y). Two across on a phone, so six holdings take about the room of three rows today.",
+  html:()=>`<div class="gridA">${H.map(h=>`<div class="tA"><div class="top"><span class="sym">${h.s}${h.pin?" 📌":""}</span><span><span class="chip">${h.k}</span> ${dot(h)}</span></div><div class="px"><b>$${money(h.p)}</b>${pct(h.c)}</div>${spark(h.line,h.c>=0,140,22)}${bar("D",h.p,h.lo,h.hi)}${bar("Y",h.p,h.ylo,h.yhi)}</div>`).join("")}</div>`},
+ B:{name:"B · One tight line each",blurb:"Like a broker's list: symbol and name, a tiny chart, day and year bars stacked, price and move. Thinnest per holding (about half today's height), and the name stays readable. Tap opens the price-and-charts pop-up as now.",
+  html:()=>H.map(h=>`<div class="rowB"><div><div class="sym">${h.s}${h.pin?" 📌":""} ${dot(h)}</div><div class="nm">${h.n}</div></div>${spark(h.line,h.c>=0,64,24)}<div>${bar("D",h.p,h.lo,h.hi)}<div style="height:5px"></div>${bar("Y",h.p,h.ylo,h.yhi)}</div><div class="r"><b>$${money(h.p)}</b>${pct(h.c)}</div></div>`).join("")},
+ C:{name:"C · Glance tiles, open in place",blurb:"Exactly the board's tile size (three across on a phone) with a colored strip for the move, for the quickest glance. Tap one and it opens across the row with the chart, both bars and the facts; tap again to close. Try it: NVDA starts open.",
+  html:()=>`<div class="gridC">${H.map((h,i)=>`<div class="tC ${i===0?"open":""}" onclick="this.classList.toggle('open')"><div class="top"><span class="sym">${h.s}${h.pin?" 📌":""}</span>${dot(h)}</div><div class="px"><span style="color:#e5e7eb;font-weight:400">$${money(h.p)}</span>${pct(h.c)}</div><div class="heat" style="background:${h.c>=0?"#22c55e":"#ef4444"};opacity:${Math.min(1,.25+Math.abs(h.c)/3)}"></div><div class="more"><div style="font-size:12px;color:#94a3b8">${h.n} <span class="chip">${h.k}</span></div>${spark(h.line,h.c>=0,300,40)}${bar("D",h.p,h.lo,h.hi)}<div class="barEnds"><span>$${money(h.lo)}</span><span>day</span><span>$${money(h.hi)}</span></div>${bar("Y",h.p,h.ylo,h.yhi)}<div class="barEnds"><span>$${money(h.ylo)}</span><span>52 weeks</span><span>$${money(h.yhi)}</span></div><div class="facts"><div>Prev close<b>$${money(h.p/(1+h.c/100))}</b></div><div>Volume<b>${h.vol||"—"}</b></div><div>Status<b>${h.open?"Open":"Closed"}</b></div></div></div></div>`).join("")}</div>`},
+};
+const pick=document.getElementById("pick");
+function show(k){for(const b of pick.children)b.classList.toggle("on",b.dataset.k===k);
+ document.getElementById("blurb").textContent=V[k].blurb;
+ document.getElementById("phoneBody").innerHTML=V[k].html();document.getElementById("deskBody").innerHTML=V[k].html();}
+for(const k in V){const b=document.createElement("button");b.textContent=V[k].name;b.dataset.k=k;b.onclick=()=>show(k);pick.appendChild(b)}
+show(V[location.hash.slice(1)]?location.hash.slice(1):"A");
+</script>
