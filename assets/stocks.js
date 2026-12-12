@@ -35,6 +35,15 @@
   const { MAJOR_NEWS_FEED_URLS, WATCHLIST_NEWS_SYMBOL_LIMIT, renderNews, stocksNewsRssQueryForSymbol } = S;
   S.parseMoverResult = parseMoverResult;
   const { renderMovers, sourceLabel } = S;
+  S.watchSpark = (...args) => generateWatchlistSparklineSVG(...args);
+  S.togglePin = (symbol) => togglePin(symbol);
+  // "Charts & news" in an open watchlist tile: the price-and-charts pop-up.
+  S.openQuote = (symbol) => window.App.quotePopup?.open({
+    symbol: yahooSymbol(symbol),
+    title: symbol.includes(":") ? symbol.split(":")[1] : symbol,
+    money: true,
+    pin: { pinned: !!pins[symbol], toggle: () => { togglePin(symbol); return !!pins[symbol]; } },
+  });
   
   // Apply theme, density, and font size on page load
   applyThemeDensity(cfg);
@@ -300,8 +309,8 @@
 
   document.addEventListener("keydown", (event) => {
     if(event.key !== "Enter" && event.key !== " ") return;
-    const tile = event.target?.closest?.(".indexItem[data-news-url], .stockItem[data-symbol]");
-    if(!tile || event.target.closest(".pinBtn")) return;
+    const tile = event.target?.closest?.(".indexItem[data-news-url], .watchTile, .stockItem[data-symbol]");
+    if(!tile || event.target.closest("button")) return;
     event.preventDefault();
     tile.click();
   });
@@ -954,7 +963,6 @@
         const baseSymbol = stock.symbol.includes(":") ? stock.symbol.split(":")[1] : stock.symbol;
         let price = batchPrices?.[baseSymbol] || null;
         let candles = batchCandles[baseSymbol.toUpperCase()] || null;
-        let candleError = null;
 
         if(!price){
           try{
@@ -971,133 +979,18 @@
               days: WATCHLIST_CANDLE_DAYS
             });
             candles = candleResult?.data || null;
-            candleError = candleResult?.error || null;
           }catch(err){
             console.warn(`Failed to fetch candles for ${stock.symbol}:`, err);
-            candleError = err?.message || "Candle fetch failed";
           }
         }
 
-        return { stock, price, candles, candleError };
+        return { stock, price, candles };
       });
       const results = await Promise.all(pricePromises);
 
-      // Now render with prices or fallback
-      container.innerHTML = results.map(({ stock, price, candles, candleError }) => {
-        const isPinned = !!pins[stock.symbol];
-        
-        if (!price) {
-          // No price data - show basic card
-          const helpMsg = "Price data unavailable from current providers for this symbol.";
-          
-          return `
-            <div class="stockItem" data-symbol="${escapeHtml(stock.symbol)}" data-label="${escapeHtml(stock.label)}" role="button" tabindex="0" aria-label="Show ${escapeHtml(stock.symbol)} price and charts">
-              <div class="stockItemLeft">
-                <div class="stockItemInfo">
-                  <div class="stockItemSymbol">${escapeHtml(stock.symbol)}</div>
-                  <div class="stockItemName">${escapeHtml(stock.label)}</div>
-                  <div class="stockItemStats" style="color: var(--muted); font-size: 12px;">
-                    ${helpMsg}
-                  </div>
-                </div>
-              </div>
-              <div class="stockItemRight">
-                <button class="pinBtn ${isPinned ? 'pinned' : ''}" 
-                        data-symbol="${escapeHtml(stock.symbol)}" 
-                        type="button" 
-                        aria-label="${isPinned ? 'Unpin' : 'Pin'} ${escapeHtml(stock.symbol)}">
-                  ${isPinned ? '📌' : '📍'}
-                </button>
-              </div>
-            </div>
-          `;
-        }
-
-        // Has real price data
-        const isPositive = price.changePercent >= 0;
-        const isNeutral = Math.abs(price.changePercent) < 0.01;
-        const arrow = isPositive ? "▲" : "▼";
-        const changeCls = isNeutral ? "neutral" : (isPositive ? "positive" : "negative");
-        const sign = isPositive ? "+" : "";
-        const watchSpark = candles
-          ? generateWatchlistSparklineSVG(candles, 140, 44, stock.symbol)
-          : "";
-        const reasonText = candleError || "No candle data available";
-        const sparkMarkup = watchSpark
-          ? watchSpark
-          : `<div class="sparklineEmpty">No Data: ${escapeHtml(reasonText)}</div>`;
-
-        const candleValues = Array.isArray(candles)
-          ? candles.map((value) => Number(value)).filter((value) => Number.isFinite(value) && value > 0)
-          : [];
-        const fallbackLow = candleValues.length ? Math.min(...candleValues) : null;
-        const fallbackHigh = candleValues.length ? Math.max(...candleValues) : null;
-        const rangeLow = Number.isFinite(price.low) && price.low > 0 ? price.low : fallbackLow;
-        const rangeHigh = Number.isFinite(price.high) && price.high > 0 ? price.high : fallbackHigh;
-        const hasRange = Number.isFinite(rangeLow) && Number.isFinite(rangeHigh);
-        const rangeMarkup = hasRange
-          ? `<span class="statLow">L $${rangeLow.toFixed(2)}</span><span class="statSep">•</span><span class="statHigh">H $${rangeHigh.toFixed(2)}</span>`
-          : `<span class="statMissing">Range unavailable</span>`;
-
-        return `
-          <div class="stockItem watchlistItem" data-symbol="${escapeHtml(stock.symbol)}" data-label="${escapeHtml(stock.label)}" role="button" tabindex="0" aria-label="Show ${escapeHtml(stock.symbol)} price and charts">
-            <div class="stockItemLeft">
-              <div class="stockItemInfo">
-                <div class="stockItemSymbol">${escapeHtml(stock.symbol)}</div>
-                <div class="stockItemName">${escapeHtml(stock.label)}</div>
-                <div class="stockItemStats">
-                  <span class="statLabel">Range:</span>
-                  ${rangeMarkup}
-                </div>
-              </div>
-              <div class="watchSparkline ${watchSpark ? "" : "isEmpty"}">
-                ${sparkMarkup}
-              </div>
-            </div>
-            <div class="stockItemRight">
-              <div class="stockItemPrice">
-                <div class="stockPrice">$${price.price.toFixed(2)}</div>
-                <div class="stockChange ${changeCls}">
-                  ${arrow} ${sign}${price.changePercent.toFixed(2)}%
-                </div>
-              </div>
-              <button class="pinBtn ${isPinned ? 'pinned' : ''}" 
-                      data-symbol="${escapeHtml(stock.symbol)}" 
-                      type="button" 
-                      aria-label="${isPinned ? 'Unpin' : 'Pin'} ${escapeHtml(stock.symbol)}">
-                ${isPinned ? '📌' : '📍'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('') + overCap;
-
-      // Attach pin listeners
-      container.querySelectorAll(".pinBtn").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const symbol = btn.dataset.symbol;
-          togglePin(symbol);
-        });
-      });
-
-      // A row opens the quote pop-up (assets/quote-popup.js); its "More on
-      // Yahoo Finance" button replaces the row's old direct link.
-      container.querySelectorAll(".stockItem").forEach(item => {
-        item.addEventListener("click", (e) => {
-          if (e.target.closest(".pinBtn") || !window.App.quotePopup) return;
-          const symbol = item.dataset.symbol;
-          window.App.quotePopup.open({
-            symbol: yahooSymbol(symbol),
-            title: symbol.includes(":") ? symbol.split(":")[1] : symbol,
-            money: true,
-            pin: {
-              pinned: !!pins[symbol],
-              toggle: () => { togglePin(symbol); return !!pins[symbol]; },
-            },
-          });
-        });
-      });
+      // Glance tiles that open in place (assets/markets-watchlist.js).
+      container.innerHTML = `<div class="watchGrid">${results.map(({ stock, price, candles }) =>
+        S.watchTileHtml({ stock, price, candles, pinned: !!pins[stock.symbol] })).join("")}</div>` + overCap;
     } catch (error) {
       console.error("Error rendering watchlist:", error);
       container.innerHTML = `<div class="hint" style="color:var(--muted);">Error loading watchlist. Check console.</div>`;

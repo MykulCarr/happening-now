@@ -316,66 +316,45 @@
 }
 
 
-@media (max-width:720px) {
-  .watchlistItem {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .watchlistItem .stockItemLeft {
-    width: 100%;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .watchlistItem .stockItemRight {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .watchlistItem .stockItemPrice {
-    align-items: flex-start;
-  }
-
-  .watchlistItem .stockItemName {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    line-height: 1.25;
-  }
+/* The watchlist (#meaas, design C): board-sized glance tiles; a tapped one
+   spans the row and shows its chart, day and 52-week ranges and facts
+   (assets/markets-watchlist.js). */
+.watchGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  /* Shut tiles fill the gaps an opened (full-row) tile leaves behind it. */
+  grid-auto-flow: dense;
 }
-
-
-
-@media (max-width:480px) {
-  .watchlistItem {
-    padding: 12px;
-    gap: 8px;
-  }
-
-  .watchlistItem .stockItemLeft {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    width: 100%;
-    gap: 8px;
-  }
-
-  .watchlistItem .stockItemSymbol {
-    font-size: 14px;
-  }
-
-  .watchlistItem .stockItemName {
-    font-size: 11px;
-  }
-
-  .watchlistItem .stockItemStats {
-    font-size: 10px;
-    gap: 3px;
-  }
+.watchTile { cursor: pointer; justify-content: flex-start; }
+/* Price and move wrap onto two lines rather than cut the price short. */
+.watchTile .indexBottomRow { flex-wrap: wrap; column-gap: 6px; }
+.watchTile .indexValue { overflow: visible; }
+.watchTile:hover, .watchTile:focus-visible { border-color: rgba(198, 111, 28, .55); outline: none; }
+.watchTile.open { grid-column: 1 / -1; background: var(--panel2, rgba(255, 255, 255, .05)); }
+.watchTile.open .indexName { color: var(--text); }
+.watchHeat { height: 3px; border-radius: 2px; margin-top: 4px; background: var(--border); opacity: .5; }
+.watchHeat.positive { background: #10b981; }
+.watchHeat.negative { background: #ef4444; }
+.watchMore { display: none; flex-direction: column; gap: 8px; margin-top: 8px; cursor: auto; }
+.watchTile.open .watchMore { display: flex; }
+.watchName { font-size: 13px; font-weight: 600; color: var(--muted); }
+.watchKind {
+  font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 6px; border: 1px solid var(--border); margin-left: 4px;
 }
+.watchChart svg { display: block; width: 100%; height: 56px; }
+.watchChart circle { display: none; } /* the stretched chart would make it an oval */
+.watchBar { position: relative; height: 4px; border-radius: 2px; background: var(--border); margin: 4px 0 2px; }
+.watchBar i {
+  position: absolute; top: -3px; width: 3px; height: 10px; border-radius: 2px;
+  background: var(--text); transform: translateX(-50%);
+}
+.watchRangeEnds { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
+.watchFacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; font-size: 11px; color: var(--muted); }
+.watchFacts b { display: block; font-size: 13px; color: var(--text); }
+.watchActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.watchActions .btn { min-height: 40px; }
 
 
 .stockItemRight {

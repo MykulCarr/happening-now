@@ -222,6 +222,22 @@ function quoteFromMeta(meta) {
   };
 }
 
+// The watchlist's open tile (#meaas): where today sits in the year, the day's
+// volume, what kind of thing it is (EQUITY, ETF, MUTUALFUND...) and today's
+// regular session, so its open/closed dot is the exchange's own. All in the
+// same chart answer, so they cost no extra request. Kept out of quoteFromMeta
+// so the board snapshot, which never shows them, doesn't carry them.
+function watchExtras(meta) {
+  return {
+    yearHigh: num(meta?.fiftyTwoWeekHigh),
+    yearLow: num(meta?.fiftyTwoWeekLow),
+    volume: num(meta?.regularMarketVolume),
+    kind: typeof meta?.instrumentType === "string" ? meta.instrumentType : null,
+    sessionStart: num(meta?.currentTradingPeriod?.regular?.start),
+    sessionEnd: num(meta?.currentTradingPeriod?.regular?.end),
+  };
+}
+
 // Exported because quotes.js serves the watchlist from the same provider — one
 // copy of the parsing so the board and the watchlist can't drift apart.
 export async function fetchYahooChartQuote(symbol) {
@@ -235,7 +251,9 @@ export async function fetchYahooChartQuote(symbol) {
       // the snapshot with nothing long after the underlying problem was fixed.
     });
     if (!res.ok) return null;
-    return quoteFromMeta((await res.json())?.chart?.result?.[0]?.meta);
+    const meta = (await res.json())?.chart?.result?.[0]?.meta;
+    const quote = quoteFromMeta(meta);
+    return quote && { ...quote, ...watchExtras(meta) };
   } catch {
     return null;
   }

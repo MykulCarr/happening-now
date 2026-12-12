@@ -58,7 +58,11 @@ runbook and an ops monitoring checklist in `docs/`. Treat changes accordingly.
   `settings-install.js`, `settings-markets.js`, `settings-stock-lookup.js`,
   `settings-nav.js` (the menu; standalone, never touches cfg);
   `weather.js` + `weather-map.js`, `weather-alerts-ticker.js`; `stocks.js` +
-  `markets-movers.js`, `markets-news.js` (`markets-calendar.js` is
+  `markets-movers.js`, `markets-news.js`, `markets-watchlist.js` (the
+  watchlist's glance tiles that open in place, #meaas design C, 2026-12-12;
+  their 52-week range, volume, kind and session times come from
+  `watchExtras` in the Worker's `markets.js`, so they appear only once the
+  Worker is deployed) (`markets-calendar.js` is
   standalone and shares nothing; its data is `/v1/markets/calendar`,
   `cloudflare-sync-worker/src/calendar.mjs`, which reads BEA's iCalendar and
   parses the Fed's FOMC page — `npm run test:calendar`). Each part is an IIFE loaded **just

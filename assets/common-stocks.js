@@ -485,6 +485,13 @@
         open: null,
         high: Number(q?.high),
         low: Number(q?.low),
+        // For the watchlist's open tile; absent from older cached quotes.
+        yearHigh: Number(q?.yearHigh),
+        yearLow: Number(q?.yearLow),
+        volume: Number(q?.volume),
+        kind: typeof q?.kind === "string" ? q.kind : null,
+        sessionStart: Number(q?.sessionStart),
+        sessionEnd: Number(q?.sessionEnd),
         timestamp: q?.fetchedAt || new Date().toISOString()
       };
     });
