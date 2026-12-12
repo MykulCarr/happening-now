@@ -1129,3 +1129,14 @@ pass. A slow re-probe through the proxy (unique `_hn`, `nostale=1`) cleared
 all four: both Jacksonville feeds were our own 429s again, Premium Times was
 a passing 502, and Good News Network has items from today. No catalog
 changes. Both feed checks in MAINTENANCE.md set to today.
+
+## 2026-12-12: changing icons mock-up (#vhi6p, from #sm3mw)
+
+First-round mock-up in `docs/changing-icons-mockup/index.html` (open from the
+dev server or disk): every season, holiday, time-of-day and market-hours
+version drawn as one overlay layer over the real page icons, switchable by
+logo set; the "what runs when" rules and priority order; the admin tile
+(today, coming up, override a day); the Settings switch; six decisions for
+Mike (YOUR-TURN). Nothing built in the site. Market pill is too small at
+59px and sits on the bluebird's coin (decision 5). The Android widget
+dateline waits for the next app release; no release was made.
