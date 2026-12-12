@@ -1,5 +1,11 @@
 # Notes
 
+## 2026-12-12 — How the top bar's middle works (#bklwy, question only)
+
+- The middle is `#hnTimeSection`, filled by `assets/infobar.js` with the time (seconds, 12h unless the 24-hour setting) and a short date, in `cfg.timezone` (set from the ZIP by `syncTimezoneFromZip`). No other text goes there, and it is the same on every page; measured on 7 pages at 390/860/1050/1280/1440/1920px: identical except `/admin`, which doesn't load `infobar.js` so its middle is empty.
+- What does change is width (`topbar.css`): phone line under the name; 761-980 centered above the weather; 981-1119 hidden; 1120-1439 after the links, ~145px right of center; 1440+ centered on the bar.
+- The page dateline (`dateline.js`, long date + "edition") sits right below on desktop and uses the browser's own date and the saved place, while the top bar uses the ZIP's time zone and the weather may show the NYC default. Likely what reads as "inconsistent". Options for Mike are in YOUR-TURN.
+
 ## 2026-12-10 — Alert icons, no shake between pages, widget app 1.11 built
 
 - Alert page icons live (breaking news, severe weather, S&P 500 ±3%; admin breaking switch). Phone page-title icons live.
