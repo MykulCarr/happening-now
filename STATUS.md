@@ -6,8 +6,8 @@ write freely.
 
 updated: 2026-12-12
 health: ok
-next: deploy the phone heading-picture removal (#q07d6) to beta then live; build #vhi6p (icons that change on their own) once Mike answers the mock-up decisions; Android widget dateline (#2rie9) goes in the next app release
-blocked: Mike's answers on docs/changing-icons-mockup/ (YOUR-TURN)
+next: deploy the phone heading-picture removal (#q07d6) and the 13 new National/International sources (#hgcjt) to beta then live; build #vhi6p (icons that change on their own) once Mike answers the mock-up decisions; Android widget dateline (#2rie9) goes in the next app release
+blocked: Mike's answers on docs/changing-icons-mockup/ and whether topic tabs get the source picker (YOUR-TURN)
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
 2026-12-12 (phone top bar, #ratxs, not deployed): the logo stands in front of the name and clock, spanning both lines, and the name and clock are centered between it and the weather (topbar.css, end). Classic logo keeps the old layout. On a 320px phone the name now shortens to "HAPPENING ...".
