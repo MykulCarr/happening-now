@@ -324,7 +324,7 @@ Two traps that both produce confident, wrong answers:
   needs its three page SVGs, rules in `logo.css`, and lines in `sw.js`.
   The drawings were made by a Python script during the mock-up, not kept
   in the repo; edit the SVGs directly.
-  Since 2026-12-10 (#smh0w) they are 59px on desktop and 30px on phones,
+  Since 2026-12-10 (#smh0w) they are 59px on desktop and 30px on tablets (761-980px); phones (≤760px) never show them (#q07d6, 2026-12-12),
   and Settings > General can hide them (`cfg.pageIcons` ->
   `data-page-icons="off"`, set by `look.js` too); the side-by-side heading
   layout in `logo.css` applies only while they show. Every set is on the
