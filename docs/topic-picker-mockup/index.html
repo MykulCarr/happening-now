@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- First-round mock-up for #hgcjt: the National/International source picker,
+     given to every news category (Science, Sports, Tech...). Nothing is built
+     yet; this is for Mike to react to (see "Decisions" at the bottom).
+     Outlet names are the real curated Science list from
+     data/topic-sources.json; every headline, count and age is a SAMPLE typed
+     in for the mock-up (the real peek measures them live). Open it from the
+     dev server (python scripts/dev-server.py 8080, then
+     /docs/topic-picker-mockup/) or straight from disk. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Category source picker: first mock-up</title>
+<style>
+  :root{--bg:#0f1720;--card:#1e293b;--edge:#334155;--muted:#94a3b8;--accent:#93c5fd;--on:#1d4ed8}
+  body{margin:0;padding:20px;background:var(--bg);color:#e5e7eb;font:15px/1.45 "Segoe UI",Roboto,sans-serif}
+  h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:30px 0 6px;color:var(--accent)}
+  .lead,.note{max-width:900px;color:#cbd5e1}.note{font-size:13px;color:var(--muted)}
+  .sample{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:2px 8px;border-radius:9px;background:#7c2d12;color:#fed7aa}
+  .pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+  button{font:inherit;color:#e5e7eb;cursor:pointer}
+  .pick button{padding:8px 14px;border-radius:18px;border:1px solid var(--edge);background:var(--card);min-height:40px}
+  .pick button.on{background:var(--on);border-color:var(--on)}
+  .stage{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+  .frame{border:1px solid var(--edge);border-radius:18px;padding:12px;background:#111b27;box-sizing:border-box}
+  .frame>.cap{font-size:12px;color:var(--muted);margin:0 0 8px}
+  .phone{width:366px}.desk{width:min(980px,100%)}
+  .deskGrid{display:grid;grid-template-columns:190px 1fr;gap:14px}
+  .menu{display:flex;flex-direction:column;gap:2px;font-size:13px}
+  .menu span{padding:6px 10px;border-radius:8px;color:var(--muted)}.menu span.on{background:var(--card);color:#fff}
+  .menu span.sub{padding-left:22px}
+  .panel{background:var(--card);border-radius:14px;padding:12px}
+  .panel h3{margin:0 0 4px;font-size:16px}.panel .meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .chips button{padding:6px 10px;border-radius:16px;border:1px solid var(--edge);background:#0f1720;font-size:13px;min-height:36px}
+  .chips button.on{background:var(--on);border-color:var(--on)}.chips button.sel{outline:2px solid #fbbf24}
+  .btn{padding:8px 14px;border-radius:10px;border:0;background:var(--on);min-height:40px}
+  .ghost{padding:6px 10px;border-radius:10px;border:1px solid var(--edge);background:transparent;font-size:13px;min-height:36px}
+  .src{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--edge);border-radius:10px;margin-top:6px}
+  .src .ic{width:16px;height:16px;border-radius:4px;background:#475569;flex:none}
+  .src .nm{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .src .n{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+  .src button{width:34px;height:34px;border-radius:8px;border:1px solid var(--edge);background:#0f1720;padding:0}
+  .phone .src{flex-wrap:wrap}.phone .src .nm{flex:1 1 calc(100% - 30px)}.phone .src .n{margin-right:auto}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px}
+  .follow{font-size:12px;padding:6px 8px;border-radius:8px;background:#0f1720;border:1px dashed var(--edge);margin:8px 0}
+  /* picker sheet */
+  .sheet{background:#0b1220;border:1px solid var(--edge);border-radius:14px;padding:12px;margin-top:12px}
+  .sheet h4{margin:0 0 8px;font-size:15px}
+  .row{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--edge);cursor:pointer}
+  .row:last-child{border-bottom:0}.row .nm{flex:1}.row .add{background:transparent;font-size:12px;padding:4px 10px;border-radius:12px;border:1px solid var(--edge)}
+  .row .add.in{background:#14532d;border-color:#14532d}
+  .peek{background:#111b27;border-radius:10px;padding:8px 10px;margin:4px 0 8px;font-size:13px}
+  .peek li{color:#cbd5e1}.peek .st{color:var(--muted);font-size:12px}
+  .tabs{display:flex;gap:6px;overflow:auto;margin-bottom:8px}.tabs span{font-size:12px;padding:5px 10px;border-radius:14px;background:#0f1720;white-space:nowrap}.tabs span.on{background:var(--on)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .cards div{border:1px solid var(--edge);border-radius:10px;padding:8px;font-size:12px;color:var(--muted);min-height:60px}.cards b{color:#e5e7eb;display:block}
+  ol.dec li{margin:0 0 10px;max-width:900px}
+</style>
+
+<h1>Category source picker <span class="sample">MOCK-UP · SAMPLE DATA</span></h1>
+<p class="lead">Today a category tab (Science, Sports, Tech...) can only be on or off; it always shows the first 8 outlets of our curated list. This gives each category the same tools National and International have: a list you own, <b>Browse sources</b> with a live peek, add, remove, ↑/↓ and a headline count per source. Browse offers only that category's curated, free-to-read list.</p>
+<p class="note">Outlet names are the real Science list. Headlines, "N stories" and ages are typed-in samples; the real peek measures them live, the same way National does.</p>
+
+<h2>Where it lives in Settings</h2>
+<div class="pick" id="placePick">
+  <button data-place="a" class="on">A: one Categories section, tap a subject chip to edit it</button>
+  <button data-place="b">B: each turned-on subject gets its own menu entry</button>
+</div>
+
+<div class="stage">
+  <div class="frame phone"><p class="cap">Phone, 390px</p><div class="panel" id="phonePanel"></div></div>
+  <div class="frame desk"><p class="cap">Desktop</p>
+    <div class="deskGrid"><div class="menu" id="deskMenu"></div><div class="panel" id="deskPanel"></div></div>
+  </div>
+</div>
+
+<h2>The news page: what changes</h2>
+<div class="frame desk">
+  <p class="cap">News, Science tab: the cards are your list, in your order (here after removing Phys.org and moving Quanta to the top)</p>
+  <div class="tabs"><span>LOCAL</span><span>REGIONAL</span><span>NATIONAL</span><span>INTERNATIONAL</span><span>HEALTH</span><span>TECH</span><span class="on">SCIENCE</span><span>SPORTS</span></div>
+  <div class="cards" id="newsCards"></div>
+  <p class="note">The news ticker and the Today view use the first 4 of the same list, so your order decides which outlets they pick. Nothing else on the page changes.</p>
+</div>
+
+<h2>Decisions</h2>
+<ol class="dec">
+  <li><b>Where it lives:</b> (a) A, one Categories section with the on/off chips; tapping a turned-on chip shows its outlets underneath (recommended: one place, no long menu) (b) B, a menu entry per turned-on subject, like National and International.</li>
+  <li><b>Untouched categories follow our list:</b> until you change a category's outlets, it keeps tracking the curated list, so outlets we add later show up on their own. Once you change it, it's yours and we never rewrite it (same rule as National today). A "Reset to our picks" button undoes it. <i>yes / no</i></li>
+  <li><b>Up to 8 per category</b>, because the tab shows 8 cards. <i>yes / another number</i></li>
+  <li><b>Browse shows only that category's curated list</b> (4 to 10 outlets today), not the whole National catalog. Growing each list is the catalog work in the category build-out plan. <i>yes / also allow National sources with a matching beat</i></li>
+  <li><b>Headline count −/+ per source</b>, as on National. <i>yes / no, keep it simple</i></li>
+</ol>
+<p class="note">How it would be saved (for the record, not a choice): a new <code>topicSources</code> setting, one list per category you've changed; categories you haven't touched aren't in it. It travels with backups, transfer links and sync like every other setting.</p>
+
+<script>
+  // Real outlet names from data/topic-sources.json (Science). The rest is sample.
+  const all = ["Eos (Earth & space science)","ESA Space News","NASA Breaking News","Phys.org","Quanta Magazine","Science Daily","Science News","Universe Today","Live Science","NASA"];
+  let mine = ["Quanta Magazine","Eos (Earth & space science)","ESA Space News","NASA Breaking News","Science Daily","Science News","Universe Today","Live Science"];
+  let place = "a", peekOpen = "Live Science";
+  const on = ["Health","Tech","Business","Science","Sports","Music"], off = ["Climate","Books","Food","Travel"];
+
+  function list() {
+    return mine.map((n, i) => `<div class="src"><span class="ic"></span><span class="nm">${n}</span>
+      <span class="n"><button data-act="less">−</button>6<button data-act="more">+</button></span>
+      <button data-up="${i}" title="Move up">↑</button><button data-down="${i}" title="Move down">↓</button><button data-del="${i}" title="Remove">✕</button></div>`).join("");
+  }
+  function sheet() {
+    return `<div class="sheet"><h4>🔬 Science sources · ${mine.length} of 8</h4>` + all.map(n => {
+      const inList = mine.includes(n);
+      const peek = n === peekOpen ? `<div class="peek"><span class="st">SAMPLE: 14 stories in the last 24 hours · newest 2h ago</span>
+        <ul><li>Sample headline one</li><li>Sample headline two</li><li>Sample headline three</li></ul></div>` : "";
+      return `<div class="row" data-peek="${n}"><span class="ic" style="width:16px;height:16px;border-radius:4px;background:#475569"></span><span class="nm">${n}</span>
+        <button class="add ${inList ? "in" : ""}" data-toggle="${n}">${inList ? "✓ Added" : "+ Add"}</button></div>${peek}`;
+    }).join("") + `<p class="hint">Tap a name to peek at its latest headlines. All free to read.</p></div>`;
+  }
+  function body() {
+    const head = place === "a"
+      ? `<h3>🗂️ News Categories</h3><div class="meta">Tap a subject to turn it on. Tap an on subject (gold ring) to choose its outlets.</div>
+         <div class="chips">${on.map(t => `<button class="on ${t === "Science" ? "sel" : ""}">${t}</button>`).join("")}${off.map(t => `<button>${t}</button>`).join("")}</div>
+         <h3 style="font-size:15px">🔬 Science outlets</h3>`
+      : `<h3>🔬 Science</h3><div class="meta">Science & Space, all free to read</div>`;
+    return head + `<div class="follow">You've changed this list, so it's yours. <button class="ghost">Reset to our picks</button></div>
+      <button class="btn">Browse sources</button>${list()}${sheet()}`;
+  }
+  function menu() {
+    const items = ["General", "National", "International", "Categories"];
+    const subs = place === "b" ? on.map(t => `<span class="sub ${t === "Science" ? "on" : ""}">${t}</span>`).join("") : "";
+    return items.map(i => `<span class="${place === "a" && i === "Categories" ? "on" : ""}">${i}</span>`).join("") + subs + `<span>Local</span><span>State</span>`;
+  }
+  function draw() {
+    phonePanel.innerHTML = body(); deskPanel.innerHTML = body(); deskMenu.innerHTML = menu();
+    newsCards.innerHTML = mine.map(n => `<div><b>${n}</b>sample headlines</div>`).join("");
+    document.querySelectorAll("#placePick button").forEach(b => b.classList.toggle("on", b.dataset.place === place));
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button,.row"); if (!t) return;
+    const d = t.dataset;
+    if (d.place) place = d.place;
+    else if (d.up > 0) { const i = +d.up; [mine[i - 1], mine[i]] = [mine[i], mine[i - 1]]; }
+    else if (d.down !== undefined && +d.down < mine.length - 1) { const i = +d.down; [mine[i + 1], mine[i]] = [mine[i], mine[i + 1]]; }
+    else if (d.del !== undefined) mine.splice(+d.del, 1);
+    else if (d.toggle) { mine = mine.includes(d.toggle) ? mine.filter(n => n !== d.toggle) : (mine.length < 8 ? [...mine, d.toggle] : mine); }
+    else if (d.peek) peekOpen = peekOpen === d.peek ? "" : d.peek;
+    else return;
+    e.stopPropagation(); draw();
+  });
+  draw();
+</script>
