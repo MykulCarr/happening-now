@@ -1,0 +1,165 @@
+<!doctype html>
+<!-- First-round mock-up for #1g2ft: a Sports page at /sports. Nothing is
+     built yet; this is for Mike to react to (see "Decisions" at the bottom).
+     Teams, scores and headlines on this page are SAMPLES typed in for the
+     mock-up, not real results. The feed counts in "Where the data would come
+     from" were measured through /v1/rss/raw on Dec 12, 2026. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sports page: first mock-up</title>
+<style>
+  :root{--bg:#0f1720;--card:#1e293b;--edge:#334155;--muted:#94a3b8;--accent:#93c5fd;--blue:#1d4ed8;--win:#86efac;--loss:#fca5a5}
+  body{margin:0;padding:20px;background:var(--bg);color:#e5e7eb;font:15px/1.45 "Segoe UI",Roboto,sans-serif}
+  h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:30px 0 6px;color:var(--accent)}
+  .lead,.note{max-width:900px;color:#cbd5e1}.note{font-size:13px;color:var(--muted)}
+  .sample{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:2px 8px;border-radius:9px;background:#7c2d12;color:#fed7aa}
+  .pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+  .pick button{font:inherit;padding:8px 14px;border-radius:18px;border:1px solid var(--edge);background:var(--card);color:#e5e7eb;cursor:pointer;min-height:40px}
+  .pick button.on{background:var(--blue);border-color:var(--blue)}
+  .stage{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+  .frame{border:1px solid var(--edge);border-radius:18px;padding:12px;background:#111b27}
+  .frame>.cap{font-size:12px;color:var(--muted);margin:0 0 8px}
+  .phone{width:min(366px,100%);box-sizing:border-box}
+  .desk{width:min(980px,100%);box-sizing:border-box;overflow-x:auto}
+  .desk .view{min-width:640px}
+  .head{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.head b{font-size:20px}.head span{font-size:12px;color:var(--muted)}
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+  .tabs span{flex:none;font-size:13px;padding:6px 12px;border-radius:16px;border:1px solid var(--edge);cursor:pointer}
+  .tabs span.on{background:var(--blue);border-color:var(--blue)}
+  .grid{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.desk .grid{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:10px 12px}
+  .card h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+  .card h4 .lg{font-size:11px;color:var(--muted);font-weight:400;margin-left:auto}
+  .dot{width:14px;height:14px;border-radius:4px;flex:none}
+  .game{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #263244}
+  .game:last-of-type{border-bottom:0}.game .when{color:var(--muted)}
+  .W{color:var(--win);font-weight:600}.L{color:var(--loss);font-weight:600}.live{color:#fde68a;font-weight:600}
+  .hl{font-size:13px;margin:6px 0 0;color:#cbd5e1}.hl a{color:#e5e7eb;text-decoration:none}.hl small{color:var(--muted)}
+  .strip{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}
+  .chip{flex:none;background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.3}
+  .chip .live{font-size:11px}
+  .src{display:flex;gap:8px;align-items:center;font-size:13px;border:1px solid var(--edge);border-radius:10px;padding:7px 10px;margin-top:6px}
+  .src .nm{flex:1}.src .sub{font-size:11px;color:var(--muted)}
+  .add{font:inherit;font-size:13px;border-radius:14px;border:1px solid var(--edge);background:#0f1720;color:#e5e7eb;padding:4px 10px;min-height:32px}
+  table{border-collapse:collapse;font-size:13px;max-width:900px;display:block;overflow-x:auto}
+  @media (max-width:500px){body{padding:12px}}
+  td,th{border:1px solid var(--edge);padding:5px 8px;text-align:left;vertical-align:top}
+  pre{background:#111b27;border:1px solid var(--edge);border-radius:10px;padding:10px;font-size:12px;max-width:900px;overflow:auto}
+  .decisions li{margin:6px 0;max-width:900px}
+  [hidden]{display:none!important}
+</style>
+
+<h1>Sports page: first mock-up <span class="sample">SAMPLE TEAMS, SCORES AND HEADLINES</span></h1>
+<p class="lead">For #1g2ft. A fourth main page, <b>Sports</b> at <code>/sports</code>, built the way News is: <b>your local teams first</b> (picked from your saved location, the same way Local news is), then national leagues, then international. No betting odds, no fantasy, no autoplay video: headlines and, if you want them, plain scores. Two shapes below; tap to switch.</p>
+
+<div class="pick" id="shape">
+  <button class="on" data-s="a">A: headlines only</button>
+  <button data-s="b">B: headlines + scores for your teams</button>
+</div>
+<div class="pick" id="tab">
+  <button class="on" data-t="local">Local teams</button>
+  <button data-t="nat">National</button>
+  <button data-t="intl">International</button>
+</div>
+
+<div class="stage">
+  <div class="frame phone"><p class="cap">Phone, 390px</p><div class="view"></div></div>
+  <div class="frame desk"><p class="cap">Desktop</p><div class="view"></div></div>
+</div>
+
+<h2>Settings > Sports (both shapes)</h2>
+<div class="frame phone" style="width:min(520px,100%)">
+  <p class="cap">Same list style as Settings > News: ↑/↓ to reorder, ✕ to remove, Browse to add</p>
+  <div class="grp note">YOUR TEAMS (suggested from St. Louis, MO)</div>
+  <div class="src"><span class="dot" style="background:#c41e3a"></span><span class="nm">Cardinals<br><span class="sub">MLB · 2 sources</span></span><button class="add">↑</button><button class="add">↓</button><button class="add">✕</button></div>
+  <div class="src"><span class="dot" style="background:#002f87"></span><span class="nm">Blues<br><span class="sub">NHL · 2 sources</span></span><button class="add">↑</button><button class="add">↓</button><button class="add">✕</button></div>
+  <div class="src"><span class="dot" style="background:#ec1458"></span><span class="nm">St. Louis City SC<br><span class="sub">MLS · 1 source</span></span><button class="add">↑</button><button class="add">↓</button><button class="add">✕</button></div>
+  <div class="src"><span class="dot" style="background:#f1b82d"></span><span class="nm">Missouri Tigers<br><span class="sub">College · 1 source</span></span><button class="add">↑</button><button class="add">↓</button><button class="add">✕</button></div>
+  <p><button class="add">Browse teams…</button> <span class="note">any team in any league, not just nearby ones</span></p>
+  <div class="grp note">LEAGUES TO FOLLOW</div>
+  <div class="tabs"><span class="on">NFL</span><span class="on">MLB</span><span class="on">NBA</span><span class="on">NHL</span><span>WNBA</span><span class="on">MLS</span><span>College FB</span><span>College BB</span><span>Golf</span><span>Tennis</span><span>Premier League</span><span>F1</span><span>Olympics</span></div>
+</div>
+
+<h2>Where the data would come from</h2>
+<p class="note">Measured through our own proxy (<code>/v1/rss/raw</code>) on Dec 12, 2026; item counts, not a full health check.</p>
+<table>
+  <tr><th>Source</th><th>Through the proxy</th><th>Use</th></tr>
+  <tr><td>ESPN RSS (top, and per league e.g. <code>/espn/rss/nfl/news</code>)</td><td>30 / 25 items</td><td>National headlines per league</td></tr>
+  <tr><td>CBS Sports RSS (top, per league)</td><td>30 / 30</td><td>National headlines per league</td></tr>
+  <tr><td>Yahoo Sports RSS</td><td>30</td><td>National headlines</td></tr>
+  <tr><td>The Guardian sport</td><td>26</td><td>International (football, cricket, rugby, tennis)</td></tr>
+  <tr><td>Local papers' sports sections, e.g. TownNews <code>c=sports</code> (stltoday: 10)</td><td>works</td><td>Local teams: the same families as <code>local-stations.json</code> (TownNews, Arc, Nexstar), sports section</td></tr>
+  <tr><td>Team news sites, e.g. MLB Trade Rumors</td><td>15</td><td>Deep per-team / per-league</td></tr>
+  <tr><td>SB Nation team blogs (Vox Media), SI, AP sports, The Athletic, NBA.com</td><td><b>0</b></td><td>Not usable as-is (blocked or no RSS). SB Nation would have been the obvious per-team source</td></tr>
+  <tr><td>BBC Sport</td><td>30</td><td>Left out: BBC is in the catalog's excluded list (US paywall)</td></tr>
+</table>
+<p class="note"><b>Scores (shape B only)</b> have no free, official, keyless source. ESPN's scoreboard JSON (<code>site.api.espn.com</code>) answers today, but it is undocumented and unlicensed for reuse, so it could break or be refused any day. TheSportsDB has a free tier with a public test key and paid tiers. Either would go through the Worker with a short cache, like the market snapshot. That choice is a decision below; the "real data or nothing" rule means no score is ever shown unless it came from one of them.</p>
+
+<h2>The team list (like local-stations.json)</h2>
+<p class="note">A new <code>data/sports-teams.json</code>, one entry per team, every feed checked through the proxy before it goes in (the same <code>_meta.howToAdd</code> rule), and swept by <code>check-feeds</code> and the digest email like the news catalogs. Roughly 150 pro teams (NFL 32, MLB 30, NBA 30, NHL 32, WNBA 13, MLS 30) plus Power-conference colleges to start.</p>
+<pre>{
+  "id": "mlb-stl",
+  "name": "St. Louis Cardinals", "short": "Cardinals",
+  "league": "mlb", "color": "#c41e3a",
+  "near": [{ "state": "MO", "city": "St. Louis", "lat": 38.62, "lon": -90.19 }],
+  "feeds": [
+    { "name": "St. Louis Post-Dispatch: Cardinals", "url": "https://www.stltoday.com/search/?f=rss&amp;t=article&amp;c=sports/baseball/professional/cardinals" },
+    { "name": "MLB Trade Rumors: Cardinals", "url": "https://www.mlbtraderumors.com/st-louis-cardinals/feed" }
+  ]
+}</pre>
+<p class="note">(Example shape only; those two URLs are not yet verified.) "near" is how teams are suggested from the reader's location, using the same nearest-place logic as the Local news picker.</p>
+
+<h2>Decisions for Mike</h2>
+<ol class="decisions">
+  <li><b>Shape A or B?</b> A is headlines only: no new kind of data, fits the calm site, smallest build. B adds a small score card per team (last game, next game, live score during a game), which needs a scores source (next question).</li>
+  <li><b>If B, which scores source?</b> (a) ESPN's undocumented scoreboard JSON (free, works today, could break or be refused); (b) TheSportsDB (documented; free test key is limited, more needs a paid key); (c) scores later, ship A first.</li>
+  <li><b>Fourth page in the top bar?</b> (a) yes, News / Weather / Markets / Sports; (b) Sports as a tab on the News page instead; (c) its own page, but off the top bar until you turn it on in Settings.</li>
+  <li><b>How deep to start?</b> (a) the five big US pro leagues plus MLS and WNBA; (b) that plus Power-conference college; (c) also high school (local papers only, patchy).</li>
+  <li><b>Betting odds stay out</b> (as the to-do says). Headlines about betting from the feeds would still appear; filter them out?</li>
+</ol>
+
+<script>
+  // The two views are drawn from one description so phone and desktop show the same thing.
+  const teams = [
+    {n:"Cardinals",lg:"MLB",c:"#c41e3a",games:[["L","@ CHC","3-5"],["","vs MIL","Sat 1:15 pm"]],hl:["Cardinals add a left-handed reliever on a one-year deal","What the winter meetings mean for the rotation"],src:"St. Louis Post-Dispatch"},
+    {n:"Blues",lg:"NHL",c:"#002f87",games:[["live","vs DAL","2-1 · 2nd"],["W","@ NSH","4-2"]],hl:["Blues' power play finally clicks in road win","Injury update: forward day-to-day"],src:"KSDK"},
+    {n:"St. Louis City SC",lg:"MLS",c:"#ec1458",games:[["","Offseason","Season starts Feb 21"]],hl:["City SC announces preseason camp dates"],src:"St. Louis Post-Dispatch"},
+  ];
+  const nat = [
+    {n:"NFL",lg:"ESPN · CBS Sports",c:"#013369",games:[["W","KC @ DEN","27-20"],["","DET vs GB","Sun 12:00 pm"]],hl:["Week 15 storylines: three playoff races","Quarterback returns to practice"],src:"ESPN"},
+    {n:"NBA",lg:"ESPN · CBS Sports",c:"#c8102e",games:[["live","BOS vs NYK","88-84 · Q4"]],hl:["Cup quarterfinals set after a wild night"],src:"CBS Sports"},
+    {n:"College football",lg:"ESPN",c:"#4b5563",games:[["","Army vs Navy","Sat 2:00 pm"]],hl:["Bowl season schedule, game by game"],src:"Yahoo Sports"},
+  ];
+  const intl = [
+    {n:"Premier League",lg:"The Guardian",c:"#3d195b",games:[["","ARS vs LIV","Sun 11:30 am"]],hl:["Title race tightens after weekend upsets"],src:"The Guardian"},
+    {n:"Formula 1",lg:"The Guardian",c:"#e10600",games:[["","Off season","Season starts Mar 8"]],hl:["Teams reveal winter testing plans"],src:"The Guardian"},
+    {n:"Tennis",lg:"The Guardian",c:"#15803d",games:[["","Australian Open","starts Jan 18"]],hl:["Seeds announced for the first major of the year"],src:"The Guardian"},
+  ];
+  const sets = {local:teams, nat, intl};
+  let shape = "a", tab = "local";
+  function card(t){
+    const g = shape === "b" ? t.games.map(([r,who,what]) =>
+      `<div class="game"><span>${who}</span><span class="${r==="live"?"live":r}">${r==="live"?"LIVE ":r?r+" ":""}<span class="${r?"":"when"}">${what}</span></span></div>`).join("") : "";
+    const h = t.hl.map(x => `<p class="hl"><a href="#">${x}</a><br><small>${t.src} · 2h ago</small></p>`).join("");
+    return `<div class="card"><h4><span class="dot" style="background:${t.c}"></span>${t.n}<span class="lg">${t.lg}</span></h4>${g}${h}</div>`;
+  }
+  function strip(){
+    if (shape !== "b") return "";
+    return `<div class="strip"><div class="chip"><span class="live">LIVE</span> STL 2 DAL 1<br><span class="note">2nd period</span></div><div class="chip">STL 3 @ CHC 5<br><span class="note">Final</span></div><div class="chip">MIL @ STL<br><span class="note">Sat 1:15 pm</span></div></div>`;
+  }
+  function draw(){
+    const label = {local:"Local teams · St. Louis, MO", nat:"National", intl:"International"}[tab];
+    const html = `<div class="head"><b>Sports</b><span>${label}</span></div>
+      <div class="tabs">${["local","nat","intl"].map(k=>`<span data-t="${k}" class="${k===tab?"on":""}">${{local:"Local teams",nat:"National",intl:"International"}[k]}</span>`).join("")}<span>Sources</span></div>
+      ${tab==="local"?strip():""}<div class="grid">${sets[tab].map(card).join("")}</div>`;
+    document.querySelectorAll(".view").forEach(v => v.innerHTML = html);
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-s],[data-t]"); if (!b) return;
+    if (b.dataset.s) shape = b.dataset.s; if (b.dataset.t) tab = b.dataset.t;
+    document.querySelectorAll("#shape button").forEach(x => x.classList.toggle("on", x.dataset.s === shape));
+    document.querySelectorAll("#tab button").forEach(x => x.classList.toggle("on", x.dataset.t === tab));
+    draw();
+  });
+  draw();
+</script>
