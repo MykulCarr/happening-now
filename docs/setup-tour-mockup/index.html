@@ -1,0 +1,183 @@
+<!doctype html>
+<!-- First-round mock-up for #yygsk: the welcome setup tour. Nothing is built
+     yet; this is for Mike to react to (see "Decisions" at the bottom). The
+     outlets, symbols and town on this page are SAMPLES typed in for the
+     mock-up. Open it from the dev server (python scripts/dev-server.py 8080,
+     then /docs/setup-tour-mockup/) so the logo pictures load. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup tour: first mock-up</title>
+<style>
+  :root{--bg:#0f1720;--card:#1e293b;--edge:#334155;--muted:#94a3b8;--accent:#93c5fd;--blue:#1d4ed8}
+  body{margin:0;padding:20px;background:var(--bg);color:#e5e7eb;font:15px/1.45 "Segoe UI",Roboto,sans-serif}
+  h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:30px 0 6px;color:var(--accent)}
+  .lead,.note{max-width:900px;color:#cbd5e1}.note{font-size:13px;color:var(--muted)}
+  .sample{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:2px 8px;border-radius:9px;background:#7c2d12;color:#fed7aa}
+  .pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+  .pick button{font:inherit;padding:8px 14px;border-radius:18px;border:1px solid var(--edge);background:var(--card);color:#e5e7eb;cursor:pointer;min-height:40px}
+  .pick button.on{background:var(--blue);border-color:var(--blue)}
+  .stage{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+  .frame{border:1px solid var(--edge);border-radius:18px;padding:12px;background:#111b27;position:relative}
+  .frame>.cap{font-size:12px;color:var(--muted);margin:0 0 8px}
+  .phone{width:366px;height:700px;box-sizing:border-box;overflow:hidden}
+  .desk{width:min(900px,100%);height:560px;box-sizing:border-box;overflow:hidden}
+  /* the page behind the tour, dimmed */
+  .behind{position:absolute;inset:34px 12px 12px;border-radius:12px;background:repeating-linear-gradient(#1e293b 0 54px,#111b27 54px 62px);opacity:.35}
+  .dim{position:absolute;inset:34px 12px 12px;border-radius:12px;background:rgba(0,0,0,.55)}
+  /* the tour card: bottom sheet on a phone, centered dialog on desktop */
+  .sheet{position:absolute;background:var(--card);border:1px solid var(--edge);box-shadow:0 10px 40px rgba(0,0,0,.5);display:flex;flex-direction:column}
+  .phone .sheet{left:12px;right:12px;bottom:12px;max-height:78%;border-radius:18px 18px 12px 12px}
+  .desk .sheet{left:50%;top:50%;transform:translate(-50%,-50%);width:520px;max-height:88%;border-radius:16px}
+  .sh{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}
+  .sh .steps{flex:1;font-size:12px;color:var(--muted)}
+  .x{font:inherit;font-size:13px;background:none;border:1px solid var(--edge);color:#e5e7eb;border-radius:16px;padding:6px 12px;min-height:36px;cursor:pointer}
+  .bar{height:4px;margin:0 14px;border-radius:2px;background:#334155}.bar i{display:block;height:100%;border-radius:2px;background:var(--accent)}
+  .sb{padding:10px 14px;overflow:auto;flex:1}
+  .sb h3{margin:0 0 4px;font-size:18px}.sb p{margin:0 0 10px;color:#cbd5e1;font-size:14px}
+  .sf{display:flex;gap:8px;align-items:center;padding:10px 14px 14px;border-top:1px solid var(--edge)}
+  .sf .sp{flex:1}
+  .phone .sf{flex-wrap:wrap}.phone .sf .link{order:3;width:100%;text-align:center}
+  .btn{font:inherit;font-size:14px;padding:8px 16px;min-height:42px;border-radius:21px;border:1px solid var(--edge);background:#0f1720;color:#e5e7eb;cursor:pointer}
+  .btn.pri{background:var(--blue);border-color:var(--blue);font-weight:600}
+  .link{font:inherit;font-size:13px;background:none;border:0;color:var(--accent);cursor:pointer;padding:8px 4px;min-height:40px}
+  .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:#cbd5e1;margin-top:8px}
+  .chk input{width:20px;height:20px}
+  /* step contents */
+  .logos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .logo{border:1px solid var(--edge);border-radius:12px;padding:6px;text-align:center;font-size:11px;color:var(--muted);cursor:pointer}
+  .logo img{width:40px;height:40px;display:block;margin:0 auto 2px}
+  .logo.on{border-color:var(--accent);background:#172554;color:#e5e7eb}
+  .icons{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
+  .icons img{width:34px;height:34px}
+  .seg{display:flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;margin-bottom:8px}
+  .seg span{flex:1;text-align:center;padding:8px 4px;font-size:13px;cursor:pointer}.seg span.on{background:var(--blue)}
+  .inp{display:flex;gap:8px}.inp div{flex:1;border:1px solid var(--edge);border-radius:10px;padding:9px 10px;color:var(--muted);font-size:14px;background:#0f1720}
+  .found{margin-top:8px;font-size:13px;color:#86efac}
+  .list{display:flex;flex-direction:column;gap:6px}
+  .row{display:flex;align-items:center;gap:8px;border:1px solid var(--edge);border-radius:10px;padding:7px 10px;font-size:14px}
+  .row .fav{width:16px;height:16px;border-radius:4px;background:#475569}.row .nm{flex:1}.row .sub{font-size:11px;color:var(--muted)}
+  .add{font:inherit;font-size:13px;border-radius:14px;border:1px solid var(--edge);background:#0f1720;color:#e5e7eb;padding:4px 10px;min-height:32px}
+  .add.done{background:#14532d;border-color:#14532d}
+  .grp{font-size:12px;color:var(--muted);margin:8px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .th{border:1px solid var(--edge);border-radius:12px;padding:8px;text-align:center;font-size:12px;cursor:pointer}
+  .th i{display:block;height:34px;border-radius:8px;margin-bottom:4px}
+  .th.on{border-color:var(--accent);background:#172554}
+  .sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .sizes span{border:1px solid var(--edge);border-radius:10px;padding:8px 2px;text-align:center;cursor:pointer}
+  .sizes span.on{background:var(--blue);border-color:var(--blue)}
+  .done li{margin:3px 0;color:#cbd5e1;font-size:14px}
+  /* option B: a coach bar over the real Settings page */
+  .coach{position:absolute;left:12px;right:12px;bottom:12px;background:#172554;border:1px solid var(--accent);border-radius:14px;padding:10px 12px;font-size:13px}
+  .coach .cf{display:flex;gap:8px;margin-top:8px;align-items:center}.coach .cf .sp{flex:1}
+  .desk .coach{left:auto;right:24px;bottom:24px;width:360px}
+  .settingsFake{position:absolute;inset:34px 12px 12px;border-radius:12px;background:#1e293b;padding:12px;font-size:13px;color:#cbd5e1}
+  .settingsFake .hl{outline:3px solid var(--accent);outline-offset:3px;border-radius:10px;padding:8px;background:#0f1720;margin-top:8px}
+  .decisions li{margin:6px 0;max-width:900px}
+</style>
+
+<h1>Setup tour: first mock-up <span class="sample">SAMPLE OUTLETS, SYMBOLS AND TOWN</span></h1>
+<p class="lead">For #yygsk. Today the welcome pop-up only asks for a location, and only when a page needs one (Weather, or the Local / State news tabs). This adds a <b>"Show me around"</b> choice to it that walks a new reader through five quick choices. Every step saves the moment you choose something, so leaving early keeps what you already picked. Tap the buttons to step through.</p>
+
+<h2>Option A: one card, step by step (recommended)</h2>
+<p class="note">A bottom sheet on a phone, a dialog on desktop: the same shape as the price pop-up. "Leave tour" is always at the top; "Skip" moves on without changing anything.</p>
+<div class="pick" id="pickA"></div>
+<div class="stage">
+  <div class="frame phone"><p class="cap">Phone, 390px</p><div class="behind"></div><div class="dim"></div><div class="sheet" data-slot></div></div>
+  <div class="frame desk"><p class="cap">Desktop</p><div class="behind"></div><div class="dim"></div><div class="sheet" data-slot></div></div>
+</div>
+
+<h2>Option B: walk through the real Settings page</h2>
+<p class="note">The tour opens Settings and a small coach bar points at the real control for each step. Less new code, nothing duplicated, but the reader lands on a busy page and a phone shows the menu screen between steps.</p>
+<div class="stage">
+  <div class="frame phone"><p class="cap">Phone, 390px</p>
+    <div class="settingsFake"><b>Settings › General</b><div class="hl">Logo: [bluebird] [cardinal] [vixen] ...</div><div style="margin-top:10px;opacity:.5">Theme · Spacing · Text size · Effects ...</div></div>
+    <div class="coach"><b>Step 1 of 5: Pick a logo.</b> It's the bird (or fox, or wolf) in the top bar and beside each page's heading.<div class="cf"><button class="link">Leave tour</button><span class="sp"></span><button class="btn">Skip</button><button class="btn pri">Next</button></div></div>
+  </div>
+  <div class="frame desk"><p class="cap">Desktop</p>
+    <div class="settingsFake"><b>Settings</b> &nbsp; General · <u>Location</u> · News · Markets · System<div class="hl" style="max-width:420px">Location: ZIP [ 53703 ] &nbsp; or City &nbsp; or Use my device</div></div>
+    <div class="coach"><b>Step 2 of 5: Where are you?</b> Weather, local news and the top bar's clock use it. It stays in this browser.<div class="cf"><button class="link">Leave tour</button><span class="sp"></span><button class="btn">Back</button><button class="btn">Skip</button><button class="btn pri">Next</button></div></div>
+  </div>
+</div>
+
+<h2>Decisions</h2>
+<ol class="decisions">
+  <li><b>Shape:</b> (a) Option A, one card (b) Option B, coach bar over Settings.</li>
+  <li><b>When the welcome shows:</b> (a) as now, only when a page needs a location, with "Show me around" added (b) on the very first visit to any page, once (c) first visit, but only after the reader has looked at the page for ~10 seconds.</li>
+  <li><b>Steps:</b> the five shown (logo, location, news, watchlist, theme + text size), then a summary. Drop or reorder any? The news step offers only <i>suggested</i> outlets (nearest local ones plus the six national defaults); the full picker stays in Settings.</li>
+  <li><b>"Don't show this again":</b> (a) a tick box on the welcome card only, kept in its own per-browser key outside settings (b) also on every step's "Leave tour".</li>
+  <li><b>About page:</b> a "Take the setup tour" button in the how-to list, which reopens the tour even after "don't show again". Also one in Settings &gt; General? (yes / no)</li>
+  <li><b>Today view and the Android app:</b> leave the tour off those (recommended), yes or no?</li>
+</ol>
+
+<script>
+// Every outlet, symbol and town below is a SAMPLE for the mock-up.
+const STEPS = [
+  { tab: "Welcome", body: `
+      <h3>Welcome to Happening Now</h3>
+      <p>News, weather and markets on one page, set up your way. Want a quick tour? It's five quick choices and you can leave at any point.</p>
+      <label class="chk"><input type="checkbox"> Don't show this again</label>`,
+    foot: `<button class="link">Just set my location</button><span class="sp"></span><button class="btn">No thanks</button><button class="btn pri">Show me around</button>` },
+  { tab: "1 Logo", title: "Pick a logo", body: `
+      <p>It sits in the top bar, and its matching pictures sit beside the News, Weather and Markets headings.</p>
+      <div class="logos">${["bluebird","cardinal","vixen","wolf","gnu","on-air","sunrise","classic"].map((id,i)=>`<div class="logo${i?"":" on"}"><img src="../../assets/logos/${id}.svg" alt="">${id}</div>`).join("")}</div>
+      <div class="icons">Page pictures: <img src="../../assets/logos/pages/bluebird-news.svg" alt=""><img src="../../assets/logos/pages/bluebird-weather.svg" alt=""><img src="../../assets/logos/pages/bluebird-markets.svg" alt=""></div>
+      <label class="chk"><input type="checkbox" checked> Show the page pictures</label>` },
+  { tab: "2 Place", title: "Where are you?", body: `
+      <p>For your weather, local news and the clock's time zone. It stays in this browser.</p>
+      <div class="seg"><span class="on">ZIP</span><span>City</span><span>Use my device</span></div>
+      <div class="inp"><div>53703</div><button class="btn pri">Look up</button></div>
+      <div class="found">✓ Madison, WI</div>` },
+  { tab: "3 News", title: "Your news", body: `
+      <p>Six national outlets are already on. Add a few near you:</p>
+      <div class="grp">Near Madison, WI</div>
+      <div class="list">
+        <div class="row"><i class="fav"></i><span class="nm">Wisconsin State Journal<div class="sub">Local</div></span><button class="add done">✓ Added</button></div>
+        <div class="row"><i class="fav"></i><span class="nm">WKOW 27<div class="sub">Local</div></span><button class="add">+ Add</button></div>
+        <div class="row"><i class="fav"></i><span class="nm">Wisconsin Examiner<div class="sub">State</div></span><button class="add">+ Add</button></div>
+      </div>
+      <button class="link">Browse every source later in Settings</button>` },
+  { tab: "4 Stocks", title: "Your watchlist", body: `
+      <p>Stocks, funds or crypto to follow on Markets. Up to 18.</p>
+      <div class="inp"><div>Search a name or symbol</div></div>
+      <div class="grp">Popular</div>
+      <div class="list">
+        <div class="row"><b>AAPL</b><span class="nm sub">Apple</span><button class="add done">✓ Added</button></div>
+        <div class="row"><b>NVDA</b><span class="nm sub">NVIDIA</span><button class="add">+ Add</button></div>
+        <div class="row"><b>BTC-USD</b><span class="nm sub">Bitcoin</span><button class="add">+ Add</button></div>
+      </div>` },
+  { tab: "5 Look", title: "How it looks", body: `
+      <p>Changes show right away behind this card.</p>
+      <div class="themes"><div class="th on"><i style="background:#0f1720;border:1px solid #334155"></i>Dark</div><div class="th"><i style="background:#64748b"></i>Middle</div><div class="th"><i style="background:#f1f5f9"></i>Light</div></div>
+      <div class="grp">Text size</div>
+      <div class="sizes"><span style="font-size:12px">Small</span><span class="on">Normal</span><span style="font-size:17px">Large</span><span style="font-size:19px">Larger</span></div>` },
+  { tab: "Done", title: "All set", body: `
+      <p>Here's what you picked. Change any of it in Settings.</p>
+      <ul class="done"><li>Logo: bluebird, page pictures on</li><li>Place: Madison, WI</li><li>News: 1 local outlet added</li><li>Watchlist: AAPL</li><li>Dark, normal text</li></ul>
+      <p class="note">Run the tour again from the About page any time.</p>`,
+    foot: `<span class="sp"></span><button class="btn pri">Start reading</button>` },
+];
+
+function card(i) {
+  const s = STEPS[i];
+  if (i === 0) return `<div class="sb">${s.body}</div><div class="sf">${s.foot}</div>`;
+  const n = STEPS.length - 2, step = Math.min(i, n);
+  const head = `<div class="sh"><span class="steps">${i <= n ? `Step ${step} of ${n}` : "Finished"}</span><button class="x">Leave tour ✕</button></div>
+    <div class="bar"><i style="width:${Math.round(step / n * 100)}%"></i></div>`;
+  const foot = s.foot || `<button class="btn">Back</button><span class="sp"></span><button class="btn">Skip</button><button class="btn pri">Next</button>`;
+  return `${head}<div class="sb"><h3>${s.title}</h3>${s.body}</div><div class="sf">${foot}</div>`;
+}
+
+const pick = document.getElementById("pickA");
+function show(i) {
+  document.querySelectorAll("[data-slot]").forEach(el => el.innerHTML = card(i));
+  pick.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", j === i));
+}
+STEPS.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.textContent = s.tab;
+  b.onclick = () => show(i);
+  pick.appendChild(b);
+});
+show(Math.min(STEPS.length - 1, +location.hash.slice(1) || 0));
+</script>
