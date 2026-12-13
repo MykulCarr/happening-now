@@ -15,13 +15,13 @@ Last updated: 2026-04-09
 ## Daily (5 minutes)
 
 - Confirm site loads:
-  - <https://happening-now.net/>
-  - <https://happening-now.net/weather>
-  - <https://happening-now.net/stocks>
+  - <https://thegnus.net/>
+  - <https://thegnus.net/weather>
+  - <https://thegnus.net/markets>
   (the .html forms now 301 to these; a 301 in a check is expected, not a fault)
 
 - Check worker health endpoint:
-  - <https://happening-now.net/v1/health> (answers `{"ok": true, ...}`; the old `/v1/artemis/updates` was removed)
+  - <https://thegnus.net/v1/health> (answers `{"ok": true, ...}`; the old `/v1/artemis/updates` was removed)
 - Confirm no obvious stale data in weather/stocks news widgets.
 
 ## Weekly (15-20 minutes)
@@ -39,7 +39,10 @@ Last updated: 2026-04-09
   - worker API endpoint
 - Verify domain and TLS certificate status in Cloudflare.
 - Review Cloudflare analytics for traffic anomalies and error spikes.
-- Review Google Search Console and Bing Webmaster Tools for indexing, sitemap, and crawl anomalies.
+- Review Google Search Console and Bing Webmaster Tools for indexing, sitemap, and crawl anomalies
+  (the **thegnus.net** properties; the old happening-now.net ones only show the move).
+- Every outside service that watches the site is a `dep:` line in MAINTENANCE.md
+  marked "Health watch", so the admin Upkeep tile lists them all in one place.
 - Spot-check mobile layout on at least one phone viewport.
 
 ## Monthly (30 minutes)

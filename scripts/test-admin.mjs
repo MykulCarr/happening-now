@@ -207,5 +207,10 @@ check("whatsnew: a bad date is refused", (await handleAdmin(cpost("/v1/admin/wha
 check("whatsnew: refuses another site", (await handleAdmin(cpost("/v1/admin/whatsnew", { list: [] }, "https://evil.example"), benv, respond, fetchImpl)).status === 403);
 check("whatsnew: GET reads it back", (await handleAdmin(fget("/v1/admin/whatsnew"), benv, respond, fetchImpl)).body.whatsnew.length === 2);
 
+// Test email: refused from another site; beta (no binding) says so.
+check("test mail: refuses another site", (await handleAdmin(cpost("/v1/admin/test-mail", {}, "https://evil.example"), benv, respond, fetchImpl)).status === 403);
+const tm = await handleAdmin(cpost("/v1/admin/test-mail", {}), benv, respond, fetchImpl);
+check("test mail: without a mail binding it says so, sends nothing", tm.status === 400 && /beta/.test(tm.body.error));
+
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

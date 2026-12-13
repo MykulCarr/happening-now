@@ -48,7 +48,14 @@ done by hand, so they have no `auto:`.
 - dep: embed.windy.com | why: the click-to-load radar map
 - dep: Google favicon service through /v1/favicon | why: source icons
 - dep: BEA iCalendar and the Fed's FOMC page | why: the Economic Calendar on Markets
-- dep: site-analytics project (analytics.happening-now.net) | why: anonymous usage counts; owned by another project
-- dep: GA4 tag inline on every page | why: Google-side analytics and Search Console link
+- dep: Health watch: site-analytics project (analytics.happening-now.net) | why: anonymous usage counts; owned by another project, asked to move off happening-now.net before it expires | expires: 2027-04-09
+- dep: Health watch: GA4 property G-XL3C28KRQX (tag inline on every page) | why: Google-side analytics; its web stream URL should read thegnus.net
+- dep: Health watch: Google Search Console, thegnus.net domain property (Change of Address filed from happening-now.net) | why: indexing, sitemap and crawl errors; Google's only way to tell us a page dropped out
+- dep: Health watch: Bing Webmaster Tools, thegnus.net (BingSiteAuth.xml at the root) | why: Bing and DuckDuckGo indexing; deleting that file un-verifies the site
+- dep: Health watch: Cloudflare Web Analytics (RUM beacon) for thegnus.net | why: real visitors' page speed and traffic; off for thegnus.net until switched on in the dashboard
+- dep: Health watch: Cloudflare analytics behind /admin (CF_ANALYTICS_TOKEN, zone thegnus.net) | why: Worker requests against the 100,000 daily free limit, errors, traffic
+- dep: Health watch: the daily digest and ops reminder emails (digest@thegnus.net through Email Routing) | why: feed rot and overdue check-ins; the admin Upkeep tile can send a test
+- dep: Health watch: Projects Dashboard probes and run: checks in this file | why: check-live, /v1/health, npm test and the rest run on their own and email when they fail
+- dep: Health watch: Verisign RDAP (read live on the admin Upkeep tile) | why: domain expiry dates for thegnus.net and happening-now.net
 - dep: Android release signing key, C:/Users/mwcdo/.secrets/news-pages/happening-now-widget.jks (moved 2026-12-03; the old copy in ~/.android-keys stays as a fallback), alias hnwidget, SHA-256 B6:4A:BE… (not in the repo; location and password in ~/.secrets/news-pages/keystore.properties, backed up in LastPass) | why: without it no update to the widget app can install over the old one | expires: 2054-04-02
 - dep: Node, esbuild and wrangler on OEMMEO | why: deploy-prod.ps1 and deploy-beta.ps1

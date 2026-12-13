@@ -13,7 +13,7 @@
 // A failure shows on /admin as Cloudflare's own error text.
 
 const GQL = "https://api.cloudflare.com/client/v4/graphql";
-const SITE_HOST = "happening-now.net";
+const SITE_HOST = "thegnus.net"; // the live site since 2026-12-13
 
 async function gql(env, query, fetchImpl) {
   const res = await fetchImpl(GQL, {

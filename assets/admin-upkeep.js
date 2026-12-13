@@ -73,6 +73,14 @@
       }).join("");
     }
 
+    // The outside services that watch the site's health: MAINTENANCE.md's
+    // "Health watch" dep lines, so the list is kept in one place.
+    function viewWatchers() {
+      const rows = (build.deps || []).filter((d) => d.what.startsWith("Health watch: "));
+      if (!rows.length) return `<p class="hint">None listed.</p>`;
+      return `<ul class="hint">${rows.map((d) => `<li><strong>${esc(d.what.slice(14))}</strong>${d.why ? `: ${esc(d.why)}` : ""}</li>`).join("")}</ul>`;
+    }
+
     function viewTools() {
       const t = build.tools, behind = Object.entries({ ...t.local, ...t.global }).filter(([k]) => k !== "error");
       return `<p class="hint">This build: ${esc(date(build.builtAt))} at ${esc(new Date(build.builtAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}, commit <code>${esc(build.commit)}</code>${build.dirty ? " (with changes not yet committed)" : ""}.</p>
@@ -81,18 +89,29 @@
 
     function view() {
       if (!build) { load(); return `<p class="hint">Loading…</p>`; }
-      const deps = (build.deps || []).filter((d) => d.expires).sort((a, b) => a.expires.localeCompare(b.expires));
+      const deps = (build.deps || []).filter((d) => d.expires && !d.what.startsWith("Health watch: ")).sort((a, b) => a.expires.localeCompare(b.expires));
       return `<h3 class="adH3">Renewals</h3>${viewRenewals()}
         ${deps.length ? `<p class="adSmall">Also in MAINTENANCE.md: ${deps.map((d) => `${esc(d.what.split(" (")[0])} runs out ${esc(date(d.expires))}`).join("; ")}.</p>` : ""}
         ${build.error ? `<p class="hint adBad">No build report (${esc(build.error)}): it is written by each deploy, so the next one adds it.</p>` : `
         <h3 class="adH3">Leaving happening-now.net</h3>${viewLeaving()}
+        <h3 class="adH3">Who watches the site</h3>${viewWatchers()}
         <h3 class="adH3">Checks (MAINTENANCE.md)</h3>${viewChecks()}
-        <h3 class="adH3">Deploy tools</h3>${viewTools()}`}`;
+        <h3 class="adH3">Deploy tools</h3>${viewTools()}`}
+        <h3 class="adH3">Email</h3>
+        <p class="hint">The feed digest and the reminders come from digest@thegnus.net.</p>
+        <button type="button" class="adKitSet" data-upkeep="mail"${probes.mail === "busy" ? " disabled" : ""}>${probes.mail === "busy" ? "Sending…" : "Send a test email"}</button>
+        ${probes.mail && probes.mail !== "busy" ? `<p class="adSmall${probes.mail.ok ? "" : " adBad"}">${probes.mail.ok ? `Sent from ${esc(probes.mail.from)} to ${esc(probes.mail.to)}. Check that inbox (and its spam folder).` : `Not sent: ${esc(probes.mail.error || "no answer")}`}</p>` : ""}`;
     }
 
     async function onClick(e) {
       const b = e.target.closest("[data-upkeep]");
       if (!b) return false;
+      if (b.dataset.upkeep === "mail") {
+        probes.mail = "busy"; rerender("upkeep");
+        probes.mail = await fetch("/v1/admin/test-mail", { method: "POST", credentials: "same-origin" }).then((r) => r.json()).catch(() => ({ error: "no answer" }));
+        rerender("upkeep");
+        return true;
+      }
       const i = +b.dataset.upkeep;
       probes[i] = "busy"; rerender("upkeep");
       const j = await fetch("/v1/admin/probe", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },

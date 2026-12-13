@@ -70,7 +70,7 @@ export async function handleAdmin(request, env, respond, fetchImpl = fetch) {
   const url = new URL(request.url);
   // The breaking-news switch, the page pictures' schedule, the notice and a
   // feed re-check are the only admin writes; everything else reads.
-  const write = request.method === "POST" && ["/v1/admin/breaking", "/v1/admin/extras", "/v1/admin/notice", "/v1/admin/feeds/check", "/v1/admin/probe", "/v1/admin/reports/mark", "/v1/admin/whatsnew"].includes(url.pathname);
+  const write = request.method === "POST" && ["/v1/admin/breaking", "/v1/admin/extras", "/v1/admin/notice", "/v1/admin/feeds/check", "/v1/admin/probe", "/v1/admin/reports/mark", "/v1/admin/whatsnew", "/v1/admin/test-mail"].includes(url.pathname);
   if (request.method !== "GET" && !write) return respond({ ok: false, error: "GET only" }, 405);
   const who = await verifyAccessJwt(request, env, fetchImpl);
   if (!who) return respond({ ok: false, error: "Not signed in" }, 401);
@@ -141,6 +141,19 @@ export async function handleAdmin(request, env, respond, fetchImpl = fetch) {
     }
   }
   if (url.pathname === "/v1/admin/whatsnew") return respond({ ok: true, whatsnew: await readWhatsNew(env) }, 200);
+  // A test email from the digest's sender, so a mail change can be checked
+  // without waiting for the next digest. Beta has no mail binding: it says so.
+  if (url.pathname === "/v1/admin/test-mail") {
+    if (request.headers.get("Origin") !== url.origin) return respond({ ok: false, error: "Wrong origin" }, 403);
+    if (!env.ADMIN_EMAIL) return respond({ ok: false, error: "No mail binding here (beta never sends mail)" }, 400);
+    try {
+      const { sendHtmlMail, MAIL_FROM } = await import("./mailer.mjs");
+      const to = await sendHtmlMail(env, { subject: "Test from the admin page", html: `<p>This test came from ${MAIL_FROM}, the address the digest and reminders use. If you are reading it, mail works.</p>` });
+      return respond({ ok: true, from: MAIL_FROM, to }, 200);
+    } catch (e) {
+      return respond({ ok: false, error: String(e?.message || e).slice(0, 200) }, 502);
+    }
+  }
   // Upkeep (admin round 4): renewals read live; "Run now" for a probe check.
   if (url.pathname === "/v1/admin/renewals") return respond({ ok: true, renewals: await renewals(fetchImpl) }, 200);
   if (url.pathname === "/v1/admin/probe") {

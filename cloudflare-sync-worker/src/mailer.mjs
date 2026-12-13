@@ -9,7 +9,9 @@
 // .mjs for the same reason feed-health.mjs is: the repo has no
 // "type": "module", so a .js extension makes plain-node imports warn.
 
-export const MAIL_FROM = "digest@happening-now.net";
+// From the new address since 2026-12-13 (Email Routing is on for thegnus.net;
+// happening-now.net goes 2027-04-09). The admin Upkeep tile can send a test.
+export const MAIL_FROM = "digest@thegnus.net";
 
 export const mailTo = env => env.ADMIN_EMAIL_ADDRESS || "hn-station@protonmail.com";
 
