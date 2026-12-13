@@ -45,7 +45,8 @@ before it.
 - **Phase 1 live 2026-12-13**, plus the credit line ("brought to you by an
   implausibility of gnus"), Odd News as The Implausibility Factor, and the
   top bar always showing the gnu (the reader's set draws the page pictures).
-- **Phase 2, built 2026-12-13, not deployed.** How it works (refines section 3):
+- **Phase 2, live 2026-12-13.** (The beta phone test was skipped at Mike's call:
+  he is the only reader and a rollback is one redeploy.) How it works:
   - `wrangler.jsonc`: the site Worker is on **thegnus.net** (custom domain)
     through `scripts/site-router.js`, which hands `/v1/*` to the API over a
     service binding, as beta always did. Beta: `beta.thegnus.net`.
@@ -66,8 +67,10 @@ before it.
     `digest@happening-now.net` (email routing), the feed reader's User-Agent
     (publishers accept it; change it with a check-feeds run), the dev
     server's data address, the API's cache key name.
-  - **The next production deploy is the switch.** Nothing else goes live
-    until it is ready.
+  - At the switch, `wrangler deploy` kept `happening-now.net/*` on
+    news-pages (it doesn't drop zone routes), so the redirect Worker's
+    deploy failed; the route was re-pointed to happening-now-redirect with
+    the Cloudflare API (PUT zones/<zone>/workers/routes/<id>).
 - **Switch order:** (1) Mike adds the new hosts to Access. (2) deploy-beta
   (new beta at beta.thegnus.net, old beta redirects), check the carry on a
   phone with real saved settings. (3) deploy-prod. (4) Mike: Search Console

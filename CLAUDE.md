@@ -4,10 +4,13 @@ A live, public news/weather/stocks dashboard at **happening-now.net**.
 **Renamed The Gnus on 2026-12-13** (wordmark `THE GNUS!`, the gnu is the main
 logo). Phase 1 (name and logo, same address) is done; phase 2 moves the site
 to **thegnus.net** (registered 2026-12-13): see `docs/rename-plan.md`.
-**Phase 2 is built and committed: the next `deploy-prod` moves the live
-site to thegnus.net and turns happening-now.net into redirects** (and
-`deploy-beta` serves beta.thegnus.net, which must be behind Access first).
-Don't deploy production for anything else until the switch is done. Never
+**Phase 2 went live 2026-12-13: the site is on thegnus.net and
+happening-now.net 301s to it** (`wrangler.old-domain.jsonc`, settings carried
+by `/carry` + `look.js`; `npm run test:move`). The old domain expires
+2027-04-09 (auto-renew off); what still lives on it is listed in
+`docs/rename-plan.md`. Gotcha from the switch: `wrangler deploy` does not
+drop a zone route it no longer lists, so the redirect Worker could not claim
+`happening-now.net/*`; the route was re-pointed through the Cloudflare API. Never
 rename the sync salt, localStorage keys or `data-site="happening-now"`. Static
 HTML/CSS/JS deployed to Cloudflare Workers assets, installable as a PWA, plus a
 companion Worker (`cloudflare-sync-worker/`) that fetches and caches RSS feeds
