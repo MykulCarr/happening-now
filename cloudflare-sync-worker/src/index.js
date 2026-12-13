@@ -9,6 +9,7 @@ import { handleReport, handlePulse } from "./reports.mjs";
 import { handleSync } from "./sync.mjs";
 import { handleAdmin } from "./admin.mjs";
 import { readBreaking } from "./breaking.mjs";
+import { readExtras } from "./extras.mjs";
 import { fetchFeedUpstream } from "./upstream-headers.mjs";
 import { looksLikeFeed, readLastGood, writeLastGood, staleAllowed, withoutBuster, mayPassThrough, trimForReaders } from "./rss-cache.mjs";
 
@@ -506,6 +507,14 @@ export default {
     // The admin's breaking-news switch, read by the News page (breaking.mjs).
     if (url.pathname === "/v1/breaking") {
       return jsonResponse({ ok: true, breaking: await readBreaking(env) }, 200, request, env);
+    }
+    // The admin's "override a day" for the page pictures (extras.mjs). Every
+    // News, Weather and Markets view asks, so the browser keeps the answer
+    // for five minutes instead of asking each time.
+    if (url.pathname === "/v1/extras") {
+      const res = jsonResponse({ ok: true, extras: await readExtras(env) }, 200, request, env);
+      res.headers.set("Cache-Control", "public, max-age=300");
+      return res;
     }
 
     // Reader "Report a problem". The only route that accepts data from a

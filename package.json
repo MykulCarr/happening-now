@@ -8,7 +8,7 @@
     "coverage": "node scripts/update-coverage.mjs",
     "check-feeds": "node scripts/check-feeds.mjs",
     "curate": "node scripts/curate-report.mjs",
-    "test": "npm run test:rss-cache && npm run test:reminders && npm run test:reports && npm run test:sync && npm run test:calendar && npm run test:admin && npm run test:usage && npm run test:move",
+    "test": "npm run test:rss-cache && npm run test:reminders && npm run test:reports && npm run test:sync && npm run test:calendar && npm run test:admin && npm run test:usage && npm run test:move && npm run test:page-extras",
     "test:rss-cache": "node scripts/test-rss-cache.mjs",
     "test:reminders": "node scripts/test-reminders.mjs",
     "test:reports": "node scripts/test-reports.mjs",
@@ -18,7 +18,8 @@
     "check-real-data": "node scripts/check-real-data.mjs",
     "test:admin": "node scripts/test-admin.mjs",
     "test:usage": "node scripts/test-usage.mjs",
-    "test:move": "node scripts/test-move.mjs"
+    "test:move": "node scripts/test-move.mjs",
+    "test:page-extras": "node scripts/test-page-extras.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"

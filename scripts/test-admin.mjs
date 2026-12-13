@@ -6,6 +6,7 @@
 //   npm run test:admin
 import { handleAdmin } from "../cloudflare-sync-worker/src/admin.mjs";
 import { readBreaking } from "../cloudflare-sync-worker/src/breaking.mjs";
+import { readExtras } from "../cloudflare-sync-worker/src/extras.mjs";
 
 const TEAM = "example.cloudflareaccess.com";
 const AUD = "aud-123";
@@ -84,6 +85,17 @@ const off = await handleAdmin(post(t, { hours: 0 }), benv, respond, fetchImpl);
 check("breaking: turned off clears it", off.body.breaking === null && !store.size);
 check("breaking: a broken KV reads as off, not an error", (await readBreaking({ HN_STATE_DATA: { get: async () => { throw new Error("x"); } } })) === null);
 check("breaking: POST to another admin path is still refused", (await status({ ...post(t, {}), url: "https://happening-now.net/v1/admin/summary" })) === 405);
+
+// The page pictures' "override a day".
+const xpost = (tok, body, origin = "https://happening-now.net") => ({ ...post(tok, body, origin), url: "https://happening-now.net/v1/admin/extras" });
+const soon = new Date(Date.now() + 2 * 86400e3).toISOString().slice(0, 10);
+check("extras: POST without a token is refused", (await handleAdmin(xpost("", { date: soon, extra: "halloween" }), benv, respond, fetchImpl)).status === 401 && !store.has("page-extras-override"));
+check("extras: POST from another site is refused", (await handleAdmin(xpost(t, { date: soon, extra: "halloween" }, "https://evil.example"), benv, respond, fetchImpl)).status === 403 && !store.has("page-extras-override"));
+const xon = await handleAdmin(xpost(t, { date: soon, extra: "halloween" }), benv, respond, fetchImpl);
+check("extras: a day is set", xon.status === 200 && xon.body.extras?.extra === "halloween" && (await readExtras(benv))?.date === soon);
+check("extras: an unknown extra is refused", (await handleAdmin(xpost(t, { date: soon, extra: "<script>" }), benv, respond, fetchImpl)).status === 400);
+check("extras: a day long over is refused", (await handleAdmin(xpost(t, { date: "2020-01-01", extra: "none" }), benv, respond, fetchImpl)).status === 400);
+check("extras: clearing it removes it", (await handleAdmin(xpost(t, { extra: "" }), benv, respond, fetchImpl)).body.extras === null && !store.has("page-extras-override"));
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

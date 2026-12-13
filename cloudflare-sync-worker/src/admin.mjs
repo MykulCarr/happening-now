@@ -11,6 +11,7 @@
 // Neither value is a secret — the AUD tag only says which Access app a token
 // was minted for; it can't be used to make one.
 import { readBreaking, writeBreaking } from "./breaking.mjs";
+import { readExtras, writeExtras } from "./extras.mjs";
 import { summarizeReports, summarizePulse, daysFromNow } from "./reports.mjs";
 import { cloudflareAnalytics, workersToday } from "./cf-analytics.mjs";
 
@@ -61,8 +62,9 @@ export async function verifyAccessJwt(request, env, fetchImpl = fetch) {
 
 export async function handleAdmin(request, env, respond, fetchImpl = fetch) {
   const url = new URL(request.url);
-  // The breaking-news switch is the one admin write; everything else reads.
-  const write = request.method === "POST" && url.pathname === "/v1/admin/breaking";
+  // The breaking-news switch and the page pictures' override are the only
+  // admin writes; everything else reads.
+  const write = request.method === "POST" && (url.pathname === "/v1/admin/breaking" || url.pathname === "/v1/admin/extras");
   if (request.method !== "GET" && !write) return respond({ ok: false, error: "GET only" }, 405);
   const who = await verifyAccessJwt(request, env, fetchImpl);
   if (!who) return respond({ ok: false, error: "Not signed in" }, 401);
@@ -75,6 +77,18 @@ export async function handleAdmin(request, env, respond, fetchImpl = fetch) {
       return respond({ ok: true, breaking: await writeBreaking(env, body.hours, body.note) }, 200);
     }
     return respond({ ok: true, breaking: await readBreaking(env) }, 200);
+  }
+  if (url.pathname === "/v1/admin/extras") {
+    if (write) {
+      if (request.headers.get("Origin") !== url.origin) return respond({ ok: false, error: "Wrong origin" }, 403);
+      const body = await request.json().catch(() => ({}));
+      try {
+        return respond({ ok: true, extras: await writeExtras(env, body.date, body.extra) }, 200);
+      } catch (e) {
+        return respond({ ok: false, error: e.message }, 400);
+      }
+    }
+    return respond({ ok: true, extras: await readExtras(env) }, 200);
   }
   // Its own route: Cloudflare's API is slower and rate-limited, so it is only
   // asked when that view is opened, not on every /admin load.

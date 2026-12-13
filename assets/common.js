@@ -258,7 +258,7 @@
     renderMode: "smooth",
     // Whole-site text size (styles.css scales the page with zoom) and the
     // top-bar clock's format; both set on Settings > General.
-    textSize: "normal", logo: "gnu", pageIcons: true, // logo: Settings > General (assets/logos/<id>.svg); the gnu is the main logo (The Gnus, 2026-12-13)
+    textSize: "normal", logo: "gnu", pageIcons: true, pageExtras: true, // logo: Settings > General (assets/logos/<id>.svg); the gnu is the main logo (The Gnus, 2026-12-13)
     clock24: false,
     startupPage: "news",
     // What the Markets page and the Today view show first: the board or the
@@ -414,6 +414,7 @@
       : DEFAULTS.renderMode;
     out.textSize = TEXT_SIZES.includes(out.textSize) ? out.textSize : DEFAULTS.textSize;
     out.pageIcons = out.pageIcons !== false;
+    out.pageExtras = out.pageExtras !== false;
     out.marketsFirst = out.marketsFirst === "watchlist" ? "watchlist" : "board";
     out.logo = /^(classic|sunrise|on-air|cardinal|bluebird|vixen|wolf|gnu)$/.test(out.logo) ? out.logo : DEFAULTS.logo;
     out.clock24 = out.clock24 === true;

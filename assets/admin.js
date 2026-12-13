@@ -12,7 +12,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => window.App.escapeHtml(String(s ?? ""));
-  const VIEWS = { status: "Status · right now", examples: "What readers see when something goes wrong", plan: "Marketing plan", kit: "Sharing kit", reports: "Reader reports · last 30 days", pulse: "Is it useful? · last 30 days", cloudflare: "Cloudflare analytics", sweep: "Feed sweep" };
+  const VIEWS = { status: "Status · right now", examples: "What readers see when something goes wrong", pictures: "Page pictures · what shows when", plan: "Marketing plan", kit: "Sharing kit", reports: "Reader reports · last 30 days", pulse: "Is it useful? · last 30 days", cloudflare: "Cloudflare analytics", sweep: "Feed sweep" };
   let data = null;
   let names = null;          // rss URL -> source name, from the three catalogs
   let reasonFilter = "all";
@@ -105,10 +105,11 @@
   // The plan is static text kept in admin.html (Access-protected), not in this public script.
   const viewPlan = () => $("adPlanTpl")?.innerHTML || "";
   const kit = window.HNAdminKit.create({ esc, rerender: (v) => show(v), currentView: () => currentView() });
-  const RENDER = { status: status.viewStatus, examples: status.viewExamples, plan: viewPlan, kit: kit.view, reports: viewReports, pulse: viewPulse, cloudflare: analytics.viewCloudflare, sweep: viewSweep };
+  const pictures = window.HNAdminExtras.create({ esc, rerender: (v) => show(v), currentView: () => currentView() });
+  const RENDER = { status: status.viewStatus, examples: status.viewExamples, pictures: pictures.view, plan: viewPlan, kit: kit.view, reports: viewReports, pulse: viewPulse, cloudflare: analytics.viewCloudflare, sweep: viewSweep };
 
   function show(view) {
-    const open = RENDER[view] && (data || ["status", "examples", "plan", "kit"].includes(view)) ? view : "";
+    const open = RENDER[view] && (data || ["status", "examples", "pictures", "plan", "kit"].includes(view)) ? view : "";
     document.querySelectorAll(".adTile[data-view]").forEach((t) => {
       const on = t.dataset.view === open;
       t.classList.toggle("active", on);
@@ -132,6 +133,7 @@
   window.addEventListener("popstate", () => show(currentView()));
   $("adDetailBody").addEventListener("click", (e) => {
     if (analytics.onClick(e)) return;
+    if (e.target.closest("[data-px-set], [data-px-save]")) { pictures.onClick(e); return; }
     if (e.target.closest("[data-breaking]")) { status.onClick(e); return; }
     const chip = e.target.closest("[data-reason]");
     if (!chip) return;
@@ -154,7 +156,7 @@
       $("adSignedIn").textContent = e.message;
     }
   }
-  const loadAll = () => { load(); status.load().then(() => status.fillTiles($)); };
+  const loadAll = () => { load(); status.load().then(() => status.fillTiles($)); pictures.load(); };
   $("adRefresh").addEventListener("click", loadAll);
   // Beta and live each have their own admin page; this button jumps to the
   // other one, keeping the open view (#kit, #status...).

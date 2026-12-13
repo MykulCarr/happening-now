@@ -402,6 +402,17 @@ Two traps that both produce confident, wrong answers:
   weather, never hidden. Below 1200px the seconds hide (`.time-sec`, a
   span `infobar.js` makes); below 1080px Settings and Location show only
   their icons so the weather card keeps 270px.
+- **Page pictures that change on their own (#vhi6p, 2026-12-13).**
+  `assets/page-extras.js` (News, Weather, Markets, /admin) puts one extra
+  over `.pageHeadLogo`: the admin's override for the day (`/v1/extras`,
+  `cloudflare-sync-worker/src/extras.mjs`, set from the admin **Page
+  pictures** tile, `assets/admin-extras.js`) > a holiday hat fitted per set
+  (`FIT`, from `docs/changing-icons-mockup/round2.html`) > the US market
+  pill on Markets (NYSE hours, holidays and early closes, computed) > dawn /
+  dusk / night (fixed hours) > the season. Alerts hide it (CSS). Sunrise
+  gets only the market pill. `cfg.pageExtras` turns it off. A new logo set
+  needs its three `FIT` lines. `npm run test:page-extras` checks the NYSE
+  calendar against the published 2026 and 2027 ones.
 - **Alert page icons (2026-12-10).** `assets/page-alerts.js` (loaded on
   News, Weather, Markets) sets `data-alert` on `<html>` (`news`,
   `weather`, `down`, `up`) from data the page already fetched: a local NWS
