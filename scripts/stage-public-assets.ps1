@@ -17,6 +17,7 @@ New-Item -ItemType Directory -Path $target | Out-Null
 $publicFiles = @(
   "_headers",
   "_redirects",
+  "BingSiteAuth.xml",
   "index.html",
   "weather.html",
   "markets.html",
