@@ -143,3 +143,11 @@ a.adTileLink { text-decoration: none; color: inherit; }
 .adKitSet:disabled { opacity: .45; cursor: default; }
 .adBadged { position: relative; }
 .adBadged img + img { position: absolute; top: 0; left: 50%; translate: -50% 0; }
+
+/* Drop-down lists: the open list is drawn by the system, and on Windows it
+   was white behind the white text of a dark theme. A solid background and
+   the theme's color scheme keep it readable (2026-12-13). */
+select.adInput { color-scheme: dark; }
+select.adInput option { background: #1a2235; color: #fff; }
+[data-tone="light"] select.adInput { color-scheme: light; }
+[data-tone="light"] select.adInput option { background: #fff; color: #111827; }
