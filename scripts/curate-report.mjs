@@ -165,7 +165,7 @@ if (process.argv.includes("--json")) {
 }
 
 function renderText(r) {
-  const L = [`HAPPENING NOW — curation digest ${r.generated}`,
+  const L = [`THE GNUS — curation digest ${r.generated}`,
     `${r.checked} feeds checked, ${r.dead.length} dead`, ""];
   if (r.emptyPlaces.length) L.push(`!! NO WORKING FEED: ${r.emptyPlaces.join(", ")}`, "");
   if (r.dead.length) {
@@ -198,7 +198,7 @@ function renderHtml(r) {
      <tr>${head.map(h => `<th align="left" style="padding:6px 10px;background:#f3f4f6">${h}</th>`).join("")}</tr>
      ${rows(list, cols)}</table>`;
   return `<div style="max-width:800px;margin:0 auto;font:14px system-ui;color:#111">
-    <h1 style="font-size:18px">Happening Now — curation digest</h1>
+    <h1 style="font-size:18px">The Gnus — curation digest</h1>
     <p style="color:#555">${esc(r.generated)} · ${r.checked} feeds checked · <b>${r.dead.length} dead</b></p>
     ${r.emptyPlaces.length ? `<p style="padding:10px;background:#fee2e2;border-radius:6px"><b>No working feed at all:</b> ${esc(r.emptyPlaces.join(", "))}</p>` : ""}
     ${section("Dead — remove or replace", r.dead, ["Place", "Source", "URL"],

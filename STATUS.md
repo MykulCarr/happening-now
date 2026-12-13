@@ -6,9 +6,11 @@ write freely.
 
 updated: 2026-12-13
 health: ok
-next: rename to The Gnus (#u92yh) per docs/rename-plan.md once Mike registers thegnus.net; build #vhi6p once Mike answers round 2; Android widget dateline (#2rie9) at the next app release; Sports page (#1g2ft) and category build-out (#rggqu) wait on Mike's answers
-blocked: Mike registering thegnus.net; his answers on docs/changing-icons-mockup/round2.html, docs/sports-page-mockup/ (#1g2ft) and the category order
+next: Mike checks the rename (THE GNUS!, gnu logo) on beta, then deploy live; phase 2 of docs/rename-plan.md (move to thegnus.net, settings hand-off, redirects, kit, Android app) once Mike adds thegnus.net and beta.thegnus.net to Cloudflare Access; build #vhi6p once Mike answers round 2; Sports (#1g2ft) and category build-out (#rggqu) wait on Mike's answers
+blocked: Mike's beta check of the rename; Cloudflare Access for the new hosts; his answers on docs/changing-icons-mockup/round2.html, docs/sports-page-mockup/ (#1g2ft) and the category order
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
+
+2026-12-13 (rename phase 1, on beta): the site is THE GNUS! everywhere it shows its name (pages, manifest, emails), the gnu is the default logo for new visitors (anyone who picked one keeps it), app icons and social card are the gnu, About's What's new says so. Checked at 390px and 1440px. Same address until phase 2.
 
 2026-12-13 (live): production caught up with beta: #4xego, #bklwy, #q07d6, #hgcjt, #meaas (Worker extras confirmed on a fresh quote), #yygsk, #ratxs, plus the About page's Credo. Name picked: The Gnus.
 

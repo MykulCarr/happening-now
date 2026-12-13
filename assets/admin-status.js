@@ -91,7 +91,7 @@
       ["notice", "Something is posted in status.json (example wording)."],
     ];
     const ALERTS = [["news", "Breaking"], ["weather", "Weather"], ["down", "Market drop"], ["up", "Market jump"]];
-    const LOGOS = [["bluebird", "Eastern bluebird (main)"], ["classic", "Classic"], ["sunrise", "Sunrise"], ["on-air", "On air"], ["cardinal", "Cardinal"], ["vixen", "Vixen"], ["wolf", "Wolf pup"], ["gnu", "Gnu"]];
+    const LOGOS = [["gnu", "Gnu (main)"], ["bluebird", "Eastern bluebird"], ["classic", "Classic"], ["sunrise", "Sunrise"], ["on-air", "On air"], ["cardinal", "Cardinal"], ["vixen", "Vixen"], ["wolf", "Wolf pup"]];
 
     function viewExamples() {
       const S = window.App.siteStatus, I = window.App.statusIcons || {};

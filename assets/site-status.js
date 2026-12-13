@@ -48,7 +48,7 @@
     if (problem === "offline") return ["offline", "You're off the grid.", "Your device isn't connected. Anything saved earlier is still shown; we'll refresh the moment you're back."];
     if (problem === "limit") {
       const back = nextUtcMidnight();
-      return ["limit", "We read the whole internet today.", `Happening Now runs on a free daily allowance, and you used every drop (thank you). Live news and prices return at ${clock(back)} (in ${left(back - Date.now())}). Weather still works, and anything saved earlier is still shown.`];
+      return ["limit", "We read the whole internet today.", `The Gnus runs on a free daily allowance, and you used every drop (thank you). Live news and prices return at ${clock(back)} (in ${left(back - Date.now())}). Weather still works, and anything saved earlier is still shown.`];
     }
     if (problem === "down") {
       const s = Math.max(0, Math.ceil((retryAt - Date.now()) / 1000));

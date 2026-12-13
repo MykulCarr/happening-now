@@ -74,7 +74,7 @@
   const email = $("fbEmail");
   function updateMailto() {
     const kind = $("fbKind").value, area = $("fbArea").value;
-    const subject = `HAPPENING NOW: ${kind} (${area})`;
+    const subject = `THE GNUS: ${kind} (${area})`;
     const body = kind === "Suggest a source"
       ? `Source name:\nWebsite or RSS link:\nWhy it's worth adding:\n`
       : `What happened, or your idea:\n\n\nPhone or computer, and which browser (helps with bugs):\n`;

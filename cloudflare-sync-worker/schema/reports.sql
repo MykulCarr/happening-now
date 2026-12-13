@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS reports (
 );
 CREATE INDEX IF NOT EXISTS reports_day ON reports (day);
 
--- "Is HAPPENING NOW useful to you?" on /feedback. One tap, no text, no
+-- "Is THE GNUS useful to you?" on /feedback. One tap, no text, no
 -- identity: the answer and which parts of the site they use, by day.
 CREATE TABLE IF NOT EXISTS pulse (
   id      INTEGER PRIMARY KEY AUTOINCREMENT,

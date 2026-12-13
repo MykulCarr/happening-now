@@ -1,6 +1,6 @@
 {
-    "name": "HAPPENING NOW! Dashboard",
-    "short_name": "HAPPENING NOW",
+    "name": "THE GNUS! Dashboard",
+    "short_name": "THE GNUS",
     "description": "Personal information dashboard with news, weather and markets",
     "start_url": "/",
     "display": "standalone",

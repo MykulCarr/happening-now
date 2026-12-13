@@ -115,7 +115,7 @@
           <div style="font-size: 12px; color: var(--text); line-height: 1.6;">
             <strong>Step 1:</strong> Look for the <strong>install icon</strong> (⊕ or 💻) in the address bar<br>
             <strong>Step 2:</strong> Click it and select <strong>"Install"</strong><br><br>
-            <em style="color: var(--muted);">Or: Menu (⋮) → "Install HAPPENING NOW..."</em>
+            <em style="color: var(--muted);">Or: Menu (⋮) → "Install THE GNUS..."</em>
           </div>
         </div>
       `;
@@ -361,7 +361,7 @@
       installAppBtn.style.display = "";
       installAppBtn.disabled = false;
       if (installBtnText && installBtnText.textContent === "Preparing install…") {
-        installBtnText.textContent = installAppBtn.dataset.origLabel || "Install HAPPENING NOW!";
+        installBtnText.textContent = installAppBtn.dataset.origLabel || "Install THE GNUS!";
       }
     }
     // User clicked install before the event fired — trigger now
@@ -415,7 +415,7 @@
           }
           pendingInstallClick = true;
           if (installAppBtn) {
-            installAppBtn.dataset.origLabel = installBtnText?.textContent || "Install HAPPENING NOW!";
+            installAppBtn.dataset.origLabel = installBtnText?.textContent || "Install THE GNUS!";
             installAppBtn.disabled = true;
           }
           if (installBtnText) installBtnText.textContent = "Preparing install…";
@@ -471,7 +471,7 @@
             ? "The browser hasn't offered an install prompt. The app may already be installed, or the browser requires an interaction first."
             : "Install prompts require a secure connection (HTTPS). This page is being served over " + location.protocol;
           guide.innerHTML = `<p class="installGuideNote"><strong>Install button unavailable.</strong> ${reason}</p>
-            <p class="installGuideNote installGuideSub">Look for the install icon (&#10010; or monitor icon) in the address bar, or open the menu (&#8942;) and choose <strong>Install HAPPENING NOW</strong>.</p>`;
+            <p class="installGuideNote installGuideSub">Look for the install icon (&#10010; or monitor icon) in the address bar, or open the menu (&#8942;) and choose <strong>Install THE GNUS</strong>.</p>`;
         }
         console.log('[PWA] beforeinstallprompt did not fire — install button hidden.');
       }, 5000);

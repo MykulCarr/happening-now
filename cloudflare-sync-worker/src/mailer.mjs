@@ -17,7 +17,7 @@ export const mailTo = env => env.ADMIN_EMAIL_ADDRESS || "hn-station@protonmail.c
 // in a MIME library for one HTML part isn't worth it.
 export function mime({ from, to, subject, html }) {
   return [
-    `From: Happening Now <${from}>`,
+    `From: The Gnus <${from}>`,
     `To: <${to}>`,
     `Subject: ${subject}`,
     "MIME-Version: 1.0",

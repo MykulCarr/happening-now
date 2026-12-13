@@ -89,7 +89,7 @@ ok("empty input parses as nothing", parseSecurityExpires("") === null);
 // --- the email itself
 const mail = buildReminderEmail(dueReminders({ now: cold, state: {} }));
 ok("email names the due count", /3 item\(s\) due/.test(mail.html));
-ok("email subject carries the count", mail.subject === "Happening Now: 3 ops item(s) due");
+ok("email subject carries the count", mail.subject === "The Gnus: 3 ops item(s) due");
 ok("email escapes HTML in labels",
   /&lt;script&gt;/.test(buildReminderEmail([{ id: "x", label: "<script>", detail: "d" }]).html));
 

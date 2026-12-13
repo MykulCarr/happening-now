@@ -111,7 +111,7 @@ export async function summarizeReports(env, sinceDay, untilDay = today()) {
   return { rows, total: rows.reduce((s, r) => s + r.n, 0), capped: (days || []).map((d) => d.day) };
 }
 
-// ── "Is HAPPENING NOW useful to you?" (POST /v1/pulse, on /feedback) ──────
+// ── "Is THE GNUS useful to you?" (POST /v1/pulse, on /feedback) ──────
 // Same shape of caution as reports: fixed answers only, the day and nothing
 // else, our origins only, a daily cap. One answer per browser per 30 days is
 // enforced client-side (assets/feedback.js).

@@ -66,7 +66,7 @@
   }
   function apply(raw, from) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw) || !(Array.isArray(raw.widgets) || Array.isArray(raw.stocks))) {
-      showStatus(`That ${from} doesn't contain Happening Now settings.`);
+      showStatus(`That ${from} doesn't contain settings for The Gnus.`);
       return;
     }
     const incoming = App.normalizeConfig(raw);
@@ -138,7 +138,7 @@
     catch { ui.link.select(); showStatus("Couldn't copy automatically. The link is selected: copy it by hand."); }
   });
   ui.share.addEventListener("click", () => {
-    navigator.share({ title: "My Happening Now settings", url: ui.link.value }).catch(() => { /* cancelled */ });
+    navigator.share({ title: "My Gnus settings", url: ui.link.value }).catch(() => { /* cancelled */ });
   });
 
   // Arriving by a transfer link.

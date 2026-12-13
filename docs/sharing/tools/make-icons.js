@@ -41,7 +41,7 @@ const bleed = (px, scale) => `<svg xmlns="http://www.w3.org/2000/svg" width="${p
   await shoot(bleed(180, 0.9), 180, "apple-touch-icon.png");
   await shoot(bleed(192, 0.64), 192, "icon-maskable-192.png");
   await shoot(bleed(512, 0.64), 512, "icon-maskable-512.png");
-  fs.writeFileSync(path.join(outDir, "icon.svg"), tile(120).replace('width="120" height="120" ', 'role="img" aria-label="Happening Now logo" '));
+  fs.writeFileSync(path.join(outDir, "icon.svg"), tile(120).replace('width="120" height="120" ', 'role="img" aria-label="The Gnus logo" '));
   fs.writeFileSync(path.join(outDir, "icon-maskable.svg"), bleed(120, 0.64).replace('width="120" height="120" ', ""));
   console.log("wrote icon.svg, icon-maskable.svg");
   fs.unlinkSync(path.join(__dirname, "_icon.html"));

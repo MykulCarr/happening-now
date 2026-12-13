@@ -39,9 +39,9 @@
             <span></span>
             <span></span>
           </button>
-          <a href="/" class="hn-brand" id="hnBrand" aria-label="HAPPENING NOW Home">
+          <a href="/" class="hn-brand" id="hnBrand" aria-label="THE GNUS Home">
             <span class="hn-dot" aria-hidden="true"></span>
-            <span class="hn-title">HAPPENING NOW!</span>
+            <span class="hn-title">THE GNUS!</span>
           </a>
           <div class="hn-nav-section" id="hnNavDesktop">${navHtml}</div>
           <div class="hn-time-section" id="hnTimeSection" aria-live="polite"></div>

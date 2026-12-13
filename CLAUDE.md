@@ -1,6 +1,10 @@
-# HAPPENING NOW — project instructions
+# THE GNUS! (was HAPPENING NOW) — project instructions
 
-A live, public news/weather/stocks dashboard at **happening-now.net**. Static
+A live, public news/weather/stocks dashboard at **happening-now.net**.
+**Renamed The Gnus on 2026-12-13** (wordmark `THE GNUS!`, the gnu is the main
+logo). Phase 1 (name and logo, same address) is done; phase 2 moves the site
+to **thegnus.net** (registered 2026-12-13): see `docs/rename-plan.md`. Never
+rename the sync salt, localStorage keys or `data-site="happening-now"`. Static
 HTML/CSS/JS deployed to Cloudflare Workers assets, installable as a PWA, plus a
 companion Worker (`cloudflare-sync-worker/`) that fetches and caches RSS feeds
 the browser can't reach directly (CORS).
@@ -313,7 +317,8 @@ Two traps that both produce confident, wrong answers:
   General's controls are buttons with `data-cfg` + `data-value`, wired once
   in `settings.js` (the `configButtons` block).
 - **The reader's logo is `data-logo` on `<html>` (`cfg.logo`, 2026-12-09).**
-  **The main logo is the Eastern bluebird** (Mike's pick, 2026-12-09): it
+  **The main logo is the gnu** since the rename (2026-12-13; the bluebird
+  2026-12-09 to 12-13, still a choice and kept by readers who picked it): it
   is `assets/icons/icon.svg`, the favicon, every app icon PNG, the social
   card (`og-image.svg`) and the default `cfg.logo`. Settings > General also
   offers `classic` (the old concentric-square mark, now

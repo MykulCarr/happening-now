@@ -98,7 +98,7 @@ header#topbar .pageHeadActions {
   border-color: rgba(239, 68, 68, .3) !important;
 }
 
-/* HAPPENING NOW topbar (isolated, non-invasive) */
+/* THE GNUS topbar (isolated, non-invasive) */
 .hn-topbar {
   position: fixed;
   top: 0;
@@ -1308,8 +1308,8 @@ header#topbar>.infoBar .infoBarRight {
 }
 
 /* The reader's logo (Settings > General, cfg.logo, set on <html> by
-   applyThemeDensity). icons/icon.svg is the main logo (the bluebird since
-   2026-12-09); "classic" is the old concentric-square mark, kept as a choice
+   applyThemeDensity). icons/icon.svg is the main logo (the gnu since
+   2026-12-13, for The Gnus; the bluebird before); "classic" is the old concentric-square mark, kept as a choice
    and still hidden on phones; every other choice shows on phones too. */
 html[data-logo="classic"] .hn-dot { background-image: url("logos/classic.svg"); }
 html[data-logo="sunrise"] .hn-dot { background-image: url("logos/sunrise.svg"); }

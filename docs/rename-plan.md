@@ -35,6 +35,16 @@ Making the gnu logo set the default is separate and easy: it already exists
 (`assets/logos/gnu.svg` plus its page icons). It can ship with the rename or
 before it.
 
+## Progress
+
+- **Phase 1, 2026-12-13 (Mike's picks: wordmark `THE GNUS!`, the gnu as default
+  for new visitors only, two phases): done.** The name on every page, in the
+  manifest and emails; the gnu as the default logo, app icons and social card;
+  a What's-new line on About. Still on happening-now.net. Not yet: the sharing
+  kit (prints the address, so it waits for phase 2) and the Android app.
+- **Phase 2:** the address. It starts once Mike adds `thegnus.net` and
+  `beta.thegnus.net` to the Cloudflare Access app.
+
 ## 2. What moves
 
 The current address appears in 62 files outside `docs/`. The name appears in

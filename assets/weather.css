@@ -4,7 +4,7 @@
    styles.css. Moving a rule between the two files changes the cascade order,
    so re-run the computed-style comparison when you do (see CLAUDE.md). */
 
-/* Weather grid layout for HAPPENING NOW */
+/* Weather grid layout for THE GNUS */
 .weatherGrid {
   display: grid;
   grid-template-columns: 1fr 1.15fr;

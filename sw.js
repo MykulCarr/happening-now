@@ -1,4 +1,4 @@
-// Service Worker for HAPPENING NOW! Dashboard
+// Service Worker for THE GNUS! Dashboard
 const BUILD_ID = '__BUILD_ID__';
 const CACHE_NAME = `happening-now-${BUILD_ID}`;
 // Pages by their clean paths: that is what a reader's browser asks for. The

@@ -209,7 +209,7 @@ function buildReport(findings, total, reports, pulse) {
          <td style="padding:6px 10px;border-top:1px solid #ddd">${escapeHtml(f.problem || "no items")}</td>
          <td style="padding:6px 10px;border-top:1px solid #ddd"><a href="${escapeHtml(f.rss)}">${escapeHtml(f.rss)}</a></td></tr>`).join("");
   const html = `<div style="max-width:900px;font:14px system-ui;color:#111">
-    <h1 style="font-size:18px">Happening Now — feed digest</h1>
+    <h1 style="font-size:18px">The Gnus — feed digest</h1>
     <p style="color:#555">${total} feeds checked · <b>${findings.length} not usable on the site</b></p>
     ${findings.length ? `<table style="border-collapse:collapse;width:100%;font:13px system-ui">
       <tr><th align="left" style="padding:6px 10px;background:#f3f4f6">Where</th>
@@ -231,7 +231,7 @@ function buildReport(findings, total, reports, pulse) {
     ${buildPulse(pulse)}
     <p style="color:#777;font-size:12px">Nothing has been changed automatically.</p></div>`;
   const reportNote = reports?.total ? ` · ${reports.total} reader report(s)` : "";
-  return { subject: `Happening Now: ${findings.length ? `${findings.length} feed(s) need attention` : "all feeds healthy"}${reportNote}`, html };
+  return { subject: `The Gnus: ${findings.length ? `${findings.length} feed(s) need attention` : "all feeds healthy"}${reportNote}`, html };
 }
 
 const escapeHtml = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));

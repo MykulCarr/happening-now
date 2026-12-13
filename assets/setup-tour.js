@@ -19,8 +19,8 @@
 
   const WELCOMED_KEY = "jas_welcomed_v1";
   const OFF_KEY = "hn_tour_v1";
-  const LOGOS = [["bluebird", "Bluebird"], ["cardinal", "Cardinal"], ["vixen", "Vixen"], ["wolf", "Wolf"],
-    ["gnu", "Gnu"], ["on-air", "On air"], ["sunrise", "Sunrise"], ["classic", "Classic"]];
+  const LOGOS = [["gnu", "Gnu"], ["bluebird", "Bluebird"], ["cardinal", "Cardinal"], ["vixen", "Vixen"], ["wolf", "Wolf"],
+    ["on-air", "On air"], ["sunrise", "Sunrise"], ["classic", "Classic"]];
   // Saved the way Settings' stock search saves them ("EXCHANGE:SYMBOL");
   // funds and crypto work bare, since only the part after ":" is fetched.
   const POPULAR = [["NASDAQ:NVDA", "NVIDIA"], ["NASDAQ:AAPL", "Apple"], ["NASDAQ:MSFT", "Microsoft"],
@@ -72,7 +72,7 @@
     frame();
     sheet.innerHTML = `
       <div class="hnTourBody">
-        <h2 id="hnTourTitle">Welcome to Happening Now</h2>
+        <h2 id="hnTourTitle">Welcome to The Gnus</h2>
         <p>News, weather and markets on one page, set up your way. Want a quick tour? It's five quick choices and you can leave at any point.</p>
         <label class="hnTourCheck"><input type="checkbox" data-off> Don't show this again</label>
       </div>

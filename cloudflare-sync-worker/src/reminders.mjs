@@ -104,12 +104,12 @@ export function buildReminderEmail(due) {
     `<li style="margin:6px 0"><b>${escapeHtml(d.label)}</b><br>
      <span style="color:#555">${escapeHtml(d.detail)}</span></li>`).join("");
   const html = `<div style="max-width:900px;font:14px system-ui;color:#111">
-    <h1 style="font-size:18px">Happening Now — ops reminder</h1>
+    <h1 style="font-size:18px">The Gnus — ops reminder</h1>
     <p style="color:#555">${due.length} item(s) due.</p>
     <ul style="padding-left:18px">${items}</ul>
     <p style="color:#777;font-size:12px">Rides on the daily curation cron. Nothing has been changed automatically.</p>
   </div>`;
-  return { subject: `Happening Now: ${due.length} ops item(s) due`, html };
+  return { subject: `The Gnus: ${due.length} ops item(s) due`, html };
 }
 
 const escapeHtml = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
