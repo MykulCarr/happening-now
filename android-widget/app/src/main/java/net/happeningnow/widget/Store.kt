@@ -79,8 +79,9 @@ object Store {
     }
 
     // ---- on/off switches -------------------------------------------------------
-    // forecastOpen (the weather panel's arrow) and the Options on the main
-    // screen: hideWatch, clearBg, hourly, saveData. All default to off.
+    // foldWeather / foldNews (the panels' arrows on the full-page widget; 1.12,
+    // when every panel became foldable and all start open) and the Options on
+    // the main screen: hideWatch, clearBg, hourly, saveData. All default to off.
     fun flag(c: Context, key: String) = prefs(c).getBoolean(key, false)
 
     fun setFlag(c: Context, key: String, on: Boolean) {

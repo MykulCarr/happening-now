@@ -45,7 +45,10 @@ object Render {
     //   the time                opens the phone's clock app
     //   the date                opens the phone's calendar app
     //   weather panel           opens the weather page
-    //   the arrow on it         folds / unfolds the forecast
+    //   the arrow on it         folds / unfolds the weather's forecast
+    //   the arrow under the news switcher   folds / unfolds the headlines
+    //   (every panel folds on a phone-shaped full-page widget when more than
+    //    one shows, and all start open, so the top one is open by default)
     //   a weather warning       opens the weather page
     //   a neighbouring category, an arrow, or
     //   the left / right edge of the news panel switches category
@@ -192,7 +195,10 @@ object Render {
     }
 
     // ---- the three sizes ----------------------------------------------------
-    private fun small(c: Context) = RemoteViews(c.packageName, R.layout.widget_small).also { weather(c, it, R.id.root); background(c, it) }
+    private fun small(c: Context) = RemoteViews(c.packageName, R.layout.widget_small).also {
+        weather(c, it, R.id.root); background(c, it)
+        it.setOnClickPendingIntent(R.id.settings, openSetup(c))
+    }
 
     private fun medium(c: Context): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_medium)
@@ -203,6 +209,7 @@ object Render {
         v.setOnClickPendingIntent(R.id.brand, open(c, "${Fetch.SITE}/"))
         v.setOnClickPendingIntent(R.id.time, openClock(c))
         v.setOnClickPendingIntent(R.id.date, openCalendar(c))
+        v.setOnClickPendingIntent(R.id.settings, openSetup(c))
 
         val category = Store.currentCategory(c)
         val top = Store.news(c, category.optString("id"))?.optJSONArray("items")?.optJSONObject(0)
@@ -268,8 +275,16 @@ object Render {
     private fun large(c: Context, width: Int, height: Int): RemoteViews {
         // Wider than tall: weather and watchlist in a left column, headlines on the right.
         val wide = width > 0 && height > 0 && width > height
-        val v = RemoteViews(c.packageName, if (wide) R.layout.widget_large_wide else R.layout.widget_large)
         val cache = Store.cache(c)
+        // Which panels show, for the fold arrows (phone shape only; a wide
+        // widget has room for everything and never folds). Each panel folds
+        // only when another one shows too, and all start open.
+        val canForecast = (cache.optJSONObject("weather")?.optJSONArray("hours")?.length() ?: 0) > 0
+        val showsMarkets = !Store.flag(c, "hideWatch")
+        val panels = listOf(canForecast, true, showsMarkets).count { it }
+        val foldable = !wide && panels > 1
+        val newsFolded = foldable && Store.flag(c, "foldNews")
+        val v = RemoteViews(c.packageName, when { wide -> R.layout.widget_large_wide; newsFolded -> R.layout.widget_large_newsfolded; else -> R.layout.widget_large })
         weather(c, v, R.id.weather)
         alertBanner(c, v)
         background(c, v)
@@ -295,11 +310,10 @@ object Render {
         val forecast = cache.optJSONObject("weather")
         val hours = forecast?.optJSONArray("hours")
         val days = forecast?.optJSONArray("days")
-        val canForecast = hours != null && hours.length() > 0
         // Wide, the left column has the room: details, an hourly line and day
         // bars, drawn as one picture (Charts.kt) to fit the column exactly
         // (root padding 20dp, the gap 8dp, the panel's own padding 24dp).
-        val forecastOpen = canForecast && !wide && Store.flag(c, "forecastOpen")
+        val forecastOpen = canForecast && !wide && !(foldable && Store.flag(c, "foldWeather"))
         // A short widget gets fewer bands: all three from 560dp tall, details
         // and hours from 420dp, none below (the markets need the room).
         val bands = when { !wide || forecast == null || !canForecast -> 0; height >= 560 -> 3; height >= 420 -> 2; else -> 0 }
@@ -308,8 +322,8 @@ object Render {
             v.setImageViewBitmap(R.id.wx_chart, Charts.weather(c, forecast!!, (width - 28) / 2 - 24, bands))
             if (Build.VERSION.SDK_INT >= 31) v.setViewLayoutHeight(R.id.wx_chart, Charts.heightDp(bands).toFloat(), TypedValue.COMPLEX_UNIT_DIP)
         }
-        v.setViewVisibility(R.id.wx_toggle, if (canForecast && !wide) View.VISIBLE else View.GONE)
-        v.setTextViewText(R.id.wx_toggle, if (forecastOpen) "▴" else "▾")
+        v.setViewVisibility(R.id.wx_toggle, if (canForecast && foldable) View.VISIBLE else View.GONE)
+        v.setTextViewText(R.id.wx_toggle, if (forecastOpen) "▾" else "▸") // same arrows as the markets panel
         v.setOnClickPendingIntent(R.id.wx_toggle, action(c, ACTION_FORECAST))
         v.setViewVisibility(R.id.forecast, if (forecastOpen) View.VISIBLE else View.GONE)
         v.removeAllViews(R.id.hours)
@@ -353,6 +367,12 @@ object Render {
             .filter { it.isNotEmpty() }.joinToString(" · "))
         for (id in intArrayOf(R.id.prev, R.id.cat_m1, R.id.cat_m2, R.id.edge_prev)) v.setOnClickPendingIntent(id, action(c, ACTION_PREV))
         for (id in intArrayOf(R.id.next, R.id.cat_p1, R.id.cat_p2, R.id.edge_next)) v.setOnClickPendingIntent(id, action(c, ACTION_NEXT))
+        if (!wide) {
+            v.setViewVisibility(R.id.news_toggle, if (foldable) View.VISIBLE else View.INVISIBLE)
+            v.setTextViewText(R.id.news_toggle, if (newsFolded) "▸" else "▾")
+            v.setOnClickPendingIntent(R.id.news_toggle, action(c, ACTION_NEWS))
+            for (id in intArrayOf(R.id.edge_prev, R.id.edge_next)) v.setViewVisibility(id, if (newsFolded) View.GONE else View.VISIBLE)
+        }
 
         // How many market rows the height allows. Phone: by height, none while
         // folded. Wide (only where the grid can't scroll, Android 11 and older):
@@ -360,9 +380,10 @@ object Render {
         // weather with its picture (~300dp) and the panel's header (~80dp).
         val marketRows = (Markets.rows(c, Markets.selected(c).id)?.length() ?: 0).coerceAtLeast(1) // 1: its "loading" line
         val roomForQuotes = if (wide) maxOf(0, (height - 280 - (if (bands > 0) Charts.heightDp(bands) else 0)) / 27)
+            else if (newsFolded) maxOf(3, ((if (height == 0) 600 else height) - 300 - (if (forecastOpen) 150 else 0)) / 24) // the headlines' room
             else when { height == 0 || height >= 520 -> 5; height >= 400 -> 3; else -> 0 }
-        val fitRows = if (Store.flag(c, "hideWatch")) 0 else minOf(marketRows, roomForQuotes)
-        val collapsed = !wide && Store.watchCollapsed(c) // wide: never folded
+        val fitRows = if (!showsMarkets) 0 else minOf(marketRows, roomForQuotes)
+        val collapsed = foldable && Store.watchCollapsed(c) // wide, or the only panel: never folded
         val quoteRows = if (collapsed) 0 else fitRows
         // Everything that isn't a headline (clock, weather, switcher, footer,
         // padding) is about 250dp, plus the watchlist; a two-line headline
@@ -383,7 +404,10 @@ object Render {
         val scroll = Build.VERSION.SDK_INT >= 31 && items != null && items.length() > headlineRows
         v.setViewVisibility(R.id.headlines, if (scroll) View.GONE else View.VISIBLE)
         v.setViewVisibility(R.id.headlines_list, if (scroll) View.VISIBLE else View.GONE)
-        if (scroll) {
+        if (newsFolded) {
+            v.setViewVisibility(R.id.headlines, View.GONE)
+            v.setViewVisibility(R.id.headlines_list, View.GONE)
+        } else if (scroll) {
             fillList(c, v, R.id.headlines_list, items!!, prefix = "")
         } else if (items == null || items.length() == 0) {
             val row = RemoteViews(c.packageName, rowLayout)
@@ -398,7 +422,7 @@ object Render {
             v.addView(R.id.headlines, row)
         }
 
-        MarketPanel.fill(c, v, wide, phoneRows = fitRows, wideRows = roomForQuotes, collapsed = collapsed)
+        MarketPanel.fill(c, v, wide, phoneRows = fitRows, wideRows = roomForQuotes, collapsed = collapsed, foldable = foldable)
 
         // Footer
         val updatedAt = cache.optLong("updatedAt")

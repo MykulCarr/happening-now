@@ -43,7 +43,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- The site's logo (the bluebird, 1.8; the name doesn't fit beside this
+    <!-- The site's logo (the gnu since 1.12; the bluebird from 1.8; the name doesn't fit beside this
          size's big clock): the one thing in this
          row that opens the website. -->
     <LinearLayout
@@ -71,7 +71,7 @@
             android:importantForAccessibility="no"
             android:paddingStart="10dp"
             android:maxLines="1"
-            android:text="HAPPENING NOW!"
+            android:text="THE GNUS!"
             android:textColor="@color/brand"
             android:textSize="18sp"
             android:textStyle="bold"

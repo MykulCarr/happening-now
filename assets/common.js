@@ -1341,7 +1341,10 @@
   applyThemeDensity(cfg);
 
   // Redirect to startup page if on index and not news, but only for external access
-  if (window.location.pathname === "/" && cfg.startupPage && cfg.startupPage !== "news") {
+  // The Today view is a phone start page (Mike, 2026-12-13): a computer (mouse,
+  // hover) ignores it even when synced settings carry it, and Settings hides it.
+  const phoneOnlyStart = cfg.startupPage === "today" && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (window.location.pathname === "/" && cfg.startupPage && cfg.startupPage !== "news" && !phoneOnlyStart) {
     const referrer = document.referrer;
     const currentOrigin = window.location.origin;
     if (!referrer || !referrer.startsWith(currentOrigin)) {

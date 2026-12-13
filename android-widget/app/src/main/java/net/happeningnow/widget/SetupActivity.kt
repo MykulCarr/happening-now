@@ -119,7 +119,7 @@ class SetupActivity : Activity() {
         column.note("Refresh every", data, 15f, R.color.text)
         column.segmented(listOf("30" to "30 minutes", "60" to "Hour"), if (Store.flag(this, "hourly")) "60" else "30", data) { flagged("hourly", it == "60") }
         column.toggle(data, "Save data", "Only fetch the news category on screen", Store.flag(this, "saveData")) { flagged("saveData", it) }
-        column.note("The watchlist and the forecast also fold away on the widget itself: tap the small arrow beside each.")
+        column.note("On the full-page widget the weather, the headlines and the markets each fold away: tap the small arrow beside each. They all start open.")
 
         column.section("Add a widget")
         val sizes = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }

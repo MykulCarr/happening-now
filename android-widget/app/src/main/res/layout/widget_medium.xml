@@ -52,7 +52,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- The site's name with its logo (the bluebird, 1.8): the one thing in this
+        <!-- The site's name with its logo (the gnu since 1.12; the bluebird from 1.8): the one thing in this
              row that opens the website. -->
         <LinearLayout
             android:id="@+id/brand"
@@ -76,7 +76,7 @@
                 android:lineSpacingMultiplier="0.9"
                 android:paddingStart="6dp"
                 android:paddingVertical="4dp"
-                android:text="HAPPENING\nNOW!"
+                android:text="THE\nGNUS!"
                 android:textColor="@color/brand"
                 android:textSize="9sp"
                 android:textStyle="bold" />
@@ -91,6 +91,18 @@
             android:textColor="@color/text"
             android:textSize="14sp"
             android:textStyle="bold" />
+
+        <!-- Settings (1.12: every size has the gear). -->
+        <TextView
+            android:id="@+id/settings"
+            android:layout_width="34dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="-8dp"
+            android:contentDescription="Widget settings"
+            android:gravity="center"
+            android:text="⚙"
+            android:textColor="@color/muted"
+            android:textSize="16sp" />
     </LinearLayout>
 
     <!-- Shown only while there is an active weather warning for the saved place. -->

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- widget_large.xml with the headlines folded away (1.12): the news panel
+     shrinks to its header and the spare height goes below the markets
+     instead. A RemoteViews can't change a layout weight, so this is a
+     second layout rather than a switch. Keep it in step with widget_large.xml.
+     Today, sized to fill a launcher page. Three panels on one card, each a
+     slightly lighter inset so they read as separate sections of one widget:
+     weather, news (category switcher + headlines), watchlist.
+     The panels are shared with widget_large_wide.xml (part_*.xml); headline
+     and quote rows are added from code (Render.kt). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:paddingHorizontal="10dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="4dp">
+
+    <include layout="@layout/part_clock" />
+    <include layout="@layout/part_alert" />
+    <include layout="@layout/part_weather" />
+    <include layout="@layout/part_forecast" />
+    <include
+        layout="@layout/part_news"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_weight="0" />
+    <include layout="@layout/part_watch" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <include layout="@layout/part_footer" />
+</LinearLayout>

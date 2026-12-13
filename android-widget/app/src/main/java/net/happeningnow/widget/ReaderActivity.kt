@@ -75,6 +75,10 @@ class ReaderActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             addView(barButton("✕", "Close") { finish() }, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
             addView(host, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            // The widget's settings, from every screen but their own (Mike, 1.13).
+            addView(barButton("⚙", "Widget settings") {
+                startActivity(Intent(this@ReaderActivity, SetupActivity::class.java)); finish()
+            }, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
             addView(barButton("Open in browser", "Open in browser") {
                 // The page being read now, which may not be the one first opened.
                 // NO_USER_ACTION: leaving for the browser is not "done reading", so

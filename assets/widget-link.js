@@ -137,7 +137,8 @@
   // page; paired, it also offers a send button for whenever you want one
   // (the bar above only appears when something has changed).
   const section = document.getElementById("widgetAppSection");
-  if (section) published().then(async (version) => {
+  // Android only: the app is for phones, so computers never see the section.
+  if (section && /Android/i.test(navigator.userAgent)) published().then(async (version) => {
     if (!version) return;
     section.style.display = "";
     if (!read()) return;

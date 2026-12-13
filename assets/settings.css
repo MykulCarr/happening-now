@@ -1560,3 +1560,8 @@
 .topicOutlets:not(:empty) { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(127, 127, 127, .28); }
 .topicOutletsTitle { margin: 0 0 6px; font-size: 15px; }
 .topicOutletsFollow { font-size: 12.5px; margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Today is a phone start page: computers (mouse, hover) don't offer it. */
+@media (hover: hover) and (pointer: fine) {
+  .buttonGroupItem[data-cfg="startupPage"][data-value="today"] { display: none; }
+}

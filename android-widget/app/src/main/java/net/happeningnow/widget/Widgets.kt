@@ -13,6 +13,7 @@ const val ACTION_NEXT = "net.happeningnow.widget.NEXT"
 const val ACTION_REFRESH = "net.happeningnow.widget.REFRESH"
 const val ACTION_WATCH = "net.happeningnow.widget.WATCH"
 const val ACTION_FORECAST = "net.happeningnow.widget.FORECAST"
+const val ACTION_NEWS = "net.happeningnow.widget.NEWS"
 
 /**
  * The three widget sizes are the same widget with different layouts, so all
@@ -43,7 +44,11 @@ abstract class BaseWidget : AppWidgetProvider() {
                 if (RefreshJob.nearbyNewsIsStale(c)) RefreshJob.schedule(c, full = false) // top up the pre-cache
             }
             ACTION_FORECAST -> {
-                Store.setFlag(c, "forecastOpen", !Store.flag(c, "forecastOpen")) // fold or unfold the forecast
+                Store.setFlag(c, "foldWeather", !Store.flag(c, "foldWeather")) // fold or unfold the weather (its forecast)
+                Widgets.updateAll(c)
+            }
+            ACTION_NEWS -> {
+                Store.setFlag(c, "foldNews", !Store.flag(c, "foldNews")) // fold or unfold the headlines
                 Widgets.updateAll(c)
             }
             ACTION_LIST, ACTION_LIST_NEXT -> {

@@ -10,6 +10,12 @@
     android:paddingHorizontal="13dp"
     android:paddingVertical="10dp">
 
+    <!-- The time centered, with the settings gear in the corner (1.12: every
+         size has one, Mike asked). -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -38,6 +44,19 @@
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/settings"
+        android:layout_width="30dp"
+        android:layout_height="24dp"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="-6dp"
+        android:contentDescription="Widget settings"
+        android:gravity="center"
+        android:text="⚙"
+        android:textColor="@color/muted"
+        android:textSize="14sp" />
+    </FrameLayout>
 
     <TextClock
         android:layout_width="match_parent"

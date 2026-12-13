@@ -45,7 +45,8 @@ object MarketPanel {
      * Fill the panel. `phoneRows` is how many phone rows fit (0 hides the
      * panel); `wideRows` how many grid rows fit where the grid can't scroll.
      */
-    fun fill(c: Context, v: RemoteViews, wide: Boolean, phoneRows: Int, wideRows: Int, collapsed: Boolean) {
+    // foldable: false when the markets are the only panel showing (nothing to fold it for).
+    fun fill(c: Context, v: RemoteViews, wide: Boolean, phoneRows: Int, wideRows: Int, collapsed: Boolean, foldable: Boolean = true) {
         val kind = Markets.selected(c)
         val rows = Markets.rows(c, kind.id) ?: JSONArray()
         val hidden = Store.flag(c, "hideWatch")
@@ -64,7 +65,7 @@ object MarketPanel {
             v.setOnClickPendingIntent(CHIPS[i], broadcast(c, 20 + i, Intent(ACTION_LIST).putExtra("list", k.id)))
             v.setContentDescription(CHIPS[i], "${k.label}${if (on) ", showing" else ""}")
         }
-        v.setViewVisibility(R.id.watch_toggle, if (wide) View.GONE else View.VISIBLE)
+        v.setViewVisibility(R.id.watch_toggle, if (wide || !foldable) View.GONE else View.VISIBLE)
         v.setTextViewText(R.id.watch_toggle, if (collapsed) "▸" else "▾")
         v.setOnClickPendingIntent(R.id.watch_head, broadcast(c, 31, Intent(ACTION_WATCH)))
         v.setContentDescription(R.id.watch_head, if (collapsed) "${kind.label}, folded. Tap the arrow to open." else "${kind.label}. Tap the arrow to fold.")

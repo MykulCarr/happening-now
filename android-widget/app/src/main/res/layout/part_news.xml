@@ -2,6 +2,7 @@
 <!-- News panel. Takes all the spare height. A frame, so the two edge
      zones at the bottom of it can lie over the content. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/news"
     android:layout_width="match_parent"
     android:layout_height="0dp"
     android:layout_marginTop="8dp"
@@ -123,15 +124,38 @@
             android:textSize="24sp" />
     </FrameLayout>
 
-    <!-- Where Local / Regional cover, or "3 of 14" for the rest -->
-    <TextView
-        android:id="@+id/catpos"
+    <!-- Where Local / Regional cover, or "3 of 14" for the rest, and the
+         arrow that folds the headlines away (1.12). -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:maxLines="1"
-        android:textColor="@color/muted"
-        android:textSize="11sp" />
+        android:layout_height="28dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="32dp"
+            android:layout_height="1dp" />
+
+        <TextView
+            android:id="@+id/catpos"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:maxLines="1"
+            android:textColor="@color/muted"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/news_toggle"
+            android:layout_width="32dp"
+            android:layout_height="match_parent"
+            android:contentDescription="Fold or open the headlines"
+            android:gravity="center"
+            android:textColor="@color/muted"
+            android:textSize="14sp"
+            android:visibility="invisible" />
+    </LinearLayout>
 
     <!-- Each row inside has weight 1, which spreads the headlines evenly
          from the switcher down to the bottom of the panel. -->
@@ -167,13 +191,14 @@
     <!-- Edge zones: the whole left edge of the panel is "previous
          category", the whole right edge "next". The nearest a widget
          gets to a sideways swipe, which the launcher keeps for itself.
-         They start below the category strip, which has its own arrows. -->
+         They start below the category strip and the fold arrow
+         (36 + 28dp + padding), which have their own taps. -->
     <TextView
         android:id="@+id/edge_prev"
         android:layout_width="28dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:layout_marginTop="44dp"
+        android:layout_marginTop="72dp"
         android:contentDescription="Previous category"
         android:gravity="center"
         android:text="‹"
@@ -185,7 +210,7 @@
         android:layout_width="28dp"
         android:layout_height="match_parent"
         android:layout_gravity="end"
-        android:layout_marginTop="44dp"
+        android:layout_marginTop="72dp"
         android:contentDescription="Next category"
         android:gravity="center"
         android:text="›"
