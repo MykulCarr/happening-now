@@ -111,3 +111,15 @@ html[data-logo="gnu"][data-alert="up"] .pageHeadLogo[data-page] { background-ima
   html[data-alert]:not([data-render-mode="stable"]) .pageHeadLogo { animation: hnAlertPulse 2.4s ease-in-out infinite; }
 }
 @keyframes hnAlertPulse { 50% { transform: scale(1.06); } }
+
+/* Point at the page picture on a computer and it grows to three times its
+   size, showing whatever it shows right now: its alert version or badge, a
+   holiday hat, dawn / dusk / night, the market pill (Mike, 2026-12-13). The
+   same element scales, so nothing is redrawn. A short wait before it grows,
+   so passing the mouse over it doesn't make it jump. */
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+  .pageHeadLogo { position: relative; transform-origin: top left; transition: transform .2s ease, box-shadow .2s ease; border-radius: 22%; }
+  .pageHeadLogo:hover { transform: scale(3); z-index: 60; box-shadow: 0 18px 48px rgba(0, 0, 0, .45); transition-delay: .25s; }
+}
+html[data-render-mode="stable"] .pageHeadLogo { transition: none; }
+@media (prefers-reduced-motion: reduce) { .pageHeadLogo { transition: none; } }
