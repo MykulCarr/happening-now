@@ -1,7 +1,7 @@
 {
   "_meta": {
     "version": 1,
-    "purpose": "Curated feeds for the topic tabs (Science, Archaeology, Health, Human Interest, Tech, Comics, Vibe Coding, Music, Sports, Entertainment, Gaming, Business, Food, Travel, Environment, Books, Conspiracies, Odd News). Parallel to local-stations.json, which covers the geographic scopes — this covers the topical ones. Users choose which topics appear as tabs in Settings.",
+    "purpose": "Curated feeds for the topic tabs (Science, Archaeology, Health, Human Interest, Tech, Comics, Vibe Coding, Music, Sports, Entertainment, Gaming, Business, Food, Travel, Environment, Books, Conspiracies, Odd News as 'The Implausibility Factor'). Parallel to local-stations.json, which covers the geographic scopes — this covers the topical ones. Users choose which topics appear as tabs in Settings.",
     "schema": {
       "topics": {
         "<topic-id>": {
@@ -765,8 +765,8 @@
       ]
     },
     "oddnews": {
-      "label": "ODDITIES",
-      "title": "Odd News",
+      "label": "IMPLAUSIBLE",
+      "title": "The Implausibility Factor",
       "group": "Offbeat",
       "emoji": "🎪",
       "entries": [
