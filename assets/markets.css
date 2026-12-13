@@ -54,6 +54,14 @@
   [data-section="econCalendar"] { order: 6; }
 }
 
+/* The board when the reader put the watchlist first (markets.html moves it
+   into .grid2, after the watchlist's row): the gap already spaces it, and on
+   a phone it follows the watchlist. */
+.grid2 > .marketIndices { margin-bottom: 0; }
+@media (max-width:980px) {
+  .grid2 > .marketIndices { order: 1; }
+}
+
 .grid2 [data-section="watchlist"] { min-height: var(--reserve-watchlist, 0); }
 .grid2 > [data-section="news"] { min-height: var(--reserve-news, 0); }
 

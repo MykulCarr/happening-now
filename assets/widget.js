@@ -210,8 +210,9 @@
     return { title: "Watchlist", body: `<div class="wList">${rows}</div>`, href: "/markets", more: "Full Markets page" };
   }
 
-  // The Today view's stocks card: the board, then the watchlist, each under
-  // its own label. Either half failing still shows the other.
+  // The Today view's stocks card: the board and the watchlist, each under
+  // its own label, in the order the reader picked (cfg.marketsFirst).
+  // Either half failing still shows the other.
   async function stocks() {
     const [board, watch] = await Promise.allSettled([boardRows(6), watchlistRows(10)]);
     if (!board.value && !watch.value) {
@@ -220,7 +221,9 @@
     }
     const block = (label, r) => `<div class="wSubhead">${label}</div><div class="wList">${r.value || `<div class="wEmpty">${
       r.status === "rejected" ? "Couldn't load." : label === "Watchlist" ? `None yet. <a href="/markets" target="_top">Add stocks</a>.` : "None picked."}</div>`}</div>`;
-    return { title: "Markets", body: block("Indices", board) + block("Watchlist", watch), href: "/markets", more: "Markets page" };
+    const parts = [block("Indices", board), block("Watchlist", watch)];
+    if (App.cfg.marketsFirst === "watchlist") parts.reverse();
+    return { title: "Markets", body: parts.join(""), href: "/markets", more: "Markets page" };
   }
 
   // ---- rendering ----------------------------------------------------------

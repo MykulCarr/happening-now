@@ -261,6 +261,9 @@
     textSize: "normal", logo: "bluebird", pageIcons: true, // logo: Settings > General (assets/logos/<id>.svg); bluebird is the main logo
     clock24: false,
     startupPage: "news",
+    // What the Markets page and the Today view show first: the board or the
+    // watchlist (Settings > Markets > Page sections).
+    marketsFirst: "board",
     zipCode: "",
     weatherRefreshMinutes: 10,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York",
@@ -408,6 +411,7 @@
       : DEFAULTS.renderMode;
     out.textSize = TEXT_SIZES.includes(out.textSize) ? out.textSize : DEFAULTS.textSize;
     out.pageIcons = out.pageIcons !== false;
+    out.marketsFirst = out.marketsFirst === "watchlist" ? "watchlist" : "board";
     out.logo = /^(classic|sunrise|on-air|cardinal|bluebird|vixen|wolf|gnu)$/.test(out.logo) ? out.logo : DEFAULTS.logo;
     out.clock24 = out.clock24 === true;
     out.startupPage = ["news", "weather", "stocks", "today"].includes(out.startupPage) ? out.startupPage : DEFAULTS.startupPage;

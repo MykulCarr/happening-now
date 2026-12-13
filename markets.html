@@ -169,6 +169,17 @@
           </div>
         </div>
       </div>
+      <script>
+        // "Show first: Watchlist" (Settings > Markets > Page sections): move
+        // the board below the watchlist's row. Inline and synchronous so it
+        // happens before the first paint; stocks.js finds the board by id.
+        try {
+          if (JSON.parse(localStorage.getItem("jas_cfg_v3") || "{}").marketsFirst === "watchlist") {
+            const row = document.currentScript.previousElementSibling;
+            row.after(document.getElementById("marketIndices"));
+          }
+        } catch {}
+      </script>
       <div class="marketsRow">
         <div class="card" data-section="gainers">
           <div class="cardHead">
