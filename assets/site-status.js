@@ -28,7 +28,7 @@
 
   const OUR_TROUBLE = "Nothing saved from this source yet. It's back when we are (see the note above).";
   let problem = null;     // "offline" | "limit" | "down"
-  let notice = null;      // { title, message, until } from /status.json
+  let notice = null;      // { title, message, until }: posted from /admin, else /status.json
   let shown = null;       // what the bar shows now, so we know when it clears
   let retryAt = 0;
   let lastCheck = 0;
@@ -138,15 +138,19 @@
   }, 1000);
 
   // A posted problem: { "title": "...", "message": "...", "until": "<ISO time>" }.
-  // A static file, so it still loads on a limit day; it hides itself once
-  // `until` has passed, so a forgotten notice can't linger.
-  realFetch("/status.json", { cache: "no-store" })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((s) => {
-      const until = Date.parse(s?.until || "");
-      if (s?.message && (!s.until || until > Date.now())) { notice = s; render(); }
-    })
-    .catch(() => {});
+  // Mike posts it from /admin (/v1/notice, the Worker's notice.mjs); the
+  // static /status.json is the fallback, since it still loads on a limit
+  // day when /v1 can't answer. Either hides itself once `until` has passed,
+  // so a forgotten notice can't linger. Both go around the fetch watcher
+  // above: neither should be what decides the site is down.
+  const live = (s) => s?.message && (!s.until || Date.parse(s.until) > Date.now()) ? s : null;
+  Promise.all([
+    realFetch(`${App.API_ORIGIN || ""}/v1/notice`).then((r) => r.json()).then((j) => j?.notice).catch(() => null),
+    realFetch("/status.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ]).then(([posted, file]) => {
+    notice = live(posted) || live(file);
+    if (notice) render();
+  });
 
   if (!navigator.onLine) { problem = "offline"; render(); } // scripts are deferred, so the page is there
 

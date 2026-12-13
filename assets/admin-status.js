@@ -1,29 +1,31 @@
 /* /admin: the Status and Examples views.
  *
  * Status: is the data service answering, how much of today's free allowance
- * (100,000 Worker requests, reset 00:00 UTC) is used, and whether a notice is
- * posted in /status.json. Examples: every trouble notice exactly as readers
- * see it (built by site-status.js from its own wording), the real 404 page,
- * the logos readers can pick and their alert versions. The one thing it
- * changes is the breaking-news switch (/v1/admin/breaking, which checks the
- * Access login and the page's own origin itself).
+ * (100,000 Worker requests, reset 00:00 UTC) is used, and the notice to
+ * readers. Examples: every trouble notice exactly as readers see it (built
+ * by site-status.js from its own wording), the real 404 page, the logos
+ * readers can pick and their alert versions. It changes two things: the
+ * notice (/v1/admin/notice, admin round 2) and the breaking-news switch
+ * (/v1/admin/breaking); the Worker checks the Access login and the page's
+ * own origin for both.
  */
 (function () {
   "use strict";
   function create({ esc, row, rerender, currentView }) {
-    let st = null; // { health: {ok, ms}, notice, today, breaking }
+    let st = null; // { health: {ok, ms}, notice (status.json), posted (/admin), today, breaking }
 
     async function load() {
       const t0 = performance.now();
       const health = await fetch(`${window.App.API_ORIGIN}/v1/health`, { cache: "no-store" })
         .then(async (r) => ({ ok: r.ok && !!(await r.json().catch(() => null))?.ok, ms: Math.round(performance.now() - t0) }))
         .catch(() => ({ ok: false, ms: null }));
-      const [notice, today, breaking] = await Promise.all([
+      const [notice, posted, today, breaking] = await Promise.all([
         fetch("/status.json", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+        fetch("/v1/admin/notice", { credentials: "same-origin", cache: "no-store" }).then((r) => r.json()).then((j) => j.ok ? j.notice : { error: j.error }).catch(() => ({ error: "no answer" })),
         fetch("/v1/admin/today", { credentials: "same-origin", cache: "no-store" }).then((r) => r.json()).then((j) => j.today || { error: j.error || "no answer" }).catch(() => ({ error: "no answer from /v1/admin/today" })),
         fetch("/v1/admin/breaking", { credentials: "same-origin", cache: "no-store" }).then((r) => r.json()).then((j) => j.ok ? j.breaking : { error: j.error }).catch(() => ({ error: "no answer" })),
       ]);
-      st = { health, notice, today, breaking };
+      st = { health, notice, posted, today, breaking };
       if (["status", "examples"].includes(currentView())) rerender(currentView());
     }
 
@@ -39,7 +41,7 @@
 
     function viewStatus() {
       if (!st) { load(); return `<p class="hint">Checking…</p>`; }
-      const t = st.today, n = st.notice;
+      const t = st.today, n = noticeLive(st.posted) ? st.posted : st.notice;
       const usage = t?.error
         ? `<p class="hint adBad">Today's count isn't available (${esc(t.error)}). Cloudflare's dashboard has it under Workers &amp; Pages.</p>`
         : `<div class="adBar adBarWide"><span>${t.total.toLocaleString()} of ${t.limit.toLocaleString()}</span><span class="adBarTrack"><span class="adBarFill" style="width:${Math.min(100, used())}%"></span></span><span class="adBarNum">${used()}%</span></div>
@@ -50,10 +52,27 @@
           <div class="adStat"><span class="adStatNum">${noticeLive(n) ? "Posted" : "None"}</span><span class="adSmall">Notice to readers</span></div>
         </div>
         <h3 class="adH3">Today's free allowance</h3>${usage}
-        <h3 class="adH3">Notice to readers</h3>
-        ${noticeLive(n) ? `<p class="hint"><b>${esc(n.title || "We know. We're fixing it.")}</b> ${esc(n.message)}${n.until ? ` Until ${esc(new Date(n.until).toLocaleString())}.` : ""}</p>` : `<p class="hint">Nothing posted.</p>`}
-        <p class="adSmall">To post one: fill <code>message</code> (and <code>title</code>, <code>until</code>) in <code>status.json</code> and deploy. It shows on News, Weather and Markets until <code>until</code> passes.</p>
+        ${viewNotice()}
         ${viewBreaking()}`;
+    }
+
+    // The notice to readers: the bar on News, Weather and Markets. Posted
+    // here it goes to KV and shows within about a minute; status.json is the
+    // fallback that still loads on a limit day (edit the file and deploy).
+    function viewNotice() {
+      const p = st.posted, file = noticeLive(st.notice) ? st.notice : null, S = window.App.siteStatus;
+      const until = (v) => new Date(v).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      const live = noticeLive(p) ? p : file;
+      const state = p?.error ? `<p class="hint adBad">Couldn't read the posted notice (${esc(p.error)}).</p>`
+        : live ? `<p class="adSmall">Readers see this${live === file ? " (from status.json)" : ""}, until ${esc(until(live.until))}:</p>${S?.example ? S.example("notice", live) : ""}`
+        : `<p class="hint">Nothing posted.</p>`;
+      const cur = noticeLive(p) ? p : {};
+      return `<h3 class="adH3">Notice to readers</h3>${state}
+        <input id="adNoticeTitle" class="adInput" maxlength="80" value="${esc(cur.title || "")}" placeholder="Headline (empty: We know. We're fixing it.)" aria-label="Headline">
+        <textarea id="adNoticeMsg" class="adInput" maxlength="300" rows="3" style="padding:10px 12px;margin-top:8px" placeholder="What readers should know" aria-label="Message">${esc(cur.message || "")}</textarea>
+        <div class="adKitSets" style="margin-top:8px">${[[2, "2 hours"], [6, "6 hours"], [24, "1 day"], [72, "3 days"]].map(([h, l]) => `<button type="button" class="adKitSet" data-notice="${h}">Show for ${l}</button>`).join("")}
+          <button type="button" class="adKitSet" data-notice="0"${noticeLive(p) ? "" : " disabled"}>Take it down</button></div>
+        <p class="adSmall">Shows at the top of News, Weather and Markets within about a minute and ends by itself (14 days at most). A reader can close it for their visit. ${file && live !== file ? "status.json also has one, shown only if this one ends first." : ""}</p>`;
     }
 
     // The breaking-news switch: turns the News page icon to its alert
@@ -72,6 +91,18 @@
     }
 
     async function onClick(e) {
+      const nb = e.target.closest("[data-notice]");
+      if (nb) {
+        nb.disabled = true;
+        const h = Number(nb.dataset.notice), val = (id) => document.getElementById(id)?.value || "";
+        const body = h ? { title: val("adNoticeTitle"), message: val("adNoticeMsg"), until: new Date(Date.now() + h * 3600e3).toISOString() } : { message: "" };
+        if (h && !body.message.trim()) { nb.disabled = false; document.getElementById("adNoticeMsg")?.focus(); return true; }
+        const j = await fetch("/v1/admin/notice", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ error: "no answer" }));
+        st.posted = j.ok ? j.notice : { error: j.error || "no answer" };
+        rerender(currentView());
+        return true;
+      }
       const btn = e.target.closest("[data-breaking]");
       if (!btn) return false;
       btn.disabled = true;
@@ -88,7 +119,7 @@
       ["offline", "The reader's device has no connection."],
       ["limit", "Our free daily allowance is used up (Cloudflare error 1027)."],
       ["down", "Our data service doesn't answer at all."],
-      ["notice", "Something is posted in status.json (example wording)."],
+      ["notice", "A notice is posted from the Status tile (example wording)."],
     ];
     const ALERTS = [["news", "Breaking"], ["weather", "Weather"], ["down", "Market drop"], ["up", "Market jump"]];
     const LOGOS = [["gnu", "Gnu (main)"], ["bluebird", "Eastern bluebird"], ["classic", "Classic"], ["sunrise", "Sunrise"], ["on-air", "On air"], ["cardinal", "Cardinal"], ["vixen", "Vixen"], ["wolf", "Wolf pup"]];

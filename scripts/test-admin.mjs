@@ -7,6 +7,7 @@
 import { handleAdmin } from "../cloudflare-sync-worker/src/admin.mjs";
 import { readBreaking } from "../cloudflare-sync-worker/src/breaking.mjs";
 import { readExtras } from "../cloudflare-sync-worker/src/extras.mjs";
+import { readNotice } from "../cloudflare-sync-worker/src/notice.mjs";
 
 const TEAM = "example.cloudflareaccess.com";
 const AUD = "aud-123";
@@ -113,6 +114,23 @@ check("extras: an override for a day long over is dropped", past.status === 200 
 store.set(KEY, JSON.stringify({ ...plan(), overrides: [{ date: "2020-01-01", extra: "none" }, { date: soon, extra: "fall" }] }));
 check("extras: reading drops overrides whose day is over", (await readExtras(benv)).overrides.map((o) => o.extra).join() === "fall");
 check("extras: reset removes it", (await handleAdmin(xpost(t, { reset: true }), benv, respond, fetchImpl)).body.extras === null && !store.has(KEY));
+
+// The notice to readers (admin round 2).
+const npost = (tok, body, origin = "https://happening-now.net") => ({ ...post(tok, body, origin), url: "https://happening-now.net/v1/admin/notice" });
+const inHours = (h) => new Date(Date.now() + h * 3600e3).toISOString();
+const note = { title: "Moving day", message: "News may pause for a few minutes.", until: inHours(2) };
+check("notice: POST without a token is refused", (await handleAdmin(npost("", note), benv, respond, fetchImpl)).status === 401 && !store.has("notice"));
+check("notice: POST from another site is refused", (await handleAdmin(npost(t, note, "https://evil.example"), benv, respond, fetchImpl)).status === 403 && !store.has("notice"));
+const non = await handleAdmin(npost(t, { ...note, extra: "x", message: "  " + "m".repeat(400) }), benv, respond, fetchImpl);
+const n1 = await readNotice(benv);
+check("notice: posted, trimmed, only known fields", non.status === 200 && n1.message.length === 300 && n1.title === "Moving day" && !("extra" in n1));
+check("notice: needs an end time", (await handleAdmin(npost(t, { message: "x" }), benv, respond, fetchImpl)).status === 400);
+check("notice: an end time already past is refused", (await handleAdmin(npost(t, { message: "x", until: inHours(-1) }), benv, respond, fetchImpl)).status === 400);
+check("notice: more than 14 days is refused", (await handleAdmin(npost(t, { message: "x", until: inHours(24 * 15) }), benv, respond, fetchImpl)).status === 400);
+store.set("notice", JSON.stringify({ ...note, until: inHours(-1) }));
+check("notice: an ended notice reads as none", (await readNotice(benv)) === null);
+check("notice: an empty message takes it down", (await handleAdmin(npost(t, { message: "" }), benv, respond, fetchImpl)).body.notice === null && !store.has("notice"));
+check("notice: a broken KV reads as none", (await readNotice({ HN_STATE_DATA: { get: async () => { throw new Error("x"); } } })) === null);
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

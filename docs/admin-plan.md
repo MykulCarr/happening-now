@@ -15,7 +15,7 @@ own. Admin stays behind Cloudflare Access; every write goes through
 - Stored in KV (`page-extras-schedule`), read through `/v1/extras` (the
   pages fall back to the built-in calendar when it is empty).
 
-## 2. Notice bar from admin
+## 2. Notice bar from admin (built 2026-12-13)
 - Post, edit and clear the notice (title, message, until) with one click;
   stored in KV and read by `site-status.js` alongside `status.json`.
   `status.json` stays: it still loads on a day the free Worker limit is

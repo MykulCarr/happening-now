@@ -1085,9 +1085,13 @@ What readers see when something fails, designed on a canvas Mike approved
   `App.siteStatus.problem()` says the trouble is ours.
 - Static pages never count toward the limit (no Worker script in front
   of them), so pages, `404.html` and `status.json` load on a limit day.
-- **Posting a notice:** fill `message` (and optional `title`) and `until`
-  (ISO time) in `status.json` and deploy. It shows on those pages until
-  `until` passes, then hides itself. Empty `message` = none.
+- **Posting a notice (admin round 2, 2026-12-13):** from the admin Status
+  tile: headline, message, "Show for 2 hours ... 3 days", "Take it down".
+  Stored in KV `notice` (`cloudflare-sync-worker/src/notice.mjs`, always
+  with an end time, 14 days at most), read at `/v1/notice`. **`status.json`
+  stays as the fallback** (fill `message`, optional `title`, `until` and
+  deploy): it is static, so it loads on a limit day when `/v1` can't. The
+  admin one wins while both are up. Either hides itself after `until`.
 - Priority: offline, then limit, then down, then a posted notice.
 
 ## Ops reminders

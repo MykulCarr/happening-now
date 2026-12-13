@@ -10,6 +10,7 @@ import { handleSync } from "./sync.mjs";
 import { handleAdmin } from "./admin.mjs";
 import { readBreaking } from "./breaking.mjs";
 import { readExtras } from "./extras.mjs";
+import { readNotice } from "./notice.mjs";
 import { fetchFeedUpstream } from "./upstream-headers.mjs";
 import { looksLikeFeed, readLastGood, writeLastGood, staleAllowed, withoutBuster, mayPassThrough, trimForReaders } from "./rss-cache.mjs";
 
@@ -505,6 +506,13 @@ export default {
     }
 
     // The admin's breaking-news switch, read by the News page (breaking.mjs).
+    // The notice posted from /admin (notice.mjs); site-status.js asks on
+    // News, Weather and Markets, and the browser keeps the answer a minute.
+    if (url.pathname === "/v1/notice") {
+      const res = jsonResponse({ ok: true, notice: await readNotice(env) }, 200, request, env);
+      res.headers.set("Cache-Control", "public, max-age=60");
+      return res;
+    }
     if (url.pathname === "/v1/breaking") {
       return jsonResponse({ ok: true, breaking: await readBreaking(env) }, 200, request, env);
     }

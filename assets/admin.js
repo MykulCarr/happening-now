@@ -134,7 +134,7 @@
   $("adDetailBody").addEventListener("click", (e) => {
     if (analytics.onClick(e)) return;
     if (e.target.closest("[data-px-set], [data-px]")) { pictures.onClick(e); return; }
-    if (e.target.closest("[data-breaking]")) { status.onClick(e); return; }
+    if (e.target.closest("[data-breaking], [data-notice]")) { status.onClick(e); return; }
     const chip = e.target.closest("[data-reason]");
     if (!chip) return;
     reasonFilter = chip.dataset.reason;
