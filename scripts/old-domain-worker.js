@@ -39,6 +39,13 @@ const carryPage = (site) => `<!doctype html>
   if (to.charAt(0) !== "/" || to.charAt(1) === "/" || to.charAt(1) === "\\\\") to = "/";
   var keys = ${JSON.stringify(CARRY_KEYS)}, out = {}, n = 0;
   keys.forEach(function (k) { var v = localStorage.getItem(k); if (v != null) { out[k] = v; n++; } });
+  // /carry?check=1 only reports what this address holds, and moves nothing.
+  if (new URLSearchParams(location.search).get("check")) {
+    var cfg = {}; try { cfg = JSON.parse(out.jas_cfg_v3 || "{}"); } catch (e) { }
+    document.body.textContent = n ? "This address holds " + n + " saved item(s): " + Object.keys(out).join(", ")
+      + ". Logo set: " + (cfg.logo || "none") + ", place: " + (cfg.zipCode || "none") + "." : "Nothing is saved on this address in this browser.";
+    return;
+  }
   var bytes = new TextEncoder().encode(JSON.stringify(out)), bin = "";
   for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
   var packed = btoa(bin).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");

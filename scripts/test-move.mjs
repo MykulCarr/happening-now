@@ -29,19 +29,20 @@ ok("/carry is a page, not a redirect, and is never cached", r.status === 200 && 
 
 // 2. The carry page, in a stand-in browser on the old address
 function runCarry(store, search) {
-  let went = null;
+  let went = null; const body = { textContent: "" };
   const script = carryHtml.match(/<script>([\s\S]*)<\/script>/)[1];
   vm.runInNewContext(script, {
-    location: { search, replace: (u) => { went = u; } },
+    location: { search, replace: (u) => { went = u; } }, document: { body },
     localStorage: { getItem: (k) => (k in store ? store[k] : null) },
     URLSearchParams, TextEncoder, btoa, JSON, String,
   });
-  return went;
+  return went || body.textContent;
 }
 const saved = { jas_cfg_v3: JSON.stringify({ logo: "wolf", zip: "53703", note: "Café ✓" }), hn_cloudsync_v1: "code-123", jas_cache_news_v1: "x".repeat(5000) };
 const back = runCarry(saved, "?to=%2Fweather%3Fzip%3D1");
 ok("carry goes back to the page asked for, with the settings", back.startsWith("https://thegnus.net/weather?zip=1#moved-carry="));
 ok("caches stay behind", !Buffer.from(back.split("=").slice(1).join("="), "base64url").toString().includes("jas_cache_news_v1"));
+ok("?check=1 reports and moves nothing", runCarry(saved, "?check=1").startsWith("This address holds 2 saved item(s)") && runCarry({}, "?check=1").startsWith("Nothing is saved"));
 ok("nothing saved: goes back marked none", runCarry({}, "?to=/") === "https://thegnus.net/#moved-none");
 ok("carry never sends a reader to another site", runCarry({}, "?to=//evil.example/x").startsWith("https://thegnus.net/#") && runCarry({}, "?to=https://evil.example").startsWith("https://thegnus.net/#"));
 
