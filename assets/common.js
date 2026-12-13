@@ -12,7 +12,7 @@
   // CLAUDE.md. Serve on another port and the Worker will refuse the origin.
   const API_ORIGIN =
     (location.hostname === "localhost" || location.hostname === "127.0.0.1")
-      ? "https://happening-now.net"
+      ? "https://thegnus.net"
       : "";
 
   // First-party RSS proxy route served by cloudflare-sync-worker. Without the

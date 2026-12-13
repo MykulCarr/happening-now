@@ -45,7 +45,7 @@ import { looksLikeFeed } from "./rss-cache.mjs";
 // So: identify honestly first, and fall back to the browser UA only when the
 // answer isn't a feed. The retry costs a subrequest on the handful of
 // CBC-style hosts, never on a healthy fetch.
-export const FEED_READER_UA = "happening-now.net feed reader (+https://happening-now.net/sources)";
+export const FEED_READER_UA = "thegnus.net feed reader (+https://thegnus.net/sources)";
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
