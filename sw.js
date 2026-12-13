@@ -51,6 +51,7 @@ const ASSETS_TO_CACHE = [
   '/assets/widget-link.js',
   '/assets/setup-tour.js',
   '/assets/logo-pop.js',
+  '/assets/whats-new-live.js',
   '/assets/setup-tour.css',
   '/assets/news.js',
   '/assets/news-swipe.js',

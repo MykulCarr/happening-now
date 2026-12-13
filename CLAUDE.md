@@ -1172,6 +1172,17 @@ and what still points at happening-now.net (a search of the repo; its
 `LEAVING` list). "Run now" (`POST /v1/admin/probe`) fetches only https
 thegnus.net / happening-now.net addresses.
 
+**Content (admin round 5, 2026-12-13, `cloudflare-sync-worker/src/content.mjs`):**
+Reports groups can be marked handled or "drop" (KV `reports:handled`); a mark
+stands until a newer report arrives (the summary now carries each group's
+`last` day). The catalogs are files, so a drop request is made visible by
+`scripts/check-admin-requests.mjs` (a MAINTENANCE.md `run:` check the
+dashboard runs), which fails until a session takes the feed out of
+`data/*.json`. **What's new** entries written on the admin tile
+(`assets/admin-whatsnew.js`, KV `whatsnew`, public `/v1/whatsnew`) are added
+to About's list by `assets/whats-new-live.js`, text only; the entries in
+about.html stay there for crawlers.
+
 Everything shown is escaped through `esc()`; `/v1/admin/*` checks the
 Access JWT in `admin.mjs` before any route, so a new admin route goes
 after that check.

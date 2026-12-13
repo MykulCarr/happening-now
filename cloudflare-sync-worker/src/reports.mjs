@@ -92,7 +92,7 @@ export async function summarizeReports(env, sinceDay, untilDay = today()) {
   // Grouped per article and folded in JS: group_concat would join URLs with
   // commas, and URLs can contain commas.
   const { results } = await env.HN_REPORTS.prepare(
-    `SELECT feed, reason, article, COUNT(*) AS n
+    `SELECT feed, reason, article, COUNT(*) AS n, MAX(day) AS last
        FROM reports WHERE day > ? AND day < ? GROUP BY feed, reason, article ORDER BY n DESC LIMIT 500`
   ).bind(since, untilDay).all();
   const { results: days } = await env.HN_REPORTS.prepare(
@@ -102,8 +102,10 @@ export async function summarizeReports(env, sinceDay, untilDay = today()) {
   const byKey = new Map();
   for (const r of results || []) {
     const key = `${r.feed}\n${r.reason}`;
-    const g = byKey.get(key) || { feed: r.feed, reason: r.reason, label: REASONS[r.reason] || r.reason, n: 0, articles: [] };
+    const g = byKey.get(key) || { feed: r.feed, reason: r.reason, label: REASONS[r.reason] || r.reason, n: 0, articles: [], last: "" };
     g.n += r.n;
+    // The newest report's day, so a group marked handled reopens if more come.
+    if (r.last && r.last > g.last) g.last = r.last;
     if (g.articles.length < 3) g.articles.push(r.article);
     byKey.set(key, g);
   }

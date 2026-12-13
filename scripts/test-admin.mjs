@@ -191,5 +191,21 @@ check("upkeep: run now only fetches our own addresses", (await handleAdmin(ppost
   && (await handleAdmin(ppost({ url: "http://thegnus.net/" }), benv, respond, upFetch)).status === 400);
 check("upkeep: run now refuses another site", (await handleAdmin(ppost({ url: "https://thegnus.net/v1/health" }, "https://evil.example"), benv, respond, upFetch)).status === 403);
 
+// Content (admin round 5): reports marked, What's new.
+const cpost = (path, body, origin = "https://happening-now.net") => ({ ...post(t, body, origin), url: `https://happening-now.net${path}` });
+const FEED = "https://good.example/feed";
+check("reports: marking refuses another site", (await handleAdmin(cpost("/v1/admin/reports/mark", { feed: FEED, reason: "paywall", action: "drop" }, "https://evil.example"), benv, respond, fetchImpl)).status === 403);
+const mk = await handleAdmin(cpost("/v1/admin/reports/mark", { feed: FEED, reason: "paywall", action: "drop" }), benv, respond, fetchImpl);
+check("reports: a group is marked to drop, with the day", mk.status === 200 && mk.body.handled[`${FEED}\npaywall`].action === "drop");
+check("reports: an unknown action is refused", (await handleAdmin(cpost("/v1/admin/reports/mark", { feed: FEED, reason: "paywall", action: "delete-all" }), benv, respond, fetchImpl)).status === 400);
+check("reports: a non-address feed is refused", (await handleAdmin(cpost("/v1/admin/reports/mark", { feed: "<script>", reason: "paywall", action: "handled" }), benv, respond, fetchImpl)).status === 400);
+check("reports: undo clears it", Object.keys((await handleAdmin(cpost("/v1/admin/reports/mark", { feed: FEED, reason: "paywall", action: "" }), benv, respond, fetchImpl)).body.handled).length === 0);
+const wn = await handleAdmin(cpost("/v1/admin/whatsnew", { list: [{ date: "2026-12-01", title: " Older ", body: "x", extra: 1 }, { date: "2026-12-13", title: "Newer", body: "y" }] }), benv, respond, fetchImpl);
+check("whatsnew: saved newest first, trimmed, known fields only", wn.status === 200 && wn.body.whatsnew[0].title === "Newer" && wn.body.whatsnew[1].title === "Older" && !("extra" in wn.body.whatsnew[1]));
+check("whatsnew: an entry without words is refused", (await handleAdmin(cpost("/v1/admin/whatsnew", { list: [{ date: "2026-12-13", title: "T", body: " " }] }), benv, respond, fetchImpl)).status === 400);
+check("whatsnew: a bad date is refused", (await handleAdmin(cpost("/v1/admin/whatsnew", { list: [{ date: "soon", title: "T", body: "b" }] }), benv, respond, fetchImpl)).status === 400);
+check("whatsnew: refuses another site", (await handleAdmin(cpost("/v1/admin/whatsnew", { list: [] }, "https://evil.example"), benv, respond, fetchImpl)).status === 403);
+check("whatsnew: GET reads it back", (await handleAdmin(fget("/v1/admin/whatsnew"), benv, respond, fetchImpl)).body.whatsnew.length === 2);
+
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

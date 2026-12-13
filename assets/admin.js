@@ -12,10 +12,11 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => window.App.escapeHtml(String(s ?? ""));
-  const VIEWS = { status: "Status · right now", examples: "What readers see when something goes wrong", feeds: "Feeds and the market board", upkeep: "Upkeep · renewals, checks, the move", pictures: "Page pictures · what shows when", plan: "Marketing plan", kit: "Sharing kit", reports: "Reader reports · last 30 days", pulse: "Is it useful? · last 30 days", cloudflare: "Cloudflare analytics", sweep: "Feed sweep" };
+  const VIEWS = { status: "Status · right now", examples: "What readers see when something goes wrong", feeds: "Feeds and the market board", upkeep: "Upkeep · renewals, checks, the move", whatsnew: "What's new on About", pictures: "Page pictures · what shows when", plan: "Marketing plan", kit: "Sharing kit", reports: "Reader reports · last 30 days", pulse: "Is it useful? · last 30 days", cloudflare: "Cloudflare analytics", sweep: "Feed sweep" };
   let data = null;
   let names = null;          // rss URL -> source name, from the three catalogs
   let reasonFilter = "all";
+  let showMarked = false;
 
   async function loadNames() {
     if (names) return;
@@ -34,7 +35,8 @@
   function renderTiles() {
     const r = data?.reports, p = data?.pulse, s = data?.sweep;
     $("tReports").textContent = r ? r.total : "!";
-    $("tReportsSub").textContent = !r ? "couldn't read" : r.rows[0] ? `top: ${r.rows[0].label.toLowerCase()}` : "none";
+    const open = r ? r.rows.filter((x) => { const m = data.handled?.[`${x.feed}\n${x.reason}`]; return !m || x.last > m.day; }) : [];
+    $("tReportsSub").textContent = !r ? "couldn't read" : !r.rows.length ? "none" : open.length ? `${open.length} open · top: ${open[0].label.toLowerCase()}` : "all dealt with";
     $("tPulse").textContent = !p ? "!" : p.total ? `${Math.round((p.useful.yes / p.total) * 100)}%` : "–";
     $("tPulseSub").textContent = !p ? "couldn't read" : p.total ? plural(p.total, "answer") : "no answers";
     $("tSweep").textContent = s ? (s.phase === "verify" ? `${s.cursor}/${s.pending}` : String(s.cursor)) : "–";
@@ -57,13 +59,35 @@
     const reasons = [...new Map(r.rows.map((x) => [x.reason, x.label])).entries()];
     const chips = `<div class="adChips">${[["all", "All"], ...reasons].map(([k, l]) =>
       `<button type="button" class="npChip${k === reasonFilter ? " active" : ""}" data-reason="${esc(k)}">${esc(l)}</button>`).join("")}</div>`;
-    const shown = r.rows.filter((x) => reasonFilter === "all" || x.reason === reasonFilter);
+    // Marked on this page (admin round 5): handled, or asked to drop. A mark
+    // stands until a report newer than it arrives.
+    const mark = (x) => { const m = data.handled?.[`${x.feed}\n${x.reason}`]; return m && !(x.last > m.day) ? m : null; };
+    const fresh = (x) => !!data.handled?.[`${x.feed}\n${x.reason}`] && !mark(x);
+    const inReason = r.rows.filter((x) => reasonFilter === "all" || x.reason === reasonFilter);
+    const shown = inReason.filter((x) => showMarked || !mark(x));
+    const marked = inReason.length - inReason.filter((x) => !mark(x)).length;
+    const btn = (i, act, label) => `<button type="button" class="adKitSet" data-rmark="${act}" data-i="${i}">${label}</button>`;
     return `${chips}
       ${r.capped.length ? `<p class="hint adBad">Daily cap hit on ${esc(r.capped.join(", "))}: some reports were dropped.</p>` : ""}
-      <div class="adList">${shown.map((x) => row(
-        `<span class="adCount">${x.n}×</span><span class="adName">${esc(nameOf(x.feed))}</span><span class="adTag">${esc(x.label)}</span>`,
+      ${marked ? `<p class="adSmall"><button type="button" class="adKitSet" data-rmark="toggle">${showMarked ? "Hide" : "Show"} ${marked} you've dealt with</button></p>` : ""}
+      ${shown.length ? "" : `<p class="hint">Nothing open. Everything here has been dealt with.</p>`}
+      <div class="adList">${shown.map((x) => { const i = r.rows.indexOf(x), m = mark(x); return row(
+        `<span class="adCount">${x.n}×</span><span class="adName">${esc(nameOf(x.feed))}</span><span class="adTag">${esc(x.label)}</span>${m ? `<span class="adTag">${m.action === "drop" ? "to drop" : "handled"}</span>` : fresh(x) ? `<span class="adTag adBad">new since</span>` : ""}`,
         `<p class="adSmall">Example${x.articles.length === 1 ? "" : "s"}:</p>${links(x.articles)}
-         <p class="adSmall">Feed:</p>${links([x.feed])}`)).join("")}</div>`;
+         <p class="adSmall">Feed:</p>${links([x.feed])}
+         <div class="adKitSets" style="margin-top:8px">${m ? btn(i, "", "Undo") : `${btn(i, "handled", "Mark handled")}${btn(i, "drop", "Ask to drop this source")}`}</div>
+         ${m?.action === "drop" ? `<p class="adSmall">Waiting for a session to take it out of the catalog; the Projects Dashboard's daily check flags it until then.</p>` : ""}`); }).join("")}</div>`;
+  }
+
+  async function markReport(b) {
+    if (b.dataset.rmark === "toggle") { showMarked = !showMarked; show("reports"); return; }
+    const x = data.reports.rows[+b.dataset.i];
+    b.disabled = true;
+    const j = await fetch("/v1/admin/reports/mark", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ feed: x.feed, reason: x.reason, action: b.dataset.rmark }) }).then((r) => r.json()).catch(() => ({ error: "no answer" }));
+    if (j.ok) data.handled = j.handled; else alert(`Not saved: ${j.error || "no answer"}`);
+    show("reports");
+    renderTiles();
   }
 
   function bar(label, n, total) {
@@ -120,7 +144,8 @@
     $("tUpkeep").textContent = n;
     $("tUpkeepSub").textContent = `${n ? "overdue" : "nothing overdue"} · ${upkeep.left()} left to move`;
   }
-  const RENDER = { upkeep: upkeep.view, feeds: feeds.view, status: status.viewStatus, examples: status.viewExamples, pictures: pictures.view, plan: viewPlan, kit: kit.view, reports: viewReports, pulse: viewPulse, cloudflare: analytics.viewCloudflare, sweep: viewSweep };
+  const whatsnew = window.HNAdminWhatsNew.create({ esc, rerender: (v) => { show(v); $("tWhatsNew").textContent = whatsnew.count() ?? "–"; }, currentView: () => currentView() });
+  const RENDER = { whatsnew: whatsnew.view, upkeep: upkeep.view, feeds: feeds.view, status: status.viewStatus, examples: status.viewExamples, pictures: pictures.view, plan: viewPlan, kit: kit.view, reports: viewReports, pulse: viewPulse, cloudflare: analytics.viewCloudflare, sweep: viewSweep };
 
   // Side menu (2026-12-13): on a computer a section is always open (Status
   // when the address names none); on a phone the menu is its own screen.
@@ -128,7 +153,7 @@
   wide.addEventListener("change", () => show(currentView()));
   function show(view) {
     if (!view && wide.matches) view = "status";
-    const open = RENDER[view] && (data || ["status", "examples", "feeds", "upkeep", "pictures", "plan", "kit"].includes(view)) ? view : "";
+    const open = RENDER[view] && (data || ["status", "examples", "feeds", "upkeep", "whatsnew", "pictures", "plan", "kit"].includes(view)) ? view : "";
     document.querySelector(".adPage").classList.toggle("adViewing", !!open);
     document.querySelectorAll(".adTile[data-view]").forEach((t) => {
       const on = t.dataset.view === open;
@@ -156,6 +181,9 @@
     if (e.target.closest("[data-px-set], [data-px]")) { pictures.onClick(e); return; }
     if (e.target.closest("[data-feeds]")) { feeds.onClick(e); return; }
     if (e.target.closest("[data-upkeep]")) { upkeep.onClick(e); return; }
+    if (e.target.closest("[data-wn]")) { whatsnew.onClick(e); return; }
+    const rm = e.target.closest("[data-rmark]");
+    if (rm) { markReport(rm); return; }
     if (e.target.closest("[data-breaking], [data-notice]")) { status.onClick(e); return; }
     const chip = e.target.closest("[data-reason]");
     if (!chip) return;
@@ -178,7 +206,7 @@
       $("adSignedIn").textContent = e.message;
     }
   }
-  const loadAll = () => { load(); status.load().then(() => status.fillTiles($)); pictures.load(); feeds.load().then(fillFeeds); upkeep.load().then(fillUpkeep); };
+  const loadAll = () => { load(); status.load().then(() => status.fillTiles($)); pictures.load(); feeds.load().then(fillFeeds); upkeep.load().then(fillUpkeep); whatsnew.load().then(() => { $("tWhatsNew").textContent = whatsnew.count() ?? "–"; }); };
   $("adRefresh").addEventListener("click", loadAll);
   // Beta and live each have their own admin page; this button jumps to the
   // other one, keeping the open view (#kit, #status...).

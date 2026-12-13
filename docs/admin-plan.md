@@ -39,7 +39,7 @@ own. Admin stays behind Cloudflare Access; every write goes through
 - Leaving happening-now.net (expires 2027-04-09): FlightTrack, analytics,
   email, widget app, ticked off as each moves.
 
-## 5. Content
+## 5. Content (built 2026-12-13)
 - Reader reports: mark handled; "remove this source" becomes a to-do here
   (the catalogs are files in the repo, so admin cannot edit them directly).
 - What's new on About: edited from admin, stored in KV and drawn on About;

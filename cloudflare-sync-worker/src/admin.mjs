@@ -16,6 +16,7 @@ import { readNotice, writeNotice } from "./notice.mjs";
 import { loadCatalog, readChecks, recordChecks, probeViaSite } from "./curate.js";
 import { boardHealth } from "./markets.js";
 import { renewals, probeAllowed, runProbe } from "./upkeep.mjs";
+import { readHandled, markReport, readWhatsNew, writeWhatsNew } from "./content.mjs";
 import { STALE_DAYS } from "./feed-health.mjs";
 import { summarizeReports, summarizePulse, daysFromNow } from "./reports.mjs";
 import { cloudflareAnalytics, workersToday } from "./cf-analytics.mjs";
@@ -69,7 +70,7 @@ export async function handleAdmin(request, env, respond, fetchImpl = fetch) {
   const url = new URL(request.url);
   // The breaking-news switch, the page pictures' schedule, the notice and a
   // feed re-check are the only admin writes; everything else reads.
-  const write = request.method === "POST" && ["/v1/admin/breaking", "/v1/admin/extras", "/v1/admin/notice", "/v1/admin/feeds/check", "/v1/admin/probe"].includes(url.pathname);
+  const write = request.method === "POST" && ["/v1/admin/breaking", "/v1/admin/extras", "/v1/admin/notice", "/v1/admin/feeds/check", "/v1/admin/probe", "/v1/admin/reports/mark", "/v1/admin/whatsnew"].includes(url.pathname);
   if (request.method !== "GET" && !write) return respond({ ok: false, error: "GET only" }, 405);
   const who = await verifyAccessJwt(request, env, fetchImpl);
   if (!who) return respond({ ok: false, error: "Not signed in" }, 401);
@@ -128,6 +129,18 @@ export async function handleAdmin(request, env, respond, fetchImpl = fetch) {
     await recordChecks(env, [{ rss: body.rss, problem, newest, via: "site" }]);
     return respond({ ok: true, check: [new Date().toISOString().slice(0, 10), problem, "site", newest] }, 200);
   }
+  // Content (admin round 5): reports marked handled or to drop, What's new.
+  if (url.pathname === "/v1/admin/reports/mark" || (url.pathname === "/v1/admin/whatsnew" && write)) {
+    if (request.headers.get("Origin") !== url.origin) return respond({ ok: false, error: "Wrong origin" }, 403);
+    const body = await request.json().catch(() => ({}));
+    try {
+      if (url.pathname === "/v1/admin/whatsnew") return respond({ ok: true, whatsnew: await writeWhatsNew(env, body.list) }, 200);
+      return respond({ ok: true, handled: await markReport(env, body) }, 200);
+    } catch (e) {
+      return respond({ ok: false, error: e.message }, 400);
+    }
+  }
+  if (url.pathname === "/v1/admin/whatsnew") return respond({ ok: true, whatsnew: await readWhatsNew(env) }, 200);
   // Upkeep (admin round 4): renewals read live; "Run now" for a probe check.
   if (url.pathname === "/v1/admin/renewals") return respond({ ok: true, renewals: await renewals(fetchImpl) }, 200);
   if (url.pathname === "/v1/admin/probe") {
@@ -149,17 +162,19 @@ export async function handleAdmin(request, env, respond, fetchImpl = fetch) {
   // not blank the whole page.
   const since = new Date(Date.now() - 30 * 86400e3).toISOString().slice(0, 10);
   const tomorrow = daysFromNow(1);
-  const [reports, pulse, sweep, reportsThrough] = await Promise.all([
+  const [reports, pulse, sweep, reportsThrough, handled] = await Promise.all([
     summarizeReports(env, since, tomorrow).catch(() => null),
     summarizePulse(env, since, tomorrow).catch(() => null),
     env.HN_STATE_DATA?.get("curate:state", { type: "json" }).catch(() => null),
     env.HN_STATE_DATA?.get("curate:reports-through").catch(() => null),
+    readHandled(env),
   ]);
   return respond({
     ok: true,
     signedInAs: who.email || "",
     windowDays: 30,
     reports,
+    handled,
     pulse,
     sweep: sweep && {
       phase: sweep.phase,
