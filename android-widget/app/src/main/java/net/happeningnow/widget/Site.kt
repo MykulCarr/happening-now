@@ -5,8 +5,8 @@ import android.content.Intent
 import android.net.Uri
 
 /**
- * Opening happening-now.net pages in the right place. The reader's settings
- * live in Chrome's storage (the installed Happening Now app is a Chrome
+ * Opening thegnus.net pages in the right place. The reader's settings
+ * live in Chrome's storage (the installed The Gnus app is a Chrome
  * "WebAPK"), so a site link must go there — if the phone's default browser is
  * something else, it would open a copy of the site that knows none of them.
  */

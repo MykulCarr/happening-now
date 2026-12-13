@@ -20,7 +20,7 @@ class FollowActivity : SubScreen() {
         val card = column.card()
 
         if (Store.followCode(this) == null) {
-            column.note("Use the site's sync code (on happening-now.net: Settings › System › Sync across devices). " +
+            column.note("Use the site's sync code (on thegnus.net: Settings › System › Sync across devices). " +
                 "With it the widget follows your site settings by itself: change your watchlist on the computer and the phone widget has it at its next refresh.",
                 card, 15f, R.color.text)
             column.ask("Your sync code: 32 letters and numbers", "Follow my site settings", card) { code ->

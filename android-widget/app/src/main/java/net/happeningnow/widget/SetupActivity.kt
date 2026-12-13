@@ -44,7 +44,7 @@ class SetupActivity : Activity() {
 
     private fun draw() {
         column = Column(this)
-        column.title("Happening Now widget")
+        column.title("The Gnus widget")
 
         // Installed from the site rather than a store, so updating is a
         // download: the page it opens has the newest version.
@@ -68,11 +68,11 @@ class SetupActivity : Activity() {
         column.row(what, "Town", "${cfg.optString("place").ifEmpty { "Not set" }} · $unit", open(TownActivity::class.java, "/settings#weather-location"))
         column.row(what, "News", cats, open(NewsActivity::class.java, "/settings#news"))
         column.row(what, "Watchlist", symbols.ifEmpty { "Empty" }, open(WatchlistActivity::class.java, "/settings#stocks"))
-        column.note(if (following) "Following your site settings: change these on happening-now.net and the widget picks them up at its next refresh."
+        column.note(if (following) "Following your site settings: change these on thegnus.net and the widget picks them up at its next refresh."
             else if (!Store.isSetUp(this)) "Not set up yet: until you pick a town the widget shows national and world headlines and no weather."
             else "Change anything here and the widget updates right away.")
 
-        column.section("From happening-now.net")
+        column.section("From thegnus.net")
         val site = column.card()
         if (following) {
             val at = Store.followAt(this)
@@ -137,6 +137,9 @@ class SetupActivity : Activity() {
             sizes.addView(tile, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = column.dp(8) })
         }
         column.note("Tap one, then choose where it goes. Any widget can be resized later; or long-press your home screen and choose Widgets.")
+        // Which version this is, so a reader can tell whether the update took.
+        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()
+        if (version != null) column.note("The Gnus Widget, version $version")
         column.show()
     }
 

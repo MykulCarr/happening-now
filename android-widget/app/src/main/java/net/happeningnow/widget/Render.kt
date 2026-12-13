@@ -31,7 +31,7 @@ object Render {
     }
 
     // ---- taps ---------------------------------------------------------------
-    // Site links open in the installed Happening Now app when there is one.
+    // Site links open in the installed The Gnus app when there is one.
     private fun open(c: Context, url: String): PendingIntent {
         val safe = if (url.startsWith("https://") || url.startsWith("http://")) url else Fetch.SITE
         return PendingIntent.getActivity(c, 0, Site.open(c, safe), FLAGS)

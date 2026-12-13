@@ -22,8 +22,8 @@ android {
         applicationId = "net.happeningnow.widget"
         minSdk = 28
         targetSdk = 35
-        versionCode = 14
-        versionName = "1.11"
+        versionCode = 15
+        versionName = "1.12"
     }
 
     signingConfigs {
@@ -40,7 +40,7 @@ android {
         // so it installs beside the real one and the two never share settings.
         debug {
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "HN Widget (beta)")
+            resValue("string", "app_name", "Gnus Widget (beta)")
             resValue("string", "scheme", "hnwidgetdebug")
             manifestPlaceholders["scheme"] = "hnwidgetdebug"
         }
@@ -49,7 +49,7 @@ android {
             // download. Classes named in the manifest are kept automatically.
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            resValue("string", "app_name", "Happening Now Widget")
+            resValue("string", "app_name", "The Gnus Widget")
             resValue("string", "scheme", "hnwidget")
             manifestPlaceholders["scheme"] = "hnwidget"
             signingConfig = signingConfigs.findByName("release")

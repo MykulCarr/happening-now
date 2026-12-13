@@ -24,7 +24,7 @@ import android.widget.TextView
  * thing: one tap on a headline, one tap (or Back) to return to the widget.
  *
  * The page comes straight from the publisher, exactly as it would in a
- * browser; nothing passes through happening-now.net. The web view is kept
+ * browser; nothing passes through thegnus.net. The web view is kept
  * narrow on purpose: web links only, no access to files, no new windows.
  */
 class ReaderActivity : Activity() {

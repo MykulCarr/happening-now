@@ -10,7 +10,7 @@ import javax.crypto.spec.SecretKeySpec
 
 /**
  * Following the site's settings with its sync code (Settings › System › Sync
- * across devices on happening-now.net). The code works here exactly as in
+ * across devices on thegnus.net). The code works here exactly as in
  * the browser (assets/cloud-sync.js): from it come an id, a password ("auth")
  * and an AES key, by HKDF-SHA-256. The id and auth fetch the encrypted copy
  * from /v1/sync; the key, which never leaves the phone, opens it. Inside is
@@ -80,7 +80,7 @@ object Follow {
         val sealed = runCatching { open(k, r.getString("iv"), r.getString("data")) }.getOrNull()
             ?: return trouble("Couldn't open the settings with that code.")
         val widget = sealed.optJSONObject("widget")
-            ?: return trouble("Your settings are there, but not yet in the widget's shape. Open happening-now.net once (any page but About) and it adds them.")
+            ?: return trouble("Your settings are there, but not yet in the widget's shape. Open thegnus.net once (any page but About) and it adds them.")
         // Keep the category on screen: which tab the site was on is not a setting.
         widget.put("source", "follow").put("cat", Store.currentCategory(c).optString("id"))
         val config = Store.sanitize(widget) ?: return trouble("Those settings have no news categories.")

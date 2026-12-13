@@ -3,6 +3,8 @@ package net.happeningnow.widget
 import android.app.Activity
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.os.Build
+import android.view.WindowInsets
 import android.graphics.drawable.GradientDrawable
 import android.text.InputType
 import android.view.Gravity
@@ -197,7 +199,22 @@ class Column(private val activity: Activity) {
         return box
     }
 
+    // Android 15 draws apps edge to edge, so without this the end of a long
+    // screen sat under the navigation bar and couldn't be scrolled into view
+    // (Mike, 2026-12-13). Pad by the system bars, and the keyboard when open.
     fun show() {
-        activity.setContentView(ScrollView(activity).apply { addView(root); setBackgroundColor(color(R.color.card)) })
+        activity.setContentView(ScrollView(activity).apply {
+            addView(root); setBackgroundColor(color(R.color.card))
+            setOnApplyWindowInsetsListener { v, insets ->
+                if (Build.VERSION.SDK_INT >= 30) {
+                    val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+                    v.setPadding(b.left, b.top, b.right, b.bottom)
+                } else {
+                    @Suppress("DEPRECATION")
+                    v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+                }
+                insets
+            }
+        })
     }
 }

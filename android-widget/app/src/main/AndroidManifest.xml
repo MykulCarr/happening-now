@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <!-- Lets Site.kt see which apps can open a web link, so it can pick the
-         installed Happening Now app over the default browser. -->
+         installed The Gnus app over the default browser. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />

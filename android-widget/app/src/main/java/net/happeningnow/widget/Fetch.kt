@@ -17,11 +17,11 @@ import kotlin.concurrent.thread
 
 /**
  * Network reads. The same sources the website uses: Open-Meteo for weather,
- * and happening-now.net's own Worker for feeds and quotes — so publishers see
+ * and thegnus.net's own Worker for feeds and quotes — so publishers see
  * the Worker, never this phone. Call from a background thread only.
  */
 object Fetch {
-    const val SITE = "https://happening-now.net"
+    const val SITE = "https://thegnus.net" // since 1.12; thegnus.net goes 2027-04-09
 
     // A category's list is the newest PER_SOURCE stories from each of its
     // sources, newest first, capped: enough to scroll, not endless.
