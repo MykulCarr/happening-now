@@ -5,12 +5,17 @@
  * (cfg.timezone, like the top bar):
  *
  *   an alert (page-alerts.js; CSS hides these extras while one shows)
- *   > the admin's override for the day (/v1/extras)
+ *   > the admin's override for the day
  *   > a holiday: a hat fitted to each set's picture (FIT)
  *   > market hours, Markets only: an OPEN / PRE / AFTER / CLOSED pill,
  *     New York time, closed on NYSE holidays, short on its early-close days
  *   > time of day: dawn 5-8am, dusk 6-9pm, night 9pm-5am
  *   > the season (fixed dates near the solstices and equinoxes).
+ *
+ * The admin's Page pictures tile edits all of that but the market hours
+ * (holiday dates and hats, the hours, each kind on or off, dated
+ * overrides); it reaches readers through /v1/extras (the Worker's
+ * extras.mjs). With nothing stored, DEFAULT below is the calendar.
  *
  * The Sunrise set follows the sky already and has no head for a hat, so it
  * takes only the market pill. Readers turn the extras off in Settings >
@@ -62,18 +67,35 @@
   };
   const MARKET = { open: pill("OPEN", "#16A34A"), pre: pill("PRE", "#D97706"), after: pill("AFTER", "#D97706"), closed: pill("CLOSED", "#475569") };
 
-  // [key, label, when, kind]; the order the admin tile shows them in.
+  // [key, label, kind]; the order the admin tile shows them in.
   const VERSIONS = [
-    ["newyear", "New Year's Day", "Jan 1", "Holiday"], ["valentine", "Valentine's Day", "Feb 14", "Holiday"],
-    ["stpat", "St. Patrick's Day", "Mar 17", "Holiday"], ["july4", "Independence Day", "Jul 4", "Holiday"],
-    ["halloween", "Halloween", "Oct 31", "Holiday"], ["thanksgiving", "Thanksgiving", "4th Thursday of Nov", "Holiday"],
-    ["christmas", "Christmas Eve and Day", "Dec 24 - 25", "Holiday"],
-    ["open", "Market open", "9:30am - 4pm New York time", "Markets"], ["pre", "Pre-market", "4 - 9:30am", "Markets"],
-    ["after", "After hours", "4 - 8pm", "Markets"], ["closed", "Market closed", "nights, weekends, NYSE holidays", "Markets"],
-    ["dawn", "Dawn", "5 - 8am, your clock", "Time of day"], ["dusk", "Dusk", "6 - 9pm", "Time of day"], ["night", "Night", "9pm - 5am", "Time of day"],
-    ["spring", "Spring", "Mar 20 - Jun 20", "Season"], ["summer", "Summer", "Jun 21 - Sep 21", "Season"],
-    ["fall", "Fall", "Sep 22 - Dec 20", "Season"], ["winter", "Winter", "Dec 21 - Mar 19", "Season"],
+    ["newyear", "Party hat", "Hat"], ["valentine", "Heart antennae", "Hat"], ["stpat", "Green top hat", "Hat"],
+    ["july4", "Stars and stripes hat", "Hat"], ["halloween", "Witch's hat", "Hat"], ["thanksgiving", "Pilgrim hat", "Hat"],
+    ["christmas", "Santa hat", "Hat"],
+    ["open", "Market open", "Markets"], ["pre", "Pre-market", "Markets"], ["after", "After hours", "Markets"], ["closed", "Market closed", "Markets"],
+    ["dawn", "Dawn", "Time of day"], ["dusk", "Dusk", "Time of day"], ["night", "Night", "Time of day"],
+    ["spring", "Spring", "Season"], ["summer", "Summer", "Season"], ["fall", "Fall", "Season"], ["winter", "Winter", "Season"],
   ];
+  // Season start days (month * 100 + day); each runs to the day before the next.
+  const SEASONS = [[320, "spring"], [621, "summer"], [922, "fall"], [1221, "winter"]];
+
+  // The built-in calendar; the admin's stored schedule has the same shape.
+  // Holiday dates are month-day, from and to both included, and may wrap the
+  // year (12-31 to 01-01). Thanksgiving has none: it is the 4th Thursday.
+  const DEFAULT = {
+    holidays: [
+      { id: "newyear", name: "New Year's Day", on: true, from: "01-01", to: "01-01", hat: "newyear" },
+      { id: "valentine", name: "Valentine's Day", on: true, from: "02-14", to: "02-14", hat: "valentine" },
+      { id: "stpat", name: "St. Patrick's Day", on: true, from: "03-17", to: "03-17", hat: "stpat" },
+      { id: "july4", name: "Independence Day", on: true, from: "07-04", to: "07-04", hat: "july4" },
+      { id: "halloween", name: "Halloween", on: true, from: "10-31", to: "10-31", hat: "halloween" },
+      { id: "thanksgiving", name: "Thanksgiving", on: true, hat: "thanksgiving" },
+      { id: "christmas", name: "Christmas Eve and Day", on: true, from: "12-24", to: "12-25", hat: "christmas" },
+    ],
+    hours: { dawn: 5, day: 8, dusk: 18, night: 21 },
+    kinds: { holiday: true, market: true, time: true, season: true },
+    overrides: [],
+  };
 
   // ── Calendar ──────────────────────────────────────────────────────────
   // Year, month, day, hour, minute and weekday of a moment in a time zone.
@@ -88,22 +110,19 @@
   const iso = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const md = (m, d) => m * 100 + d;
 
-  function holidayOn(y, m, d) {
+  const mdOf = (s) => +s.slice(0, 2) * 100 + +s.slice(3);
+  // The first holiday that is on and covers this date, or null.
+  function holidayOn(y, m, d, list = DEFAULT.holidays) {
     const k = md(m, d);
-    if (k === 101) return "newyear";
-    if (k === 214) return "valentine";
-    if (k === 317) return "stpat";
-    if (k === 704) return "july4";
-    if (k === 1031) return "halloween";
-    if (m === 11 && d === nthWeekday(y, 11, 4, 4)) return "thanksgiving";
-    if (k === 1224 || k === 1225) return "christmas";
-    return null;
+    return list.find((h) => {
+      if (!h.on) return false;
+      if (h.id === "thanksgiving") return m === 11 && d === nthWeekday(y, 11, 4, 4);
+      const f = mdOf(h.from), t = mdOf(h.to);
+      return f <= t ? k >= f && k <= t : k >= f || k <= t;
+    }) || null;
   }
-  function seasonOn(m, d) {
-    const k = md(m, d);
-    return k >= 320 && k < 621 ? "spring" : k >= 621 && k < 922 ? "summer" : k >= 922 && k < 1221 ? "fall" : "winter";
-  }
-  const timeOfDay = (h) => (h >= 5 && h < 8 ? "dawn" : h >= 18 && h < 21 ? "dusk" : h >= 21 || h < 5 ? "night" : null);
+  const seasonOn = (m, d) => { const k = md(m, d); return (SEASONS.filter(([s]) => s <= k).pop() || SEASONS[3])[1]; };
+  const timeOfDay = (h, o = DEFAULT.hours) => (h >= o.dawn && h < o.day ? "dawn" : h >= o.dusk && h < o.night ? "dusk" : h >= o.night || h < o.dawn ? "night" : null);
 
   // NYSE holidays and early closes (1pm), by the exchange's published rules:
   // a Saturday holiday is taken the Friday before (except New Year's Day),
@@ -142,18 +161,21 @@
   const tz = () => App.cfg?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const localDay = (now) => { const p = partsIn(now, tz()); return iso(p.y, p.m, p.d); };
 
+  // The admin's schedule, or the built-in one; a missing part is the default.
+  const plan = (s) => ({ ...DEFAULT, ...(s || {}), hours: { ...DEFAULT.hours, ...s?.hours }, kinds: { ...DEFAULT.kinds, ...s?.kinds } });
+
   // The one extra for this page and set right now, or null.
-  function pick({ now = new Date(), page, set, override = null }) {
-    const p = partsIn(now, tz());
-    const ovr = override && override.date === iso(p.y, p.m, p.d) ? override.extra : null;
+  function pick({ now = new Date(), page, set, schedule = null }) {
+    const s = plan(schedule), p = partsIn(now, tz());
+    const ovr = s.overrides.find((o) => o.date === iso(p.y, p.m, p.d))?.extra;
     if (ovr === "none") return null;
     const hatOk = !!FIT[`${set}-${page}`];
     if (ovr && (HAT[ovr] ? hatOk : set !== "sunrise")) return ovr;
-    const hol = holidayOn(p.y, p.m, p.d);
-    if (hol && hatOk) return hol;
-    if (page === "markets") return marketSession(now);
+    const hol = s.kinds.holiday && holidayOn(p.y, p.m, p.d, s.holidays);
+    if (hol && hatOk) return hol.hat;
+    if (page === "markets" && s.kinds.market) return marketSession(now);
     if (set === "sunrise") return null;
-    return timeOfDay(p.h) || seasonOn(p.m, p.d);
+    return (s.kinds.time && timeOfDay(p.h, s.hours)) || (s.kinds.season ? seasonOn(p.m, p.d) : null);
   }
 
   let clipN = 0;
@@ -169,31 +191,35 @@
     return `<svg class="pageExtra" viewBox="0 0 120 120" aria-hidden="true"><clipPath id="${id}"><rect width="120" height="120" rx="26"/></clipPath><g clip-path="url(#${id})">${art}</g></svg>`;
   }
 
-  // The next few dated extras (holidays and season starts), for the admin.
-  function upcoming(now = new Date(), count = 6) {
-    const out = [], start = partsIn(now, tz());
+  // The next few dated extras (overrides, holidays, season starts) for the
+  // admin, each with how many days it lasts.
+  function upcoming(now = new Date(), count = 6, schedule = null) {
+    const s = plan(schedule), out = [], start = partsIn(now, tz());
     const t = new Date(Date.UTC(start.y, start.m - 1, start.d));
-    for (let i = 0; i < 400 && out.length < count; i++, t.setUTCDate(t.getUTCDate() + 1)) {
-      const y = t.getUTCFullYear(), m = t.getUTCMonth() + 1, d = t.getUTCDate();
-      const hol = holidayOn(y, m, d), k = md(m, d);
-      const season = { 320: "spring", 621: "summer", 922: "fall", 1221: "winter" }[k];
-      for (const key of [hol, season]) {
-        if (!key || (key === "christmas" && k === 1225)) continue;
-        out.push({ date: iso(y, m, d), key, label: VERSIONS.find((v) => v[0] === key)[1] + (season === key ? " begins" : "") });
-      }
+    let prev = null, run = null;
+    for (let i = 0; i < 400; i++, t.setUTCDate(t.getUTCDate() + 1)) {
+      const y = t.getUTCFullYear(), m = t.getUTCMonth() + 1, d = t.getUTCDate(), day = iso(y, m, d);
+      const ovr = s.overrides.find((o) => o.date === day);
+      const hol = s.kinds.holiday ? holidayOn(y, m, d, s.holidays) : null;
+      const season = s.kinds.season && SEASONS.find(([k]) => k === md(m, d))?.[1];
+      if (ovr) out.push({ date: day, key: ovr.extra, days: 1, label: `Override: ${ovr.extra === "none" ? "no extras" : VERSIONS.find((v) => v[0] === ovr.extra)[1]}` });
+      if (hol && hol === prev) run.days++;
+      else if (hol) out.push(run = { date: day, key: hol.hat, days: 1, label: hol.name });
+      if (season) out.push({ date: day, key: season, label: `${VERSIONS.find((v) => v[0] === season)[1]} begins` });
+      prev = hol;
     }
     return out.slice(0, count);
   }
 
   // ── On the page ───────────────────────────────────────────────────────
-  let override = null;
+  let schedule = null;
   function apply() {
     const pics = document.querySelectorAll(".pageHeadLogo[data-page]");
     if (!pics.length) return;
     const on = App.cfg?.pageExtras !== false;
     const set = document.documentElement.getAttribute("data-logo") || "gnu";
     pics.forEach((el) => {
-      const key = on ? pick({ page: el.dataset.page, set, override }) : null;
+      const key = on ? pick({ page: el.dataset.page, set, schedule }) : null;
       if (el.dataset.extra === (key || "")) return;
       el.dataset.extra = key || "";
       el.querySelector(".pageExtra")?.remove();
@@ -201,15 +227,15 @@
     });
   }
 
-  App.pageExtras = { pick, svg, upcoming, marketSession, nyseDays, holidayOn, localDay, VERSIONS, apply };
+  App.pageExtras = { pick, svg, upcoming, marketSession, nyseDays, holidayOn, localDay, VERSIONS, DEFAULT, apply };
 
   function start() {
     if (!document.querySelector(".pageHeadLogo[data-page]")) return;
     apply();
     if (App.cfg?.pageExtras === false) return;
-    // The admin's override for the day. Cached by the browser for a few
-    // minutes (the Worker says so), so a page view rarely costs a request.
-    fetch(`${App.API_ORIGIN || ""}/v1/extras`).then((r) => r.json()).then((j) => { override = j?.extras || null; apply(); }).catch(() => {});
+    // The admin's schedule. Cached by the browser for a few minutes (the
+    // Worker says so), so a page view rarely costs a request.
+    fetch(`${App.API_ORIGIN || ""}/v1/extras`).then((r) => r.json()).then((j) => { schedule = j?.extras?.holidays ? j.extras : null; apply(); }).catch(() => {});
     (App.everyWhileVisible || ((fn, ms) => setInterval(fn, ms)))(apply, 60000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

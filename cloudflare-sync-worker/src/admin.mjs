@@ -83,7 +83,7 @@ export async function handleAdmin(request, env, respond, fetchImpl = fetch) {
       if (request.headers.get("Origin") !== url.origin) return respond({ ok: false, error: "Wrong origin" }, 403);
       const body = await request.json().catch(() => ({}));
       try {
-        return respond({ ok: true, extras: await writeExtras(env, body.date, body.extra) }, 200);
+        return respond({ ok: true, extras: await writeExtras(env, body.reset ? null : body.schedule) }, 200);
       } catch (e) {
         return respond({ ok: false, error: e.message }, 400);
       }

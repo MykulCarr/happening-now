@@ -5,7 +5,7 @@ asked for everything below. Each round is built, tested and deployed on its
 own. Admin stays behind Cloudflare Access; every write goes through
 `/v1/admin/*` (Access JWT plus same-origin check in `admin.mjs`).
 
-## 1. Page pictures schedule
+## 1. Page pictures schedule (built 2026-12-13)
 - Each holiday: on/off, its dates (from/to, month-day), which hat. Add your
   own holidays with one of the existing hats.
 - Dawn, dusk and night hours; seasons, time of day and the market pill

@@ -133,7 +133,7 @@
   window.addEventListener("popstate", () => show(currentView()));
   $("adDetailBody").addEventListener("click", (e) => {
     if (analytics.onClick(e)) return;
-    if (e.target.closest("[data-px-set], [data-px-save]")) { pictures.onClick(e); return; }
+    if (e.target.closest("[data-px-set], [data-px]")) { pictures.onClick(e); return; }
     if (e.target.closest("[data-breaking]")) { status.onClick(e); return; }
     const chip = e.target.closest("[data-reason]");
     if (!chip) return;

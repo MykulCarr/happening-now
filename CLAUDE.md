@@ -404,12 +404,16 @@ Two traps that both produce confident, wrong answers:
   their icons so the weather card keeps 270px.
 - **Page pictures that change on their own (#vhi6p, 2026-12-13).**
   `assets/page-extras.js` (News, Weather, Markets, /admin) puts one extra
-  over `.pageHeadLogo`: the admin's override for the day (`/v1/extras`,
-  `cloudflare-sync-worker/src/extras.mjs`, set from the admin **Page
-  pictures** tile, `assets/admin-extras.js`) > a holiday hat fitted per set
-  (`FIT`, from `docs/changing-icons-mockup/round2.html`) > the US market
+  over `.pageHeadLogo`: an override for the day > a holiday hat fitted per
+  set (`FIT`, from `docs/changing-icons-mockup/round2.html`) > the US market
   pill on Markets (NYSE hours, holidays and early closes, computed) > dawn /
-  dusk / night (fixed hours) > the season. Alerts hide it (CSS). Sunrise
+  dusk / night > the season. **Admin round 1 (2026-12-13):** the admin
+  **Page pictures** tile (`assets/admin-extras.js`) edits a schedule
+  (holiday dates, hats, on/off, Mike's own holidays, the hours, each kind
+  on/off, any number of dated overrides), stored in KV
+  `page-extras-schedule` (`cloudflare-sync-worker/src/extras.mjs`, which
+  validates every field) and read by every page at `/v1/extras`; with
+  nothing stored, `DEFAULT` in `page-extras.js` is the calendar. Alerts hide it (CSS). Sunrise
   gets only the market pill. `cfg.pageExtras` turns it off. A new logo set
   needs its three `FIT` lines. `npm run test:page-extras` checks the NYSE
   calendar against the published 2026 and 2027 ones.

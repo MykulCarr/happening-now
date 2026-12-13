@@ -208,7 +208,8 @@
   // Since 2026-12-12 (#yygsk, Mike's decision 2b) the welcome shows once on a
   // first visit to any page (no saved settings, never answered, not turned
   // off) and offers the setup tour. Settings is the exception: a reader
-  // arriving there (often with a transfer or sync link) came to set up already.
+  // arriving there (often with a transfer or sync link) came to set up already;
+  // /admin is Mike's page, not a reader's.
   // The card and tour live in assets/setup-tour.js, loaded only when needed,
   // so returning readers never download it. "jas_welcomed_v1" means the
   // welcome was answered; "hn_tour_v1" is its "Don't show this again".
@@ -244,7 +245,7 @@
       window.App.isFirstRun = isFirstRun;
     }
   } catch {}
-  if (!/^\/settings/.test(location.pathname)) openWelcomeIfNeeded();
+  if (!/^\/(settings|admin)/.test(location.pathname)) openWelcomeIfNeeded();
   // Any [data-setup-tour] button (About's "Take the setup tour") runs the
   // tour, even after "Don't show this again".
   document.addEventListener("click", (e) => {

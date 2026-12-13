@@ -86,16 +86,33 @@ check("breaking: turned off clears it", off.body.breaking === null && !store.siz
 check("breaking: a broken KV reads as off, not an error", (await readBreaking({ HN_STATE_DATA: { get: async () => { throw new Error("x"); } } })) === null);
 check("breaking: POST to another admin path is still refused", (await status({ ...post(t, {}), url: "https://happening-now.net/v1/admin/summary" })) === 405);
 
-// The page pictures' "override a day".
+// The page pictures' schedule (admin round 1).
 const xpost = (tok, body, origin = "https://happening-now.net") => ({ ...post(tok, body, origin), url: "https://happening-now.net/v1/admin/extras" });
 const soon = new Date(Date.now() + 2 * 86400e3).toISOString().slice(0, 10);
-check("extras: POST without a token is refused", (await handleAdmin(xpost("", { date: soon, extra: "halloween" }), benv, respond, fetchImpl)).status === 401 && !store.has("page-extras-override"));
-check("extras: POST from another site is refused", (await handleAdmin(xpost(t, { date: soon, extra: "halloween" }, "https://evil.example"), benv, respond, fetchImpl)).status === 403 && !store.has("page-extras-override"));
-const xon = await handleAdmin(xpost(t, { date: soon, extra: "halloween" }), benv, respond, fetchImpl);
-check("extras: a day is set", xon.status === 200 && xon.body.extras?.extra === "halloween" && (await readExtras(benv))?.date === soon);
-check("extras: an unknown extra is refused", (await handleAdmin(xpost(t, { date: soon, extra: "<script>" }), benv, respond, fetchImpl)).status === 400);
-check("extras: a day long over is refused", (await handleAdmin(xpost(t, { date: "2020-01-01", extra: "none" }), benv, respond, fetchImpl)).status === 400);
-check("extras: clearing it removes it", (await handleAdmin(xpost(t, { extra: "" }), benv, respond, fetchImpl)).body.extras === null && !store.has("page-extras-override"));
+const plan = (over = {}) => ({
+  holidays: [{ id: "christmas", name: "Christmas", on: true, from: "12-24", to: "12-25", hat: "christmas" },
+    { id: "thanksgiving", name: "Thanksgiving", on: false, hat: "thanksgiving", from: "nonsense" }],
+  hours: { dawn: 5, day: 8, dusk: 18, night: 21 }, kinds: { holiday: true, market: false }, overrides: [{ date: soon, extra: "halloween" }], ...over,
+});
+const KEY = "page-extras-schedule";
+check("extras: POST without a token is refused", (await handleAdmin(xpost("", { schedule: plan() }), benv, respond, fetchImpl)).status === 401 && !store.has(KEY));
+check("extras: POST from another site is refused", (await handleAdmin(xpost(t, { schedule: plan() }, "https://evil.example"), benv, respond, fetchImpl)).status === 403 && !store.has(KEY));
+const xon = await handleAdmin(xpost(t, { schedule: { ...plan(), extra: "<script>" } }), benv, respond, fetchImpl);
+const got = await readExtras(benv);
+check("extras: a schedule is saved, only known fields kept", xon.status === 200 && got?.overrides?.[0]?.extra === "halloween" && !("extra" in got)
+  && !("from" in got.holidays[1]) && got.kinds.market === false && got.kinds.season === true);
+const refused = async (name, over) => check(`extras: ${name} is refused`, (await handleAdmin(xpost(t, { schedule: plan(over) }), benv, respond, fetchImpl)).status === 400);
+await refused("an unknown hat", { holidays: [{ id: "x", name: "X", on: true, from: "01-01", to: "01-01", hat: "<script>" }] });
+await refused("Feb 30", { holidays: [{ id: "x", name: "X", on: true, from: "02-30", to: "03-01", hat: "july4" }] });
+await refused("a nameless holiday", { holidays: [{ id: "x", name: " ", on: true, from: "01-01", to: "01-01", hat: "july4" }] });
+await refused("hours out of order", { hours: { dawn: 9, day: 8, dusk: 18, night: 21 } });
+await refused("an unknown override", { overrides: [{ date: soon, extra: "<b>" }] });
+await refused("two overrides on one day", { overrides: [{ date: soon, extra: "none" }, { date: soon, extra: "fall" }] });
+const past = await handleAdmin(xpost(t, { schedule: plan({ overrides: [{ date: "2020-01-01", extra: "none" }] }) }), benv, respond, fetchImpl);
+check("extras: an override for a day long over is dropped", past.status === 200 && past.body.extras.overrides.length === 0);
+store.set(KEY, JSON.stringify({ ...plan(), overrides: [{ date: "2020-01-01", extra: "none" }, { date: soon, extra: "fall" }] }));
+check("extras: reading drops overrides whose day is over", (await readExtras(benv)).overrides.map((o) => o.extra).join() === "fall");
+check("extras: reset removes it", (await handleAdmin(xpost(t, { reset: true }), benv, respond, fetchImpl)).body.extras === null && !store.has(KEY));
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);
