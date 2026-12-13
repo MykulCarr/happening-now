@@ -1356,3 +1356,24 @@ html[data-logo]:not([data-logo=""]) .hn-brand .hn-dot { display: block; }
   html[data-logo]:not([data-logo=""]) .hn-time-section { grid-column: 3; justify-content: center; }
   html[data-logo]:not([data-logo=""]) .hn-host-weather { grid-column: 4; }
 }
+
+/* The logo's pop-up (#288qn, assets/logo-pop.js): the gnu grows out of the
+   top bar into a card with a short credo. Computers only (topbar.js). */
+.hnLogoPop {
+  position: fixed; z-index: 1000; width: 320px; box-sizing: border-box; padding: 18px 20px 16px;
+  border-radius: 18px; border: 1px solid var(--border); background: #1a2235; color: var(--text);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .45); font-size: 14px; line-height: 1.45; text-align: center;
+  opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.96); transform-origin: top left;
+  transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+}
+.hnLogoPop.open { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease, transform .18s ease; }
+[data-tone="light"] .hnLogoPop { background: #fff; border-color: rgba(0, 0, 0, .18); box-shadow: 0 16px 48px rgba(0, 0, 0, .2); }
+.hnLogoPop p { margin: 0 0 10px; }
+.hnLogoPopArt { display: block; width: 168px; height: 168px; margin: 0 auto 10px; border-radius: 34px;
+  transform: scale(.3); transform-origin: top left; transition: transform .28s cubic-bezier(.2, .9, .3, 1.2); }
+.hnLogoPop.open .hnLogoPopArt { transform: none; }
+.hnLogoPopName { font-weight: 900; font-size: 22px; letter-spacing: .02em; margin-bottom: 2px !important; }
+.hnLogoPopBy { font-size: 12px; color: var(--muted); font-style: italic; }
+.hnLogoPopMore { display: inline-block; margin-top: 2px; font-weight: 700; color: var(--accent, #4ade80); }
+html[data-render-mode="stable"] .hnLogoPop, html[data-render-mode="stable"] .hnLogoPopArt { transition: none; }
+@media (prefers-reduced-motion: reduce) { .hnLogoPop, .hnLogoPopArt { transition: none; } }

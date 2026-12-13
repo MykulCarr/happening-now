@@ -255,6 +255,42 @@
   });
   // ── End first-run welcome ──────────────────────────────────────────────────
 
+  // The logo's pop-up (#288qn): pointing at the logo for a moment, or
+  // tabbing to it, opens a card with the gnu big and a short credo
+  // (assets/logo-pop.js, fetched the first time only). Computers only.
+  (function logoPop() {
+    const roomy = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 761px)");
+    let script = null, timer = 0;
+    const load = () => (script = script || new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "/assets/logo-pop.js";
+      s.onload = () => resolve(window.App?.logoPop);
+      s.onerror = reject;
+      document.head.appendChild(s);
+    }));
+    const show = (el, wait) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => load().then((p) => p?.open(el)).catch(() => {}), wait);
+    };
+    document.addEventListener("pointerover", (e) => {
+      const el = roomy.matches && e.target.closest?.("#hnBrand");
+      if (el && !el.contains(e.relatedTarget)) show(el, 300);
+    });
+    document.addEventListener("pointerout", (e) => {
+      const el = e.target.closest?.("#hnBrand");
+      if (!el || el.contains(e.relatedTarget)) return;
+      clearTimeout(timer);
+      window.App?.logoPop?.later();
+    });
+    document.addEventListener("focusin", (e) => {
+      const el = roomy.matches && e.target.closest?.("#hnBrand");
+      if (el && e.target.matches(":focus-visible")) show(el, 0);
+    });
+    document.addEventListener("focusout", (e) => {
+      if (e.target.closest?.("#hnBrand") && !e.relatedTarget?.closest?.("#hnLogoPop")) window.App?.logoPop?.later();
+    });
+  })();
+
   // Pinned strips (.pageSticky) sit right under the fixed top bar. Its height
   // changes with width, and it moves down when the location-override banner
   // shows, so track its bottom edge rather than hard-coding a number.
