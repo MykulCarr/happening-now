@@ -3,7 +3,11 @@
 A live, public news/weather/stocks dashboard at **happening-now.net**.
 **Renamed The Gnus on 2026-12-13** (wordmark `THE GNUS!`, the gnu is the main
 logo). Phase 1 (name and logo, same address) is done; phase 2 moves the site
-to **thegnus.net** (registered 2026-12-13): see `docs/rename-plan.md`. Never
+to **thegnus.net** (registered 2026-12-13): see `docs/rename-plan.md`.
+**Phase 2 is built and committed: the next `deploy-prod` moves the live
+site to thegnus.net and turns happening-now.net into redirects** (and
+`deploy-beta` serves beta.thegnus.net, which must be behind Access first).
+Don't deploy production for anything else until the switch is done. Never
 rename the sync salt, localStorage keys or `data-site="happening-now"`. Static
 HTML/CSS/JS deployed to Cloudflare Workers assets, installable as a PWA, plus a
 companion Worker (`cloudflare-sync-worker/`) that fetches and caches RSS feeds
@@ -1156,7 +1160,7 @@ ship. Beta is fully separate: its own Workers (`news-pages-beta`,
 `happening-now-sync-beta`), its own KV namespace and D1 database
 (`hn-reports-beta`), **no cron and no `send_email` binding**, so it can never
 email the digest, and the deploy skips IndexNow and Wayback. The beta site is a
-Workers custom domain; `scripts/beta-router.js` hands `/v1/*` to the beta API
+Workers custom domain; `scripts/site-router.js` hands `/v1/*` to the beta API
 over a service binding, so the beta API has no public address. Pages still
 call the *production* Worker from localhost, so local dev is unchanged.
 GA4 does record your beta visits (hostname `beta.happening-now.net`); filter

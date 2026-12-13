@@ -6,11 +6,13 @@ write freely.
 
 updated: 2026-12-13
 health: ok
-next: Mike checks the rename (THE GNUS!, gnu logo) on beta, then deploy live; phase 2 of docs/rename-plan.md (move to thegnus.net, settings hand-off, redirects, kit, Android app) once Mike adds thegnus.net and beta.thegnus.net to Cloudflare Access; build #vhi6p once Mike answers round 2; Sports (#1g2ft) and category build-out (#rggqu) wait on Mike's answers
-blocked: Mike's beta check of the rename; Cloudflare Access for the new hosts; his answers on docs/changing-icons-mockup/round2.html, docs/sports-page-mockup/ (#1g2ft) and the category order
+next: rename phase 2 switch to thegnus.net (built and tested 2026-12-13; the next deploy-prod IS the switch): wait for Mike's Access step, deploy-beta, check the settings carry on a phone, deploy-prod, then Mike's Search Console change of address; then #vhi6p holiday hats (Mike's answers: 1a, 2 as listed, 3a, 4a, 5a, 6a, 7a); before Apr 9, 2027 move email, widget app, and (other projects, requested) FlightTrack and analytics off happening-now.net
+blocked: Mike adding thegnus.net and beta.thegnus.net to the Cloudflare Access app (no deploy of any kind until then)
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
-2026-12-13 (rename phase 1, on beta): the site is THE GNUS! everywhere it shows its name (pages, manifest, emails), the gnu is the default logo for new visitors (anyone who picked one keeps it), app icons and social card are the gnu, About's What's new says so. Checked at 390px and 1440px. Same address until phase 2.
+2026-12-13 (rename phase 2, built, not deployed): site Worker on thegnus.net through site-router.js; happening-now.net becomes a redirect Worker (301 + #moved, /carry, retired sw.js); look.js carries settings across from the old address only (npm run test:move, 22 checks). happening-now.net auto-renew is off (expires 2027-04-09); FlightTrack and site-analytics asked to move via REQUESTS.md. Sports ideas on hold (Mike).
+
+2026-12-13 (rename phase 1, live): the site is THE GNUS! everywhere it shows its name (pages, manifest, emails), the gnu is the default logo for new visitors (anyone who picked one keeps it), app icons and social card are the gnu, About's What's new says so. Checked at 390px and 1440px. Same address until phase 2.
 
 2026-12-13 (live): production caught up with beta: #4xego, #bklwy, #q07d6, #hgcjt, #meaas (Worker extras confirmed on a fresh quote), #yygsk, #ratxs, plus the About page's Credo. Name picked: The Gnus.
 

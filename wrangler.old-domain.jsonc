@@ -1,0 +1,23 @@
+{
+  // happening-now.net after the move to thegnus.net: 301s every page to the
+  // new address and serves /carry (scripts/old-domain-worker.js). /v1/* is
+  // not here: the API Worker keeps its own, more specific route on this zone.
+  // Deployed by scripts/deploy-prod.ps1 and deploy-beta.ps1 with
+  // `wrangler deploy -c wrangler.old-domain.jsonc [--env beta]`.
+  "name": "happening-now-redirect",
+  "main": "scripts/old-domain-worker.js",
+  "compatibility_date": "2026-04-10",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "happening-now.net/*", "zone_name": "happening-now.net" }
+  ],
+  "env": {
+    "beta": {
+      "name": "happening-now-redirect-beta",
+      "workers_dev": false,
+      "routes": [
+        { "pattern": "beta.happening-now.net", "custom_domain": true }
+      ]
+    }
+  }
+}

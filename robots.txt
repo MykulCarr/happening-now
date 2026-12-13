@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://happening-now.net/sitemap.xml
+Sitemap: https://thegnus.net/sitemap.xml

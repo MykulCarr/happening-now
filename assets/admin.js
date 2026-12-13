@@ -6,7 +6,7 @@
  *
  * Data comes from /v1/admin/summary, which needs a Cloudflare Access login.
  * Same-origin only: on localhost there is no Access session, so this page
- * only works on happening-now.net.
+ * only works on thegnus.net.
  */
 (function () {
   "use strict";
@@ -159,11 +159,11 @@
   // Beta and live each have their own admin page; this button jumps to the
   // other one, keeping the open view (#kit, #status...).
   const onBeta = location.hostname.startsWith("beta.");
-  $("adWhere").textContent = onBeta ? "· Beta" : location.hostname === "happening-now.net" ? "· Live" : "· Local";
+  $("adWhere").textContent = onBeta ? "· Beta" : location.hostname === "thegnus.net" ? "· Live" : "· Local";
   $("adSwitch").textContent = onBeta ? "Open live admin ↗" : "Open beta admin ↗";
   $("adSwitch").addEventListener("click", (e) => {
     e.preventDefault();
-    location.href = (onBeta ? "https://happening-now.net/admin" : "https://beta.happening-now.net/admin") + location.hash;
+    location.href = (onBeta ? "https://thegnus.net/admin" : "https://beta.thegnus.net/admin") + location.hash;
   });
   show(currentView()); // views that need no data (plan, examples) open at once
   loadAll();

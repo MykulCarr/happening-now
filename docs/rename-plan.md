@@ -42,8 +42,55 @@ before it.
   manifest and emails; the gnu as the default logo, app icons and social card;
   a What's-new line on About. Still on happening-now.net. Not yet: the sharing
   kit (prints the address, so it waits for phase 2) and the Android app.
-- **Phase 2:** the address. It starts once Mike adds `thegnus.net` and
-  `beta.thegnus.net` to the Cloudflare Access app.
+- **Phase 1 live 2026-12-13**, plus the credit line ("brought to you by an
+  implausibility of gnus"), Odd News as The Implausibility Factor, and the
+  top bar always showing the gnu (the reader's set draws the page pictures).
+- **Phase 2, built 2026-12-13, not deployed.** How it works (refines section 3):
+  - `wrangler.jsonc`: the site Worker is on **thegnus.net** (custom domain)
+    through `scripts/site-router.js`, which hands `/v1/*` to the API over a
+    service binding, as beta always did. Beta: `beta.thegnus.net`.
+  - `wrangler.old-domain.jsonc` + `scripts/old-domain-worker.js`: takes over
+    `happening-now.net/*` and `beta.happening-now.net`. Every page **301s**
+    to the same path on the new site with `#moved` (search engines get real
+    301s, which Change of Address needs). It serves `/carry`, and a `sw.js`
+    that retires the old service worker. `/v1/*` on the old address stays
+    with the API Worker's own route, so installed widget apps keep working.
+  - `assets/look.js` (now loaded before the analytics tags on every page):
+    with `#moved` and no settings yet, it hops once to the old `/carry`,
+    which sends the reader's settings back after `#moved-carry=`. They are
+    accepted only from the old site (referrer), only into a browser with none,
+    and only the listed keys. `npm run test:move` covers all of it.
+  - The address is swapped everywhere it should be (pages, sitemap, robots,
+    security.txt, CSP, IndexNow, the digest's data URLs, the check scripts).
+    Kept on purpose: `analytics.happening-now.net` (another project),
+    `digest@happening-now.net` (email routing), the feed reader's User-Agent
+    (publishers accept it; change it with a check-feeds run), the dev
+    server's data address, the API's cache key name.
+  - **The next production deploy is the switch.** Nothing else goes live
+    until it is ready.
+- **Switch order:** (1) Mike adds the new hosts to Access. (2) deploy-beta
+  (new beta at beta.thegnus.net, old beta redirects), check the carry on a
+  phone with real saved settings. (3) deploy-prod. (4) Mike: Search Console
+  (add thegnus.net, then Change of Address), Bing Webmaster Tools.
+
+## happening-now.net expires Apr 9, 2027 (auto-renew off, Mike, 2026-12-13)
+
+Mike is the only reader, so the redirect only has to last until then.
+Before that date, everything still on the old domain must move:
+
+- **FlightTrack** (`flights.happening-now.net`): its own project; asked by
+  `REQUESTS.md`.
+- **site-analytics** (`analytics.happening-now.net`): its own project; asked
+  by `REQUESTS.md`. Then update the collector address in every page and CSP.
+- **Digest and reminder email** (`digest@happening-now.net`): Email
+  Routing on thegnus.net (Mike), then `MAIL_FROM` in `mailer.mjs`.
+- **The Android widget app**: `SITE` in `Fetch.kt` to thegnus.net, release,
+  install. Until then it uses `happening-now.net/v1`, which works until the
+  domain lapses.
+- **Cloudflare analytics on /admin**: `CF_ZONE_ID` and `SITE_HOST` to the
+  thegnus.net zone.
+- **The API route** `happening-now.net/v1/*` and the redirect Worker can go
+  once all of the above is done.
 
 ## 2. What moves
 

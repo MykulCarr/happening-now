@@ -53,9 +53,9 @@ import { summarizeReports, summarizePulse, reportsCoveredThrough } from "./repor
 const STATE_KEY = "curate:state";
 // Last day whose reader reports were emailed, so each digest covers only new ones.
 const REPORTS_KEY = "curate:reports-through";
-const STATIONS_URL = "https://happening-now.net/data/local-stations.json";
-const TOPICS_URL = "https://happening-now.net/data/topic-sources.json";
-const NEWS_URL = "https://happening-now.net/data/news-sources.json";
+const STATIONS_URL = "https://thegnus.net/data/local-stations.json";
+const TOPICS_URL = "https://thegnus.net/data/topic-sources.json";
+const NEWS_URL = "https://thegnus.net/data/news-sources.json";
 const BATCH = 40;              // + 2 subrequests for the two catalog files
 const TIMEOUT_MS = 15000;
 // Site-path re-checks after the scan, one cron firing (a day) apart. With the
@@ -112,7 +112,7 @@ async function probe(url) {
 // nostale=1 for the same reason check-feeds.mjs sends it: readers may be
 // covered by the 24h last-good cache, but the thing deciding what is broken
 // must never be handed a cached copy of a feed that died days ago.
-const SITE_PROXY = "https://happening-now.net/v1/rss/raw?url=";
+const SITE_PROXY = "https://thegnus.net/v1/rss/raw?url=";
 
 async function probeViaSite(rss) {
   const controller = new AbortController();

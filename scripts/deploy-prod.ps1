@@ -19,6 +19,9 @@ if ($LASTEXITCODE -ne 0) { throw "Not deploying: update the tools above, re-test
 Push-Location $repoRoot
 try {
   wrangler deploy
+  # happening-now.net: 301s to thegnus.net and the /carry page (after the
+  # site, so the new address answers before the old one points at it).
+  wrangler deploy -c wrangler.old-domain.jsonc
 }
 finally {
   Pop-Location
@@ -33,7 +36,7 @@ finally {
 #    treat any non-2xx from IndexNow as a warning, not a hard failure,
 #    so a transient outage on the IndexNow side never blocks a deploy.
 $indexNowKey = "a696f0db77a904974a99a9fa08cd18bb"
-$indexNowKeyLocation = "https://happening-now.net/$indexNowKey.txt"
+$indexNowKeyLocation = "https://thegnus.net/$indexNowKey.txt"
 
 # Pull the URL list from the just-staged sitemap so it stays in sync
 # with whatever pages we're actually advertising. One source of truth.
@@ -46,7 +49,7 @@ if (Test-Path $sitemapPath) {
 
 if ($urls.Count -gt 0) {
   $payload = @{
-    host        = "happening-now.net"
+    host        = "thegnus.net"
     key         = $indexNowKey
     keyLocation = $indexNowKeyLocation
     urlList     = $urls

@@ -346,7 +346,7 @@
     // The address is in the header for lobby screens: people reading it on a
     // wall need to know where to find it themselves.
     const dateline = (await App.dateline?.text().catch(() => null)) || today; // "Thursday, December 10, 2026 · Jackson, MI edition"
-    root.querySelector(".wTop .wMeta").textContent = `${dateline} · happening-now.net · Updated ${clock()}`;
+    root.querySelector(".wTop .wMeta").textContent = `${dateline} · thegnus.net · Updated ${clock()}`;
     await Promise.all(Object.keys(PARTS).map(fill));
   }
 

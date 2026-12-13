@@ -249,7 +249,7 @@
     if (opts.newsUrl && !opts.compact) btns.push(`<a class="qpBtn" href="${esc(opts.newsUrl)}" target="_blank" rel="noopener noreferrer">Headlines</a>`);
     if (!opts.compact) btns.push(`<a class="qpBtn" href="${esc(yahoo)}" target="_blank" rel="noopener noreferrer">More on Yahoo Finance</a>`);
     return `<div class="qpActions">${btns.join("")}</div>
-      <div class="qpCredit">Prices from Yahoo Finance, through happening-now.net</div>`;
+      <div class="qpCredit">Prices from Yahoo Finance, through thegnus.net</div>`;
   }
 
   // The full pop-up's chart column: range tabs, the move, the chart.

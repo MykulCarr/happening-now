@@ -19,7 +19,7 @@
     },
     "howToAdd": [
       "1. Find a candidate RSS URL for the local outlet (TV station, paper, etc.).",
-      "2. Verify it returns items via the proxy: curl -s 'https://happening-now.net/v1/rss/raw?url=<urlencoded>' | grep -c '<item'  -- if 0, skip.",
+      "2. Verify it returns items via the proxy: curl -s 'https://thegnus.net/v1/rss/raw?url=<urlencoded>' | grep -c '<item'  -- if 0, skip.",
       "3. Add an entry under states.<XX>.<lowercase-city>.entries for hyperlocal, or states.<XX>._state.entries for statewide.",
       "4. When adding a NEW city or state block, include coords: { lat, lon } at the city/state level (decimal degrees, ~4 sig figs). City coords = city centroid; statewide coords = capital or geographic center. Without coords, the city won't appear in nearest-city fallback suggestions.",
       "5. Keep entries sorted alphabetically within each entries array.",

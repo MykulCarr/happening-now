@@ -34,7 +34,7 @@
 import { sendHtmlMail } from "./mailer.mjs";
 
 const STATE_KEY = "reminders:state";
-const SECURITY_TXT_URL = "https://happening-now.net/.well-known/security.txt";
+const SECURITY_TXT_URL = "https://thegnus.net/.well-known/security.txt";
 
 // Start nagging this far out. A deploy re-stamps it a year ahead, so 60 days is
 // many chances to notice without being noise the rest of the year.

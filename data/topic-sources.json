@@ -15,7 +15,7 @@
     },
     "howToAdd": [
       "1. Verify the feed through the proxy first, exactly as for local-stations.json:",
-      "   curl -s 'https://happening-now.net/v1/rss/raw?url=<urlencoded>' | grep -oE '<(item|entry)[ >]' | wc -l",
+      "   curl -s 'https://thegnus.net/v1/rss/raw?url=<urlencoded>' | grep -oE '<(item|entry)[ >]' | wc -l",
       "   Count BOTH item and entry — Atom feeds have no <item> and would look dead.",
       "2. Add under topics.<id>.entries, sorted alphabetically by name.",
       "3. `npm run check-feeds` covers this file too; keep it at zero dead."

@@ -1,6 +1,7 @@
 {
   // Cloudflare Worker: happening-now-sync
-  // Handles all /v1/* API routes for happening-now.net
+  // Handles all /v1/* API routes: thegnus.net through the site Worker's
+  // service binding, happening-now.net/v1/* (old address, widget apps) by route
   "name": "happening-now-sync",
   "main": "src/index.js",
   "compatibility_date": "2026-04-10",
@@ -17,7 +18,7 @@
   // pages served by `python -m http.server 8080` call this production Worker for
   // feed data, so dropping them breaks local development.
   "vars": {
-    "ALLOWED_ORIGINS": "https://happening-now.net,http://localhost:8080,http://127.0.0.1:8080",
+    "ALLOWED_ORIGINS": "https://thegnus.net,https://happening-now.net,http://localhost:8080,http://127.0.0.1:8080",
     // Cloudflare Access app guarding /admin and /v1/admin/* (src/admin.mjs).
     // Empty = every admin request refused. Not secrets: the team domain is
     // public and the AUD tag only names which Access app a token is for.
@@ -74,7 +75,7 @@
   // Beta: `wrangler deploy --env beta` (scripts/deploy-beta.ps1). A separate
   // Worker with its own KV and D1, so testing never touches production
   // reports, the quote cache or the sweep state. No routes: it is reached
-  // only through the beta site Worker's service binding (scripts/beta-router.js),
+  // only through the beta site Worker's service binding (scripts/site-router.js),
   // which sits behind Cloudflare Access. No cron, and no send_email binding
   // (bindings aren't inherited), so beta can never email the digest.
   "env": {
@@ -84,7 +85,7 @@
       "workers_dev": false,
       "triggers": { "crons": [] },
       "vars": {
-        "ALLOWED_ORIGINS": "https://beta.happening-now.net",
+        "ALLOWED_ORIGINS": "https://beta.thegnus.net,https://beta.happening-now.net",
         "ACCESS_TEAM_DOMAIN": "happening-now.cloudflareaccess.com",
         "ACCESS_AUD": "94469c23a6af7fc93dde10c85c677740c6c327909b35c337be2163053005a556",
         "CF_ACCOUNT_ID": "3949da63d9ab140c1997f85b14086013",

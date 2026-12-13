@@ -15,7 +15,7 @@
 #                     static _headers file; it would need the Worker to
 #                     rewrite every HTML response.
 #
-# https://happening-now.net is listed in connect-src even though it IS 'self'
+# https://thegnus.net is listed in connect-src even though it IS 'self'
 # in production. That is for previews: a staged build served from 127.0.0.1
 # still calls the production Worker for /v1 data (see API_ORIGIN in
 # assets/common.js), which is cross-origin there and same-origin here. Without
@@ -37,7 +37,7 @@
   Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://analytics.happening-now.net https://static.cloudflareinsights.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://happening-now.net https://analytics.happening-now.net https://cloudflareinsights.com https://static.cloudflareinsights.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gov https://api.zippopotam.us https://api.bigdatacloud.net https://nominatim.openstreetmap.org; frame-src 'self' https://embed.windy.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' https://duckduckgo.com; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://analytics.happening-now.net https://static.cloudflareinsights.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://thegnus.net https://happening-now.net https://analytics.happening-now.net https://cloudflareinsights.com https://static.cloudflareinsights.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gov https://api.zippopotam.us https://api.bigdatacloud.net https://nominatim.openstreetmap.org; frame-src 'self' https://embed.windy.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' https://duckduckgo.com; upgrade-insecure-requests
 
 /*.html
   Cache-Control: public, max-age=0, must-revalidate

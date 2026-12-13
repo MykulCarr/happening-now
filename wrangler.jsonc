@@ -7,6 +7,7 @@
   },
   "assets": {
     "directory": ".deploy-public",
+    "binding": "ASSETS",
     // Any address with no file gets 404.html, with a real 404 status.
     "not_found_handling": "404-page"
     // html_handling stays at the default ("auto-trailing-slash") so requests
@@ -18,24 +19,27 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  // thegnus.net since the move (docs/rename-plan.md); happening-now.net is
+  // the redirect Worker now (wrangler.old-domain.jsonc). /v1/* goes to the
+  // API Worker through scripts/site-router.js, as on beta.
+  "main": "scripts/site-router.js",
   "routes": [
-    {
-      "pattern": "happening-now.net/*",
-      "zone_name": "happening-now.net"
-    }
+    { "pattern": "thegnus.net", "custom_domain": true }
+  ],
+  "services": [
+    { "binding": "API", "service": "happening-now-sync" }
   ],
 
   // Beta: scripts/deploy-beta.ps1. Same staged files, on its own Worker at
-  // beta.happening-now.net (a Workers custom domain, so Cloudflare makes the
-  // DNS record). Behind Cloudflare Access. /v1/* goes to the beta API Worker
-  // via scripts/beta-router.js and the API service binding.
+  // beta.thegnus.net. Behind Cloudflare Access. /v1/* goes to the beta API
+  // Worker the same way.
   "env": {
     "beta": {
       "name": "news-pages-beta",
-      "main": "scripts/beta-router.js",
+      "main": "scripts/site-router.js",
       "assets": { "directory": ".deploy-public", "binding": "ASSETS", "not_found_handling": "404-page" },
       "routes": [
-        { "pattern": "beta.happening-now.net", "custom_domain": true }
+        { "pattern": "beta.thegnus.net", "custom_domain": true }
       ],
       "workers_dev": false,
       "services": [

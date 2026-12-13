@@ -2,7 +2,7 @@
 // Read-only: plain GETs, the same sweep docs/ops-monitoring-checklist.md
 // describes (core, legal, robots/sitemap, Worker API). The Projects Dashboard
 // runs this from MAINTENANCE.md's `run:`.
-const SITE = "https://happening-now.net";
+const SITE = "https://thegnus.net";
 const PATHS = [
   "/", "/weather", "/markets", "/settings", "/sources", "/about", "/android",
   "/feedback", "/widget?w=all", "/privacy", "/terms",

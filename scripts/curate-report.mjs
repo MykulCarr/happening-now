@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import { checkFeedText } from "../cloudflare-sync-worker/src/feed-health.mjs";
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PROXY = "https://happening-now.net/v1/rss/raw?url=";
+const PROXY = "https://thegnus.net/v1/rss/raw?url=";
 const CONCURRENCY = 6;
 const TIMEOUT_MS = 20000;
 

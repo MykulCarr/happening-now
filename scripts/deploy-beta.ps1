@@ -1,4 +1,4 @@
-# Put the current working tree on beta.happening-now.net. Production is not
+# Put the current working tree on beta.thegnus.net. Production is not
 # touched: different Workers, different KV and D1, no cron, no email.
 #
 #   pwsh -File scripts/deploy-beta.ps1
@@ -26,9 +26,13 @@ if ($LASTEXITCODE -ne 0) { Write-Warning "Deploy tools are behind; production wi
 Push-Location (Join-Path $repoRoot "cloudflare-sync-worker")
 try { wrangler deploy --env beta } finally { Pop-Location }
 
-# 3. The beta site.
+# 3. The beta site (beta.thegnus.net), then the old beta address, which
+#    301s to it and serves /carry (wrangler.old-domain.jsonc).
 Push-Location $repoRoot
-try { wrangler deploy --env beta } finally { Pop-Location }
+try {
+  wrangler deploy --env beta
+  wrangler deploy -c wrangler.old-domain.jsonc --env beta
+} finally { Pop-Location }
 
 Write-Host ""
-Write-Host "Beta is live at https://beta.happening-now.net (Cloudflare Access login)."
+Write-Host "Beta is live at https://beta.thegnus.net (Cloudflare Access login)."
