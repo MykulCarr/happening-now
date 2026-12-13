@@ -10,6 +10,13 @@ Readers who type the name without the hyphen land there.
 
 ## 1. Pick the name and address (Mike)
 
+**Picked 2026-12-13: The Gnus** (Mike: "still a personal site and if anyone
+cool enough to find it I hope enjoys it"; marketing reach is not a goal).
+Address checked by RDAP that day: `thegnus.net` and `thegnus.news` are free;
+`thegnus.com` is a parked page registered 2026-04-27. Worth knowing, not a
+blocker: Gnus is also the name of the long-running Emacs newsreader.
+
+
 Check before choosing:
 
 - **The .com and .net are free**, and nothing close is already a news site.
