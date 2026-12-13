@@ -359,8 +359,17 @@ Two traps that both produce confident, wrong answers:
   `assets/dateline.js` fills `.pageDateline` (two spans: long form for
   wide screens, sized by `cqi` in `styles.css`; short form in its own row
   under 981px) on News, Weather and Markets, and gives the Today view
-  `App.dateline.text()` for its header line. Saved location only, never a
-  lookup; "National edition" without one.
+  `App.dateline.text()` for its header line. Saved location, never a GPS
+  lookup; without one it names the town the top bar's weather shows
+  (`weatherDefault`), and "National edition" only if that fails. Its date
+  uses `cfg.timezone`, the same zone as the top bar's clock (#bklwy).
+- **The top bar's clock (#bklwy, 2026-12-12, Mike chose (c)).** Time with
+  seconds plus a short date, nothing else, in `cfg.timezone`. Phone: a
+  line under the name; 761-980px: centered above the weather; from 981px
+  one rule: in the row, centered in the gap between the links and the
+  weather, never hidden. Below 1200px the seconds hide (`.time-sec`, a
+  span `infobar.js` makes); below 1080px Settings and Location show only
+  their icons so the weather card keeps 270px.
 - **Alert page icons (2026-12-10).** `assets/page-alerts.js` (loaded on
   News, Weather, Markets) sets `data-alert` on `<html>` (`news`,
   `weather`, `down`, `up`) from data the page already fetched: a local NWS

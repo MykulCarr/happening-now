@@ -446,22 +446,40 @@ header#topbar {
   margin-left: auto;
 }
 
-/* Laptop widths: centred over the whole bar, the clock landed on top of the
-   page links below about 1400px (seen 2026-12-09 at 1024-1366). There it
-   sits in line between the links and the weather instead, and below 1120px,
-   where the row has no room for it, it steps aside. */
-@media (min-width: 981px) and (max-width: 1439px) {
+/* Desktop (#bklwy, 2026-12-12, Mike chose (c)): one rule at every width
+   from 981px up. The clock sits in the row, centered in the gap between
+   the page links and the weather, and is never hidden. Centered over the
+   whole bar it landed on the links below ~1400px, and stepping aside made
+   it jump between widths. Where the gap is narrow the seconds go
+   (infobar.js wraps them in .time-sec) to make room. */
+@media (min-width: 981px) {
   .hn-time-section {
     position: static;
     transform: none;
-    margin-left: auto;
+    flex: 1 0 auto;
+    justify-content: center;
+    padding: 0 12px;
+    white-space: nowrap;
   }
 }
 
-@media (min-width: 981px) and (max-width: 1119px) {
-  .hn-time-section {
+@media (min-width: 981px) and (max-width: 1199px) {
+  .hn-time-display .time-sec {
     display: none;
   }
+}
+
+/* Narrowest desktop: the clock and a weather card wide enough not to
+   overlap itself (270px) only fit if Settings and Location show just
+   their icons. Both keep their aria-labels. */
+@media (min-width: 981px) {
+  .hn-host-weather { min-width: 270px; }
+}
+
+@media (min-width: 981px) and (max-width: 1079px) {
+  .hn-nav-section .hn-settings-word { display: none; }
+  .hn-nav-section .hn-nav-link.hn-location-nav-btn { font-size: 0; gap: 0; }
+  .hn-nav-section .hn-location-nav-btn .hn-nav-action-icon { font-size: 12px; line-height: 1; }
 }
 
 .hn-search {

@@ -325,7 +325,14 @@
     const timeStr = formatTime(now, selectedTimezone);
     const dateStr = formatDate(now, selectedTimezone);
 
-    timeVal.textContent = timeStr;
+    // The seconds get their own span so narrow desktop widths can hide
+    // them (topbar.css, .time-sec) instead of hiding the whole clock.
+    const m = timeStr.match(/^(.*\d)(:\d\d)(\D*)$/);
+    if(m){
+      timeVal.replaceChildren(m[1], Object.assign(document.createElement("span"), { className: "time-sec", textContent: m[2] }), m[3]);
+    }else{
+      timeVal.textContent = timeStr;
+    }
     dateVal.textContent = dateStr;
   }
 
