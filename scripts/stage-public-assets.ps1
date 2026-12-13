@@ -138,6 +138,10 @@ $phImages = @(Get-ChildItem -File (Join-Path $kitSrc "product-hunt") -Filter *.p
 $sets += [ordered]@{ id = "plain"; logo = $null; docs = @(Get-KitDocs $kitSrc (Join-Path $kitSrc "Templates") "" "Templates/" $null); images = $phImages }
 [System.IO.File]::WriteAllText((Join-Path $kitDst "files.json"), (ConvertTo-Json -Depth 6 -Compress ([ordered]@{ sets = $sets })))
 
+# /admin/build.json for the admin's Upkeep tile: this build, MAINTENANCE.md,
+# the deploy tools, and what still points at happening-now.net.
+node (Join-Path $PSScriptRoot "admin-build-info.mjs") $target
+
 # Production cuts <!-- beta-only --> blocks from every page; beta keeps them.
 if (-not $IncludeUnreleased) {
   Get-ChildItem -Path $target -Filter *.html | ForEach-Object {

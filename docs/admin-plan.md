@@ -27,7 +27,7 @@ own. Admin stays behind Cloudflare Access; every write goes through
   (the same `fetchFeedUpstream` + `feed-health.mjs` verdict as the sweep).
 - Market board: snapshot count against expected, the missing symbols.
 
-## 4. Maintenance and renewals
+## 4. Maintenance and renewals (built 2026-12-13)
 - MAINTENANCE.md checks staged into `/admin/` at deploy (private): what is
   due, overdue, last done. "Run now" only for `probe:` checks (a URL the
   Worker can fetch); `run:` checks need Mike's PC and stay with the

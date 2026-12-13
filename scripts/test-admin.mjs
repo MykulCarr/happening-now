@@ -169,5 +169,27 @@ check("sweep: records a verdict for every feed it checks", Object.keys(checks).l
 check("sweep: records the newest story, so stale shows", checks["https://old.example/feed"][3] < Date.now() - 14 * 86400e3);
 globalThis.fetch = realFetch;
 
+// Upkeep (admin round 4): renewals from RDAP and security.txt, and "Run now".
+const upFetch = async (u, o) => {
+  u = String(u);
+  if (u.includes("/cdn-cgi/access/certs")) return fetchImpl(u, o);
+  if (u.startsWith("https://rdap.verisign.com/net/v1/domain/thegnus.net")) return new Response(JSON.stringify({ events: [{ eventAction: "expiration", eventDate: "2027-12-13T19:16:40Z" }] }));
+  if (u.startsWith("https://rdap.verisign.com/")) return new Response("{}", { status: 404 });
+  if (u.endsWith("/.well-known/security.txt")) return new Response("Contact: x\nExpires: 2027-12-01T00:00:00Z\n");
+  if (u === "https://thegnus.net/v1/health") return new Response("{}", { status: 200 });
+  if (u === "https://thegnus.net/broken") return new Response("", { status: 500 });
+  throw new Error("unexpected fetch " + u);
+};
+const ren = await handleAdmin(fget("/v1/admin/renewals"), benv, respond, upFetch);
+check("upkeep: domain expiry from RDAP, and a failure is said, not hidden", ren.body.renewals.domains[0].expires === "2027-12-13T19:16:40Z" && /RDAP 404/.test(ren.body.renewals.domains[1].error));
+check("upkeep: security.txt Expires", ren.body.renewals.security.expires === "2027-12-01T00:00:00Z");
+const ppost = (body, origin = "https://happening-now.net") => ({ ...post(t, body, origin), url: "https://happening-now.net/v1/admin/probe" });
+check("upkeep: run now passes a 2xx", (await handleAdmin(ppost({ url: "https://thegnus.net/v1/health" }), benv, respond, upFetch)).body.probe.ok === true);
+check("upkeep: run now fails a 5xx", (await handleAdmin(ppost({ url: "https://thegnus.net/broken" }), benv, respond, upFetch)).body.probe.ok === false);
+check("upkeep: run now only fetches our own addresses", (await handleAdmin(ppost({ url: "https://evil.example/" }), benv, respond, upFetch)).status === 400
+  && (await handleAdmin(ppost({ url: "https://thegnus.net.evil.example/" }), benv, respond, upFetch)).status === 400
+  && (await handleAdmin(ppost({ url: "http://thegnus.net/" }), benv, respond, upFetch)).status === 400);
+check("upkeep: run now refuses another site", (await handleAdmin(ppost({ url: "https://thegnus.net/v1/health" }, "https://evil.example"), benv, respond, upFetch)).status === 403);
+
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

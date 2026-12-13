@@ -1157,6 +1157,15 @@ with no working feed, and the market board's missing symbols (`boardHealth`
 in `markets.js`). "Re-check now" is `POST /v1/admin/feeds/check`: catalog
 feeds only, through `probeViaSite`, the sweep's own final judge.
 
+**Upkeep tile (admin round 4, 2026-12-13, `assets/admin-upkeep.js`):**
+domain expiry from Verisign's public RDAP and security.txt's Expires, read
+live (`cloudflare-sync-worker/src/upkeep.mjs`, `/v1/admin/renewals`); the
+rest is `/admin/build.json`, written by `scripts/admin-build-info.mjs`
+during staging: MAINTENANCE.md parsed, `npm outdated` for the deploy tools,
+and what still points at happening-now.net (a search of the repo; its
+`LEAVING` list). "Run now" (`POST /v1/admin/probe`) fetches only https
+thegnus.net / happening-now.net addresses.
+
 Everything shown is escaped through `esc()`; `/v1/admin/*` checks the
 Access JWT in `admin.mjs` before any route, so a new admin route goes
 after that check.

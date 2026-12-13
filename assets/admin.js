@@ -12,7 +12,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => window.App.escapeHtml(String(s ?? ""));
-  const VIEWS = { status: "Status · right now", examples: "What readers see when something goes wrong", feeds: "Feeds and the market board", pictures: "Page pictures · what shows when", plan: "Marketing plan", kit: "Sharing kit", reports: "Reader reports · last 30 days", pulse: "Is it useful? · last 30 days", cloudflare: "Cloudflare analytics", sweep: "Feed sweep" };
+  const VIEWS = { status: "Status · right now", examples: "What readers see when something goes wrong", feeds: "Feeds and the market board", upkeep: "Upkeep · renewals, checks, the move", pictures: "Page pictures · what shows when", plan: "Marketing plan", kit: "Sharing kit", reports: "Reader reports · last 30 days", pulse: "Is it useful? · last 30 days", cloudflare: "Cloudflare analytics", sweep: "Feed sweep" };
   let data = null;
   let names = null;          // rss URL -> source name, from the three catalogs
   let reasonFilter = "all";
@@ -113,10 +113,17 @@
     $("tFeeds").textContent = n;
     $("tFeedsSub").textContent = n ? "need a look" : "all working";
   }
-  const RENDER = { feeds: feeds.view, status: status.viewStatus, examples: status.viewExamples, pictures: pictures.view, plan: viewPlan, kit: kit.view, reports: viewReports, pulse: viewPulse, cloudflare: analytics.viewCloudflare, sweep: viewSweep };
+  const upkeep = window.HNAdminUpkeep.create({ esc, rerender: (v) => { show(v); fillUpkeep(); }, currentView: () => currentView() });
+  function fillUpkeep() {
+    const n = upkeep.overdue();
+    if (n == null) return;
+    $("tUpkeep").textContent = n;
+    $("tUpkeepSub").textContent = `${n ? "overdue" : "nothing overdue"} · ${upkeep.left()} left to move`;
+  }
+  const RENDER = { upkeep: upkeep.view, feeds: feeds.view, status: status.viewStatus, examples: status.viewExamples, pictures: pictures.view, plan: viewPlan, kit: kit.view, reports: viewReports, pulse: viewPulse, cloudflare: analytics.viewCloudflare, sweep: viewSweep };
 
   function show(view) {
-    const open = RENDER[view] && (data || ["status", "examples", "feeds", "pictures", "plan", "kit"].includes(view)) ? view : "";
+    const open = RENDER[view] && (data || ["status", "examples", "feeds", "upkeep", "pictures", "plan", "kit"].includes(view)) ? view : "";
     document.querySelectorAll(".adTile[data-view]").forEach((t) => {
       const on = t.dataset.view === open;
       t.classList.toggle("active", on);
@@ -142,6 +149,7 @@
     if (analytics.onClick(e)) return;
     if (e.target.closest("[data-px-set], [data-px]")) { pictures.onClick(e); return; }
     if (e.target.closest("[data-feeds]")) { feeds.onClick(e); return; }
+    if (e.target.closest("[data-upkeep]")) { upkeep.onClick(e); return; }
     if (e.target.closest("[data-breaking], [data-notice]")) { status.onClick(e); return; }
     const chip = e.target.closest("[data-reason]");
     if (!chip) return;
@@ -164,7 +172,7 @@
       $("adSignedIn").textContent = e.message;
     }
   }
-  const loadAll = () => { load(); status.load().then(() => status.fillTiles($)); pictures.load(); feeds.load().then(fillFeeds); };
+  const loadAll = () => { load(); status.load().then(() => status.fillTiles($)); pictures.load(); feeds.load().then(fillFeeds); upkeep.load().then(fillUpkeep); };
   $("adRefresh").addEventListener("click", loadAll);
   // Beta and live each have their own admin page; this button jumps to the
   // other one, keeping the open view (#kit, #status...).
