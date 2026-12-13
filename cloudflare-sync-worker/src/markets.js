@@ -381,3 +381,18 @@ export async function getMarketSnapshot(env, ctx) {
 
   return await buildSnapshot(env);
 }
+
+// For the admin's Feeds view (admin round 3): the stored board against the
+// catalog. A symbol Yahoo stops quoting just drops out of the snapshot, so
+// naming the missing ones is how a dead symbol gets noticed (the lev sat
+// there unnoticed for ten months).
+export async function boardHealth(env) {
+  const snap = await env.HN_STATE_DATA.get(SNAPSHOT_KEY, "json").catch(() => null);
+  if (!snap) return { error: "no snapshot stored yet" };
+  const have = new Set(snap.items.map((i) => i.symbol));
+  const all = [...INSTRUMENTS.map((i) => [i.yahoo, i.name]), ...CURRENCIES.map(([code, label]) => [`USD${code}=X`, `USD/${code} (${label})`])];
+  return {
+    fetchedAt: snap.fetchedAt, count: snap.count, expected: all.length,
+    missing: all.filter(([symbol]) => !have.has(symbol)).map(([symbol, name]) => ({ symbol, name })),
+  };
+}

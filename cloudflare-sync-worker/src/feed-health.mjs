@@ -70,6 +70,20 @@ export function feedProblem(text) {
   return "";
 }
 
+// A feed can parse perfectly and still be dead: CNN's rss.cnn.com kept
+// serving a valid feed whose newest story was from 2023. So also report how
+// old the newest dated item is. Undated feeds return null and aren't judged.
+export const STALE_DAYS = 14;
+export function newestItemMs(text) {
+  const now = Date.now();
+  let newest = null;
+  for (const m of text.matchAll(/<(pubDate|published|updated|dc:date)>([^<]+)<\/\1>/g)) {
+    const t = Date.parse(m[2].trim());
+    if (Number.isFinite(t) && t <= now + 3600e3 && (newest === null || t > newest)) newest = t;
+  }
+  return newest;
+}
+
 // Convenience wrapper: the shape both callers actually want.
 export function checkFeedText(text) {
   const problem = feedProblem(text);

@@ -1147,6 +1147,15 @@ Tiles in two groups, the site first (Mike asked, 2026-12-09):
   public. Keep anything private out of `assets/`.
 - **Readers and traffic:** reports, useful, Cloudflare, feed sweep.
 
+**Feeds tile (admin round 3, 2026-12-13, `assets/admin-feeds.js`):** every
+catalog feed with its last verdict, kept in KV `curate:checks` by the daily
+sweep (`recordChecks` in `curate.js`: `[day, problem, "direct"|"site",
+newest story ms]`), stale by `STALE_DAYS` (now exported from
+`feed-health.mjs` with `newestItemMs`, which `check-feeds.mjs` imports), places
+with no working feed, and the market board's missing symbols (`boardHealth`
+in `markets.js`). "Re-check now" is `POST /v1/admin/feeds/check`: catalog
+feeds only, through `probeViaSite`, the sweep's own final judge.
+
 Everything shown is escaped through `esc()`; `/v1/admin/*` checks the
 Access JWT in `admin.mjs` before any route, so a new admin route goes
 after that check.

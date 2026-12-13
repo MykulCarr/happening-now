@@ -13,6 +13,9 @@
 import { readBreaking, writeBreaking } from "./breaking.mjs";
 import { readExtras, writeExtras } from "./extras.mjs";
 import { readNotice, writeNotice } from "./notice.mjs";
+import { loadCatalog, readChecks, recordChecks, probeViaSite } from "./curate.js";
+import { boardHealth } from "./markets.js";
+import { STALE_DAYS } from "./feed-health.mjs";
 import { summarizeReports, summarizePulse, daysFromNow } from "./reports.mjs";
 import { cloudflareAnalytics, workersToday } from "./cf-analytics.mjs";
 
@@ -63,9 +66,9 @@ export async function verifyAccessJwt(request, env, fetchImpl = fetch) {
 
 export async function handleAdmin(request, env, respond, fetchImpl = fetch) {
   const url = new URL(request.url);
-  // The breaking-news switch, the page pictures' schedule and the notice are
-  // the only admin writes; everything else reads.
-  const write = request.method === "POST" && ["/v1/admin/breaking", "/v1/admin/extras", "/v1/admin/notice"].includes(url.pathname);
+  // The breaking-news switch, the page pictures' schedule, the notice and a
+  // feed re-check are the only admin writes; everything else reads.
+  const write = request.method === "POST" && ["/v1/admin/breaking", "/v1/admin/extras", "/v1/admin/notice", "/v1/admin/feeds/check"].includes(url.pathname);
   if (request.method !== "GET" && !write) return respond({ ok: false, error: "GET only" }, 405);
   const who = await verifyAccessJwt(request, env, fetchImpl);
   if (!who) return respond({ ok: false, error: "Not signed in" }, 401);
@@ -102,6 +105,27 @@ export async function handleAdmin(request, env, respond, fetchImpl = fetch) {
       }
     }
     return respond({ ok: true, notice: await readNotice(env) }, 200);
+  }
+  // Feeds and the market board (admin round 3): every catalog feed with its
+  // last verdict from the daily sweep (curate.js), and the board's missing
+  // symbols. Asked only when that view opens.
+  if (url.pathname === "/v1/admin/feeds") {
+    const [catalog, checks, board] = await Promise.all([loadCatalog().catch((e) => ({ error: e.message })), readChecks(env), boardHealth(env).catch((e) => ({ error: e.message }))]);
+    if (catalog.error) return respond({ ok: false, error: catalog.error }, 502);
+    return respond({ ok: true, staleDays: STALE_DAYS, board, feeds: catalog.feeds.map((f) => ({ ...f, check: checks[f.rss] || null })) }, 200);
+  }
+  // Re-check one feed now, the way the sweep confirms a finding: through the
+  // site's own proxy, never a stale copy. Only feeds the catalog lists, so
+  // this can't be used to fetch anything else.
+  if (url.pathname === "/v1/admin/feeds/check") {
+    if (request.headers.get("Origin") !== url.origin) return respond({ ok: false, error: "Wrong origin" }, 403);
+    const body = await request.json().catch(() => ({}));
+    const catalog = await loadCatalog().catch((e) => ({ error: e.message }));
+    if (catalog.error) return respond({ ok: false, error: catalog.error }, 502);
+    if (!catalog.feeds.some((f) => f.rss === body.rss)) return respond({ ok: false, error: "Not in the catalog" }, 400);
+    const { problem, newest } = await probeViaSite(body.rss);
+    await recordChecks(env, [{ rss: body.rss, problem, newest, via: "site" }]);
+    return respond({ ok: true, check: [new Date().toISOString().slice(0, 10), problem, "site", newest] }, 200);
   }
   // Its own route: Cloudflare's API is slower and rate-limited, so it is only
   // asked when that view is opened, not on every /admin load.

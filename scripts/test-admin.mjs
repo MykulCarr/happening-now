@@ -132,5 +132,42 @@ check("notice: an ended notice reads as none", (await readNotice(benv)) === null
 check("notice: an empty message takes it down", (await handleAdmin(npost(t, { message: "" }), benv, respond, fetchImpl)).body.notice === null && !store.has("notice"));
 check("notice: a broken KV reads as none", (await readNotice({ HN_STATE_DATA: { get: async () => { throw new Error("x"); } } })) === null);
 
+// Feeds and the market board (admin round 3). The catalogs, the publishers
+// and the site's proxy are stand-ins answering from memory.
+const FEED_OK = `<rss><channel><item><title>a</title><pubDate>${new Date().toUTCString()}</pubDate></item></channel></rss>`;
+const FEED_OLD = `<rss><channel><item><title>a</title><pubDate>Mon, 01 Jan 2024 00:00:00 GMT</pubDate></item></channel></rss>`;
+const catalog = {
+  "local-stations.json": { states: { MI: { Jackson: { entries: [{ name: "Good", rss: "https://good.example/feed" }, { name: "Dead", rss: "https://dead.example/feed" }] } } } },
+  "topic-sources.json": { topics: { science: { entries: [{ name: "Old", rss: "https://old.example/feed" }] } } },
+  "news-sources.json": { sources: [] },
+};
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (u) => {
+  u = String(u);
+  const file = Object.keys(catalog).find((k) => u.endsWith(`/data/${k}`));
+  if (file) return new Response(JSON.stringify(catalog[file]));
+  const target = u.includes("/v1/rss/raw?url=") ? decodeURIComponent(u.split("url=")[1].split("&nostale")[0]) : u;
+  if (target.startsWith("https://dead.example")) return new Response("gone", { status: 404 });
+  return new Response(target.startsWith("https://old.example") ? FEED_OLD : FEED_OK);
+};
+const fget = (path) => ({ method: "GET", url: `https://happening-now.net${path}`, headers: { get: (h) => (h === "Cf-Access-Jwt-Assertion" ? t : null) } });
+const fpost = (body, origin = "https://happening-now.net") => ({ ...post(t, body, origin), url: "https://happening-now.net/v1/admin/feeds/check" });
+store.set("public:markets-snapshot:v2", JSON.stringify({ fetchedAt: "2026-12-13T12:00:00Z", count: 1, items: [{ symbol: "^DJI" }] }));
+const fl = await handleAdmin(fget("/v1/admin/feeds"), benv, respond, fetchImpl);
+check("feeds: lists every catalog feed, unchecked at first", fl.status === 200 && fl.body.feeds.length === 3 && fl.body.feeds.every((f) => f.check === null));
+check("feeds: the board names what's missing", fl.body.board.count === 1 && fl.body.board.missing.length === fl.body.board.expected - 1 && !fl.body.board.missing.some((m) => m.symbol === "^DJI"));
+check("feeds: re-check refuses another site", (await handleAdmin(fpost({ rss: "https://good.example/feed" }, "https://evil.example"), benv, respond, fetchImpl)).status === 403);
+check("feeds: re-check refuses a feed not in the catalog", (await handleAdmin(fpost({ rss: "https://anything.example/" }), benv, respond, fetchImpl)).status === 400);
+const rc = await handleAdmin(fpost({ rss: "https://dead.example/feed" }), benv, respond, fetchImpl);
+check("feeds: re-check reports a dead feed and remembers it", rc.body.check[1] && rc.body.check[2] === "site"
+  && (await handleAdmin(fget("/v1/admin/feeds"), benv, respond, fetchImpl)).body.feeds.find((f) => f.name === "Dead").check[1] === rc.body.check[1]);
+const { runCurationSweep } = await import("../cloudflare-sync-worker/src/curate.js");
+store.delete("curate:state");
+await runCurationSweep({ ...benv, ADMIN_EMAIL: "x@example.com" });
+const checks = JSON.parse(store.get("curate:checks"));
+check("sweep: records a verdict for every feed it checks", Object.keys(checks).length === 3 && checks["https://good.example/feed"][1] === "" && checks["https://dead.example/feed"][1] === "HTTP 404");
+check("sweep: records the newest story, so stale shows", checks["https://old.example/feed"][3] < Date.now() - 14 * 86400e3);
+globalThis.fetch = realFetch;
+
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

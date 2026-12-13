@@ -40,7 +40,7 @@
 // taking /v1/rss, /v1/stocks and /v1/favicon down with it. This is a weekly
 // nice-to-have; it must not be able to break the endpoints the site depends on.
 
-import { feedProblem } from "./feed-health.mjs";
+import { feedProblem, newestItemMs } from "./feed-health.mjs";
 // Same headers /v1/rss/raw sends, so this sweep tests the path that feeds the
 // site rather than a client nobody uses.
 import { RSS_FETCH_HEADERS } from "./upstream-headers.mjs";
@@ -51,6 +51,9 @@ import { sendHtmlMail } from "./mailer.mjs";
 import { summarizeReports, summarizePulse, reportsCoveredThrough } from "./reports.mjs";
 
 const STATE_KEY = "curate:state";
+// The last verdict for every feed, for the admin's Feeds view (admin round 3):
+// { [rss]: [day, problem ("" = fine), "direct" | "site", newest story ms or null] }.
+const CHECKS_KEY = "curate:checks";
 // Last day whose reader reports were emailed, so each digest covers only new ones.
 const REPORTS_KEY = "curate:reports-through";
 const STATIONS_URL = "https://thegnus.net/data/local-stations.json";
@@ -85,10 +88,11 @@ async function probe(url) {
       cf: { cacheTtl: 0 },
       headers: RSS_FETCH_HEADERS,
     });
-    if (!res.ok) return `HTTP ${res.status}`;
-    return feedProblem(await res.text());
+    if (!res.ok) return { problem: `HTTP ${res.status}`, newest: null };
+    const text = await res.text();
+    return { problem: feedProblem(text), newest: newestItemMs(text) };
   } catch (err) {
-    return err?.name === "AbortError" ? "timeout" : "unreachable";
+    return { problem: err?.name === "AbortError" ? "timeout" : "unreachable", newest: null };
   } finally {
     clearTimeout(timer);
   }
@@ -114,7 +118,7 @@ async function probe(url) {
 // must never be handed a cached copy of a feed that died days ago.
 const SITE_PROXY = "https://thegnus.net/v1/rss/raw?url=";
 
-async function probeViaSite(rss) {
+export async function probeViaSite(rss) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -127,13 +131,14 @@ async function probeViaSite(rss) {
       // e.g. "Target feed error: 403". Prefer that over a blanket "HTTP 502".
       try {
         const body = await res.json();
-        if (body && typeof body.error === "string") return body.error;
+        if (body && typeof body.error === "string") return { problem: body.error, newest: null };
       } catch { /* not JSON; fall through */ }
-      return `HTTP ${res.status}`;
+      return { problem: `HTTP ${res.status}`, newest: null };
     }
-    return feedProblem(await res.text());
+    const text = await res.text();
+    return { problem: feedProblem(text), newest: newestItemMs(text) };
   } catch (err) {
-    return err?.name === "AbortError" ? "timeout" : "unreachable";
+    return { problem: err?.name === "AbortError" ? "timeout" : "unreachable", newest: null };
   } finally {
     clearTimeout(timer);
   }
@@ -148,11 +153,40 @@ function dedupeByRss(rows) {
   return [...seen.values()];
 }
 
+// Saves each feed's latest verdict for the admin's Feeds view, dropping feeds
+// the catalog no longer lists when it is known. Best-effort: the sweep and
+// its email must never fail because of it.
+export async function recordChecks(env, rows, listed = null) {
+  try {
+    const map = (await env.HN_STATE_DATA.get(CHECKS_KEY, { type: "json" })) || {};
+    const day = new Date().toISOString().slice(0, 10);
+    for (const r of rows) map[r.rss] = [day, r.problem || "", r.via, r.newest ?? null];
+    if (listed) for (const k of Object.keys(map)) if (!listed.has(k)) delete map[k];
+    await env.HN_STATE_DATA.put(CHECKS_KEY, JSON.stringify(map));
+  } catch { /* the verdicts are a convenience */ }
+}
+export const readChecks = (env) => env.HN_STATE_DATA.get(CHECKS_KEY, { type: "json" }).then((m) => m || {}).catch(() => ({}));
+
+// Every feed in the three catalogs, fresh from the site; or { error }.
+export async function loadCatalog() {
+  const [stationsRes, topicsRes, newsRes] = await Promise.all([
+    fetch(STATIONS_URL, { cf: { cacheTtl: 0 } }),
+    fetch(TOPICS_URL, { cf: { cacheTtl: 0 } }),
+    fetch(NEWS_URL, { cf: { cacheTtl: 0 } }),
+  ]);
+  if (!stationsRes.ok) return { error: `stations fetch ${stationsRes.status}` };
+  if (!topicsRes.ok) return { error: `topics fetch ${topicsRes.status}` };
+  // The news catalog is optional: a Worker deployed before the site would
+  // otherwise abort every sweep on its 404.
+  const news = newsRes.ok ? (await newsRes.json()).sources : [];
+  return { feeds: flatten((await stationsRes.json()).states, (await topicsRes.json()).topics, news) };
+}
+
 // Both catalogs flattened into one list. Topic feeds rot exactly like the
 // geographic ones and were previously swept by nothing at all — the Climate,
 // Tech, Screen, Business and Food tabs each lost a source with no alert.
 // `state: "topic"` matches how scripts/check-feeds.mjs labels them.
-function flatten(states, topics, news) {
+export function flatten(states, topics, news) {
   const out = [];
   for (const [state, block] of Object.entries(states || {})) {
     for (const [place, node] of Object.entries(block)) {
@@ -263,14 +297,16 @@ async function runVerifyPhase(env, state) {
   const start = Math.min(state.cursor, state.findings.length);
   const slice = state.findings.slice(start, start + BATCH);
 
-  const stillDead = [];
+  const stillDead = [], results = [];
   for (const f of slice) {
     // Deliberately probeViaSite, not probe: confirmation has to come from the
     // path the site actually uses, or a publisher WAF that dislikes Worker IPs
     // gets reported as a dead feed. See probeViaSite.
-    const problem = await probeViaSite(f.rss);
+    const { problem, newest } = await probeViaSite(f.rss);
+    results.push({ rss: f.rss, problem, newest, via: "site" });
     if (problem) stillDead.push({ ...f, problem });
   }
+  await recordChecks(env, results);
 
   const confirmed = dedupeByRss([...(state.confirmed || []), ...stillDead]);
   const next = start + slice.length;
@@ -305,17 +341,9 @@ export async function runCurationSweep(env) {
 
   if (state.phase === "verify") return runVerifyPhase(env, state);
 
-  const [stationsRes, topicsRes, newsRes] = await Promise.all([
-    fetch(STATIONS_URL, { cf: { cacheTtl: 0 } }),
-    fetch(TOPICS_URL, { cf: { cacheTtl: 0 } }),
-    fetch(NEWS_URL, { cf: { cacheTtl: 0 } }),
-  ]);
-  if (!stationsRes.ok) return { error: `stations fetch ${stationsRes.status}` };
-  if (!topicsRes.ok) return { error: `topics fetch ${topicsRes.status}` };
-  // The news catalog is optional: a Worker deployed before the site would
-  // otherwise abort every sweep on its 404.
-  const news = newsRes.ok ? (await newsRes.json()).sources : [];
-  const feeds = flatten((await stationsRes.json()).states, (await topicsRes.json()).topics, news);
+  const catalog = await loadCatalog();
+  if (catalog.error) return { error: catalog.error };
+  const feeds = catalog.feeds;
 
   // The list changes between runs; if it shrank past the cursor, start over.
   // Restarting has to drop the findings too. Keeping them meant a wrapped scan
@@ -326,9 +354,10 @@ export async function runCurationSweep(env) {
   const carried = wrapped ? [] : state.findings;
   const slice = feeds.slice(start, start + BATCH);
 
-  const dead = [];
+  const dead = [], results = [];
   for (const f of slice) {
-    const problem = await probe(f.rss);
+    const { problem, newest } = await probe(f.rss);
+    results.push({ rss: f.rss, problem, newest, via: "direct" });
     if (problem) dead.push({ ...f, problem });
   }
 
@@ -343,6 +372,7 @@ export async function runCurationSweep(env) {
   // replaced in a209b0a while the sweep was mid-flight. Pruning here is free:
   // this phase has the fresh catalog in hand anyway.
   const listed = new Set(feeds.map(f => f.rss));
+  await recordChecks(env, results, listed);
   const findings = dedupeByRss([...carried, ...dead]).filter(f => listed.has(f.rss));
   // Resets with the findings on a wrap, or the digest's "N feeds checked"
   // keeps climbing past the size of the catalog.

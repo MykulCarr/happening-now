@@ -30,7 +30,7 @@ import { fileURLToPath } from "node:url";
 // the two got different answers from the same feeds on the same day. Both sides
 // now send RSS_FETCH_HEADERS over the proxy path. Keep it that way — the fetch
 // matters as much as the verdict.
-import { checkFeedText } from "../cloudflare-sync-worker/src/feed-health.mjs";
+import { checkFeedText, newestItemMs, STALE_DAYS } from "../cloudflare-sync-worker/src/feed-health.mjs";
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 // HN_PROXY points the sweep at another copy of the Worker, e.g. a local
@@ -73,19 +73,8 @@ async function check(entry) {
   }
 }
 
-// A feed can parse perfectly and still be dead: CNN's rss.cnn.com kept
-// serving a valid feed whose newest story was from 2023. So also report how
-// old the newest dated item is. Undated feeds return null and aren't judged.
-const STALE_DAYS = 14;
-function newestItemMs(text) {
-  const now = Date.now();
-  let newest = null;
-  for (const m of text.matchAll(/<(pubDate|published|updated|dc:date)>([^<]+)<\/\1>/g)) {
-    const t = Date.parse(m[2].trim());
-    if (Number.isFinite(t) && t <= now + 3600e3 && (newest === null || t > newest)) newest = t;
-  }
-  return newest;
-}
+// STALE_DAYS and newestItemMs live in feed-health.mjs, shared with the
+// sweep and the admin's Feeds view.
 
 async function pool(items, worker, limit) {
   const out = [];

@@ -21,7 +21,7 @@ own. Admin stays behind Cloudflare Access; every write goes through
   `status.json` stays: it still loads on a day the free Worker limit is
   used up, when `/v1` cannot answer.
 
-## 3. Feeds and health
+## 3. Feeds and health (built 2026-12-13)
 - Feed tile: the sweep's findings, each feed's last check, dead and stale
   feeds, places with no working local feed, and "re-check now" for one feed
   (the same `fetchFeedUpstream` + `feed-health.mjs` verdict as the sweep).
