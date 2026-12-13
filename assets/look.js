@@ -9,9 +9,11 @@
 // 301s here with "#moved". With no settings here yet, hop once to its
 // /carry page, the only place that can read what was saved there; it comes
 // straight back with them after "#moved-carry=" (or "#moved-none"). They
-// are taken only from the old site itself (the referrer) and only into a
-// browser that has none yet, so a crafted link can't plant settings (a
-// sync code above all). Runs before the analytics tags, which come after
+// are taken only from the old site itself (the referrer) and only in the
+// tab that started the hop (sessionStorage), so a crafted link can't plant
+// settings (a sync code above all). The tab's mark, not "no settings yet",
+// is the test on the way back: scripts on the page that started the hop may
+// save defaults in the moment before it leaves. Runs before the analytics tags, which come after
 // this file on every page, so the packed settings never reach them.
 (function () {
   var h = location.hash;
@@ -20,13 +22,14 @@
   var OLD = { "thegnus.net": "https://happening-now.net", "beta.thegnus.net": "https://beta.happening-now.net" }[location.hostname];
   if (!OLD) return;
   try {
-    if (localStorage.getItem("jas_cfg_v3")) return;
     if (h === "#moved") {
-      if (sessionStorage.getItem("hn_moved_v1")) return;
+      if (localStorage.getItem("jas_cfg_v3") || sessionStorage.getItem("hn_moved_v1")) return;
       sessionStorage.setItem("hn_moved_v1", "1");
       location.replace(OLD + "/carry?to=" + encodeURIComponent(location.pathname + location.search));
       return;
     }
+    if (sessionStorage.getItem("hn_moved_v1") !== "1") return;
+    sessionStorage.setItem("hn_moved_v1", "2");
     if (h === "#moved-none" || document.referrer.indexOf(OLD + "/") !== 0) return;
     // Same list as scripts/old-domain-worker.js.
     var KEYS = ["jas_cfg_v3", "jas_welcomed_v1", "hn_tour_v1", "hn_cloudsync_v1", "hn_backup_v1",

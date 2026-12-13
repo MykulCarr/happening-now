@@ -64,18 +64,22 @@ ok("#moved with no settings hops once to the old /carry", a.went === "https://ha
 ok("...and only once per visit", arrive("#moved", { session: { hn_moved_v1: "1" } }).went === null);
 ok("#moved with settings already here stays put", arrive("#moved", { store: { jas_cfg_v3: "{}" } }).went === null);
 const payload = back.slice(back.indexOf("#"));
-a = arrive(payload);
+const hopped = () => ({ hn_moved_v1: "1" });
+a = arrive(payload, { session: hopped() });
 ok("the carried settings are saved, accents and all", JSON.parse(a.store.jas_cfg_v3 || "{}").note === "Café ✓" && a.store.hn_cloudsync_v1 === "code-123");
 ok("the address is cleaned before anything else reads it", a.replaced === "/weather");
-ok("settings from anywhere but the old site are refused", Object.keys(arrive(payload, { referrer: "https://evil.example/" }).store).length === 0);
-ok("settings never overwrite ones already here", JSON.parse(arrive(payload, { store: { jas_cfg_v3: '{"logo":"gnu"}' } }).store.jas_cfg_v3).logo === "gnu");
+ok("settings from anywhere but the old site are refused", Object.keys(arrive(payload, { referrer: "https://evil.example/", session: hopped() }).store).length === 0);
+ok("a crafted link in a tab that never hopped is refused", JSON.parse(arrive(payload, { store: { jas_cfg_v3: '{"logo":"gnu"}' } }).store.jas_cfg_v3).logo === "gnu"
+  && Object.keys(arrive(payload).store).length === 0);
+ok("defaults saved in the blink before the hop are replaced", JSON.parse(arrive(payload, { store: { jas_cfg_v3: '{"logo":"gnu"}' }, session: hopped() }).store.jas_cfg_v3).logo === "wolf");
+ok("a carry is taken once, not replayed", (() => { const ss = hopped(); arrive(payload, { session: ss }); return Object.keys(arrive(payload, { session: ss }).store).length === 0; })());
 ok("only listed keys are taken", (() => {
   const evil = "#moved-carry=" + Buffer.from(JSON.stringify({ jas_cfg_v3: "{}", not_ours: "x" })).toString("base64url");
-  const s = arrive(evil).store; return s.jas_cfg_v3 === "{}" && !("not_ours" in s);
+  const s = arrive(evil, { session: hopped() }).store; return s.jas_cfg_v3 === "{}" && !("not_ours" in s);
 })());
-ok("beta takes them only from old beta", Object.keys(arrive(payload, { host: "beta.thegnus.net" }).store).length === 0
-  && arrive(payload, { host: "beta.thegnus.net", referrer: "https://beta.happening-now.net/" }).store.hn_cloudsync_v1 === "code-123");
-ok("a broken payload starts fresh instead of throwing", Object.keys(arrive("#moved-carry=%%%").store).length === 0);
+ok("beta takes them only from old beta", Object.keys(arrive(payload, { host: "beta.thegnus.net", session: hopped() }).store).length === 0
+  && arrive(payload, { host: "beta.thegnus.net", referrer: "https://beta.happening-now.net/", session: hopped() }).store.hn_cloudsync_v1 === "code-123");
+ok("a broken payload starts fresh instead of throwing", Object.keys(arrive("#moved-carry=%%%", { session: hopped() }).store).length === 0);
 ok("the two key lists match", (() => {
   const w = fs.readFileSync(new URL("./old-domain-worker.js", import.meta.url), "utf8").match(/CARRY_KEYS = (\[[\s\S]*?\]);/)[1];
   const l = look.match(/var KEYS = (\[[\s\S]*?\]);/)[1];
