@@ -330,8 +330,9 @@ Two traps that both produce confident, wrong answers:
   card (`og-image.svg`) and the default `cfg.logo`. Settings > General also
   offers `classic` (the old concentric-square mark, now
   `assets/logos/classic.svg`, still hidden on phones) and the five other
-  ideas in `assets/logos/<id>.svg`; **The top bar always shows the gnu** (`.hn-dot`
-  = `icons/icon.svg`, Mike, 2026-12-13), as do the Today view and admin
+  ideas in `assets/logos/<id>.svg`; **The top bar shows the gnu** (`.hn-dot`
+  = `icons/icon.svg`, Mike, 2026-12-13) except on phones (≤760px), where it
+  shows the reader's set (no page pictures there; end of `topbar.css`), as do the Today view and admin
   headers (`.hn-logo.siteLogo`); the reader's set draws only the page
   pictures and the Settings preview. "Show it big" under the picker
   (`assets/settings-logo-show.js`, standalone) shows each logo full size

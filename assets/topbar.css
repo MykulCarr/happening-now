@@ -1308,7 +1308,8 @@ header#topbar>.infoBar .infoBarRight {
 }
 
 /* The top bar always shows the site's own logo, the gnu (icons/icon.svg),
-   whatever set the reader picks (Mike, 2026-12-13). The reader's set
+   on tablets and desktops, whatever set the reader picks (Mike,
+   2026-12-13). The reader's set
    (cfg.logo -> data-logo) only draws the page pictures (logo.css). The
    [data-logo]:not([data-logo=""]) below keeps these rules as specific as
    the old per-logo ones they replaced, so the phone rules above still lose. */
@@ -1317,6 +1318,17 @@ header#topbar>.infoBar .infoBarRight {
 html[data-logo]:not([data-logo=""]) .hn-dot { width: 40px; height: 40px; box-shadow: none; }
 @media (min-width: 761px) { html[data-logo]:not([data-logo=""]) .hn-dot { width: 44px; height: 44px; } }
 html[data-logo]:not([data-logo=""]) .hn-brand .hn-dot { display: block; }
+/* Phones are the exception (Mike, 2026-12-13): they never show the page
+   pictures, so the top bar there shows the reader's own set instead. */
+@media (max-width: 760px) {
+  html[data-logo="bluebird"] .hn-dot { background-image: url("logos/bluebird.svg"); }
+  html[data-logo="cardinal"] .hn-dot { background-image: url("logos/cardinal.svg"); }
+  html[data-logo="vixen"] .hn-dot { background-image: url("logos/vixen.svg"); }
+  html[data-logo="wolf"] .hn-dot { background-image: url("logos/wolf.svg"); }
+  html[data-logo="on-air"] .hn-dot { background-image: url("logos/on-air.svg"); }
+  html[data-logo="sunrise"] .hn-dot { background-image: url("logos/sunrise.svg"); }
+  html[data-logo="classic"] .hn-dot { background-image: url("logos/classic.svg"); }
+}
 
 /* Hold the clock's and weather's room before infobar.js fills them, so the
    bar is its finished shape from the first paint and nothing re-centers or
