@@ -1,5 +1,5 @@
-/* /admin: three summary tiles that fit one screen; tapping a tile opens its
- * detail view below. Rows in a detail view are one line each and expand on
+/* /admin: a side menu of summary tiles; tapping one opens its view beside it
+ * (on a phone the menu and the view are separate screens). Rows in a detail view are one line each and expand on
  * tap. The open view lives in the URL hash (#status, #plan, #kit, #reports, #pulse, #cloudflare, #sweep, #examples) so
  * refresh and Back keep your place. Read-only. Status and Examples are
  * in admin-status.js.
@@ -122,8 +122,14 @@
   }
   const RENDER = { upkeep: upkeep.view, feeds: feeds.view, status: status.viewStatus, examples: status.viewExamples, pictures: pictures.view, plan: viewPlan, kit: kit.view, reports: viewReports, pulse: viewPulse, cloudflare: analytics.viewCloudflare, sweep: viewSweep };
 
+  // Side menu (2026-12-13): on a computer a section is always open (Status
+  // when the address names none); on a phone the menu is its own screen.
+  const wide = matchMedia("(min-width: 761px)");
+  wide.addEventListener("change", () => show(currentView()));
   function show(view) {
+    if (!view && wide.matches) view = "status";
     const open = RENDER[view] && (data || ["status", "examples", "feeds", "upkeep", "pictures", "plan", "kit"].includes(view)) ? view : "";
+    document.querySelector(".adPage").classList.toggle("adViewing", !!open);
     document.querySelectorAll(".adTile[data-view]").forEach((t) => {
       const on = t.dataset.view === open;
       t.classList.toggle("active", on);
@@ -131,17 +137,17 @@
     });
     $("adDetail").hidden = !open;
     if (!open) return;
-    // Open under the group its tile is in, so the detail sits by what was tapped.
-    document.querySelector(`.adTile[data-view="${open}"]`)?.closest(".adTiles")?.after($("adDetail"));
     $("adDetailTitle").textContent = VIEWS[open];
     $("adDetailBody").innerHTML = RENDER[open]();
   }
   const currentView = () => location.hash.slice(1);
 
   document.querySelectorAll(".adTile[data-view]").forEach((t) => t.addEventListener("click", () => {
-    const next = currentView() === t.dataset.view ? "" : t.dataset.view;
-    history.pushState(null, "", next ? `#${next}` : location.pathname);
+    const next = t.dataset.view;
+    if (currentView() !== next) history.pushState(null, "", `#${next}`);
     show(next);
+    // On a phone the section replaces the menu, so start at its top.
+    if (!wide.matches) scrollTo(0, 0);
   }));
   $("adClose").addEventListener("click", () => { history.pushState(null, "", location.pathname); show(""); });
   window.addEventListener("popstate", () => show(currentView()));

@@ -30,87 +30,93 @@
       <button type="button" class="btn adIconBtn" id="adRefresh" aria-label="Refresh" title="Refresh">↻</button>
     </div>
 
-    <!-- Summary tiles: everything at a glance; tap one to open its detail view.
-         The site's own state first, then what readers did, then tool links. -->
-    <h2 class="adGroupHead">The site</h2>
-    <div class="adTiles" role="tablist" aria-label="The site">
-      <button type="button" class="adTile" role="tab" data-view="status" aria-selected="false" aria-controls="adDetail">
-        <span class="adTileNum" id="tStatus">–</span>
-        <span class="adTileLabel">Status</span>
-        <span class="adTileSub" id="tStatusSub">&nbsp;</span>
-      </button>
-      <button type="button" class="adTile" role="tab" data-view="examples" aria-selected="false" aria-controls="adDetail">
-        <span class="adTileNum">6</span>
-        <span class="adTileLabel">Examples</span>
-        <span class="adTileSub">notices, 404 page, logos</span>
-      </button>
-      <button type="button" class="adTile" role="tab" data-view="feeds" aria-selected="false" aria-controls="adDetail">
-        <span class="adTileNum" id="tFeeds">–</span>
-        <span class="adTileLabel">Feeds</span>
-        <span class="adTileSub" id="tFeedsSub">health, re-check, market board</span>
-      </button>
-      <button type="button" class="adTile" role="tab" data-view="upkeep" aria-selected="false" aria-controls="adDetail">
-        <span class="adTileNum" id="tUpkeep">–</span>
-        <span class="adTileLabel">Upkeep</span>
-        <span class="adTileSub" id="tUpkeepSub">renewals, checks, the move</span>
-      </button>
-      <button type="button" class="adTile" role="tab" data-view="pictures" aria-selected="false" aria-controls="adDetail">
-        <span class="adTileNum">18</span>
-        <span class="adTileLabel">Page pictures</span>
-        <span class="adTileSub">holidays, hours, overrides</span>
-      </button>
-      <button type="button" class="adTile" role="tab" data-view="plan" aria-selected="false" aria-controls="adDetail">
-        <span class="adTileNum">4</span>
-        <span class="adTileLabel">Marketing plan</span>
-        <span class="adTileSub">steps, load, house rules</span>
-      </button>
-      <button type="button" class="adTile" role="tab" data-view="kit" aria-selected="false" aria-controls="adDetail">
-        <span class="adTileNum">7</span>
-        <span class="adTileLabel">Sharing kit</span>
-        <span class="adTileSub">flyers, QR cards, letters</span>
-      </button>
-    </div>
-    <h2 class="adGroupHead">Readers and traffic</h2>
-    <div class="adTiles" role="tablist" aria-label="Readers and traffic">
-      <button type="button" class="adTile" role="tab" data-view="reports" aria-selected="false" aria-controls="adDetail">
-        <span class="adTileNum" id="tReports">–</span>
-        <span class="adTileLabel">Reports</span>
-        <span class="adTileSub" id="tReportsSub">&nbsp;</span>
-      </button>
-      <button type="button" class="adTile" role="tab" data-view="pulse" aria-selected="false" aria-controls="adDetail">
-        <span class="adTileNum" id="tPulse">–</span>
-        <span class="adTileLabel">Useful</span>
-        <span class="adTileSub" id="tPulseSub">&nbsp;</span>
-      </button>
-      <button type="button" class="adTile" role="tab" data-view="cloudflare" aria-selected="false" aria-controls="adDetail">
-        <span class="adTileNum" id="tCf">–</span>
-        <span class="adTileLabel">Cloudflare · 7 days</span>
-        <span class="adTileSub" id="tCfSub">&nbsp;</span>
-      </button>
-      <button type="button" class="adTile" role="tab" data-view="sweep" aria-selected="false" aria-controls="adDetail">
-        <span class="adTileNum" id="tSweep">–</span>
-        <span class="adTileLabel">Feed sweep</span>
-        <span class="adTileSub" id="tSweepSub">&nbsp;</span>
-      </button>
-    </div>
+    <div class="adLayout">
+      <aside class="adSide">
+        <!-- The menu (2026-12-13, Mike asked for a side menu like Settings'):
+             each item a summary tile; tap one to open it on the right. On a
+             phone the menu is its own screen and an item opens full width.
+             The site's own state first, then what readers did, then tool links. -->
+        <h2 class="adGroupHead">The site</h2>
+        <div class="adTiles" role="tablist" aria-label="The site">
+          <button type="button" class="adTile" role="tab" data-view="status" aria-selected="false" aria-controls="adDetail">
+            <span class="adTileNum" id="tStatus">–</span>
+            <span class="adTileLabel">Status</span>
+            <span class="adTileSub" id="tStatusSub">&nbsp;</span>
+          </button>
+          <button type="button" class="adTile" role="tab" data-view="examples" aria-selected="false" aria-controls="adDetail">
+            <span class="adTileNum">6</span>
+            <span class="adTileLabel">Examples</span>
+            <span class="adTileSub">notices, 404 page, logos</span>
+          </button>
+          <button type="button" class="adTile" role="tab" data-view="feeds" aria-selected="false" aria-controls="adDetail">
+            <span class="adTileNum" id="tFeeds">–</span>
+            <span class="adTileLabel">Feeds</span>
+            <span class="adTileSub" id="tFeedsSub">health, re-check, market board</span>
+          </button>
+          <button type="button" class="adTile" role="tab" data-view="upkeep" aria-selected="false" aria-controls="adDetail">
+            <span class="adTileNum" id="tUpkeep">–</span>
+            <span class="adTileLabel">Upkeep</span>
+            <span class="adTileSub" id="tUpkeepSub">renewals, checks, the move</span>
+          </button>
+          <button type="button" class="adTile" role="tab" data-view="pictures" aria-selected="false" aria-controls="adDetail">
+            <span class="adTileNum">18</span>
+            <span class="adTileLabel">Page pictures</span>
+            <span class="adTileSub">holidays, hours, overrides</span>
+          </button>
+          <button type="button" class="adTile" role="tab" data-view="plan" aria-selected="false" aria-controls="adDetail">
+            <span class="adTileNum">4</span>
+            <span class="adTileLabel">Marketing plan</span>
+            <span class="adTileSub">steps, load, house rules</span>
+          </button>
+          <button type="button" class="adTile" role="tab" data-view="kit" aria-selected="false" aria-controls="adDetail">
+            <span class="adTileNum">7</span>
+            <span class="adTileLabel">Sharing kit</span>
+            <span class="adTileSub">flyers, QR cards, letters</span>
+          </button>
+        </div>
+        <h2 class="adGroupHead">Readers and traffic</h2>
+        <div class="adTiles" role="tablist" aria-label="Readers and traffic">
+          <button type="button" class="adTile" role="tab" data-view="reports" aria-selected="false" aria-controls="adDetail">
+            <span class="adTileNum" id="tReports">–</span>
+            <span class="adTileLabel">Reports</span>
+            <span class="adTileSub" id="tReportsSub">&nbsp;</span>
+          </button>
+          <button type="button" class="adTile" role="tab" data-view="pulse" aria-selected="false" aria-controls="adDetail">
+            <span class="adTileNum" id="tPulse">–</span>
+            <span class="adTileLabel">Useful</span>
+            <span class="adTileSub" id="tPulseSub">&nbsp;</span>
+          </button>
+          <button type="button" class="adTile" role="tab" data-view="cloudflare" aria-selected="false" aria-controls="adDetail">
+            <span class="adTileNum" id="tCf">–</span>
+            <span class="adTileLabel">Cloudflare · 7 days</span>
+            <span class="adTileSub" id="tCfSub">&nbsp;</span>
+          </button>
+          <button type="button" class="adTile" role="tab" data-view="sweep" aria-selected="false" aria-controls="adDetail">
+            <span class="adTileNum" id="tSweep">–</span>
+            <span class="adTileLabel">Feed sweep</span>
+            <span class="adTileSub" id="tSweepSub">&nbsp;</span>
+          </button>
+        </div>
 
-    <section class="card adDetail" id="adDetail" role="tabpanel" hidden>
-      <div class="adDetailHead">
-        <h2 id="adDetailTitle"></h2>
-        <button type="button" class="btn adIconBtn" id="adClose" aria-label="Close">✕</button>
-      </div>
-      <div id="adDetailBody"></div>
-    </section>
+        <nav class="adLinks" aria-label="Admin links">
+          <a href="https://dash.cloudflare.com/3949da63d9ab140c1997f85b14086013/workers/services/view/happening-now-sync/production" target="_blank" rel="noopener">Worker</a>
+          <a href="https://dash.cloudflare.com/3949da63d9ab140c1997f85b14086013/workers/d1/databases/7b2d7670-f0db-40a3-8fa3-ca102585b6dc" target="_blank" rel="noopener">Database</a>
+          <a href="https://dash.cloudflare.com/3949da63d9ab140c1997f85b14086013/one/access-controls/apps" target="_blank" rel="noopener">Access</a>
+          <a href="https://analytics.happening-now.net/admin" target="_blank" rel="noopener">Usage</a>
+          <a href="https://analytics.google.com/" target="_blank" rel="noopener">Analytics</a>
+          <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a>
+          <a href="/feedback">Feedback page</a>
+        </nav>
+      </aside>
+      <section class="card adDetail" id="adDetail" role="tabpanel" hidden>
+        <div class="adDetailHead">
+          <h2 id="adDetailTitle"></h2>
+          <button type="button" class="btn adBack" id="adClose" aria-label="Back to the menu">← Menu</button>
+        </div>
+        <div id="adDetailBody"></div>
+      </section>
 
-    <nav class="adLinks" aria-label="Admin links">
-      <a href="https://dash.cloudflare.com/3949da63d9ab140c1997f85b14086013/workers/services/view/happening-now-sync/production" target="_blank" rel="noopener">Worker</a>
-      <a href="https://dash.cloudflare.com/3949da63d9ab140c1997f85b14086013/workers/d1/databases/7b2d7670-f0db-40a3-8fa3-ca102585b6dc" target="_blank" rel="noopener">Database</a>
-      <a href="https://dash.cloudflare.com/3949da63d9ab140c1997f85b14086013/one/access-controls/apps" target="_blank" rel="noopener">Access</a>
-      <a href="https://analytics.happening-now.net/admin" target="_blank" rel="noopener">Usage</a>
-      <a href="https://analytics.google.com/" target="_blank" rel="noopener">Analytics</a>
-      <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a>
-      <a href="/feedback">Feedback page</a>
-    </nav>
+    </div>
   </main>
   <!-- Marketing plan (moved from the design canvas, 2026-12-09). It lives here,
        not in a script under /assets/, because only /admin is behind Access. -->

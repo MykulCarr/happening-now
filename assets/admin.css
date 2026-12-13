@@ -1,4 +1,4 @@
-/* /admin page (assets/admin.js). Tiles up top, one detail view below. */
+/* /admin page (assets/admin.js). A side menu of tiles, the open view beside it. */
 .adPage { display: grid; gap: 14px; max-width: 1200px; margin: 0 auto; }
 
 .adHead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 8px; }
@@ -151,3 +151,28 @@ select.adInput { color-scheme: dark; }
 select.adInput option { background: #1a2235; color: #fff; }
 [data-tone="light"] select.adInput { color-scheme: light; }
 [data-tone="light"] select.adInput option { background: #fff; color: #111827; }
+
+/* Side menu (2026-12-13, Mike: like Settings', on phones too). On a computer
+   the menu is a column on the left that stays in view, and the open section
+   fills the right. On a phone the menu is its own screen; an open section
+   takes the whole width with "← Menu" back. Tiles become one-line rows. */
+.adSide .adTiles { grid-template-columns: 1fr; gap: 6px; }
+.adSide .adTile { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label num" "sub num"; align-items: center; min-height: 0; padding: 10px 12px; column-gap: 10px; }
+.adSide .adTileNum { grid-area: num; font-size: 20px; }
+.adSide .adTileLabel { grid-area: label; font-size: 14px; }
+.adSide .adTileSub { grid-area: sub; }
+.adSide .adGroupHead { margin: 14px 0 6px; }
+.adSide .adGroupHead:first-child { margin-top: 0; }
+.adSide .adLinks { margin-top: 14px; }
+.adSide .adLinks a { min-height: 36px; font-size: 13px; padding: 0 12px; }
+.adBack { min-height: 44px; padding: 0 14px; }
+.adLayout { display: grid; gap: 14px; align-items: start; }
+@media (min-width: 761px) {
+  .adLayout { grid-template-columns: 270px minmax(0, 1fr); }
+  .adSide { position: sticky; top: calc(var(--stickyTop, 90px) + 8px); max-height: calc(100vh - var(--stickyTop, 90px) - 16px); overflow-y: auto; padding-right: 4px; }
+  .adBack { display: none; }
+}
+@media (max-width: 760px) {
+  .adPage.adViewing .adSide { display: none; }
+  .adDetailHead { flex-direction: row-reverse; justify-content: flex-end; }
+}

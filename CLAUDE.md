@@ -1134,6 +1134,11 @@ the whole Worker down if the binding were ever misconfigured.
 
 ## The admin page (`/admin`, behind Access)
 
+**A side menu since 2026-12-13** (Mike: like Settings', phones too): the
+tiles are rows in `.adSide`, a column that stays in view on a computer, with
+the open section beside it (Status when the address names none). On a phone
+the menu is its own screen and a section opens full width with "← Menu".
+
 Tiles in two groups, the site first (Mike asked, 2026-12-09):
 
 - **The site:** *Status* (does `/v1/health` answer, is a notice posted in
