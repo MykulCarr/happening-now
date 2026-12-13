@@ -48,6 +48,8 @@ const ASSETS_TO_CACHE = [
   '/assets/site-status.js',
   '/assets/site-status.css',
   '/assets/widget-link.js',
+  '/assets/setup-tour.js',
+  '/assets/setup-tour.css',
   '/assets/news.js',
   '/assets/news-swipe.js',
   '/assets/weather-alerts-ticker.js',

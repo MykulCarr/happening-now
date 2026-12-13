@@ -13,7 +13,7 @@ import { join } from "node:path";
 
 const TARGET = 1500;
 const CEILINGS = {
-  "assets/styles.css": 4572,
+  "assets/styles.css": 4490,
   "assets/weather.js": 1645,
   "assets/settings.css": 1562,
 };

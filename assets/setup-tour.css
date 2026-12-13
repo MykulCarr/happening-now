@@ -1,0 +1,94 @@
+/* The welcome card and setup tour (assets/setup-tour.js, #yygsk).
+   A bottom sheet on a phone, a centered dialog from 761px, like the price
+   pop-up. Sits under #locationPickerModal (z-index 10000) so the shared
+   location picker can open on top of it. */
+.hnTour {
+  position: fixed; inset: 0; z-index: 9000;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0, 0, 0, .55);
+  padding: 10px;
+}
+.hnTourSheet {
+  width: 100%; max-height: 86vh;
+  display: flex; flex-direction: column;
+  background: #1a2235; color: var(--text);
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 18px 18px 12px 12px;
+  box-shadow: 0 16px 56px rgba(0, 0, 0, .65);
+}
+[data-tone="light"] .hnTourSheet { background: #fff; border-color: rgba(0, 0, 0, .18); box-shadow: 0 16px 56px rgba(0, 0, 0, .2); }
+@media (min-width: 761px) {
+  .hnTour { align-items: center; padding: 20px; }
+  .hnTourSheet { width: 520px; max-height: 88vh; border-radius: 16px; }
+}
+
+.hnTourHead { display: flex; align-items: center; gap: 8px; padding: 12px 14px 6px; font-size: 12px; color: var(--muted); }
+.hnTourHead span { flex: 1; }
+.hnTourLeave {
+  font: inherit; font-size: 13px; color: var(--text); background: none; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 16px; padding: 6px 12px; min-height: 36px;
+}
+.hnTourBar { height: 4px; margin: 0 14px; border-radius: 2px; background: var(--border); }
+.hnTourBar i { display: block; height: 100%; border-radius: 2px; background: var(--accent, #3b82f6); }
+
+.hnTourBody { padding: 12px 16px; overflow: auto; flex: 1; }
+.hnTourBody h2 { margin: 0 0 6px; font-size: 19px; }
+.hnTourBody p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.hnTourBody a { color: var(--accent, #3b82f6); }
+.hnTourMuted { font-size: 13px !important; }
+.hnTourFoot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 16px 14px; border-top: 1px solid var(--border);
+}
+.hnTourFoot .btn { min-height: 44px; }
+.hnTourGap { flex: 1; }
+.hnTourLink {
+  font: inherit; font-size: 13px; background: none; border: 0; cursor: pointer;
+  color: var(--accent, #3b82f6); padding: 8px 4px; min-height: 40px; text-align: left;
+}
+@media (max-width: 760px) {
+  .hnTourFoot > .hnTourLink { order: 3; width: 100%; text-align: center; }
+}
+.hnTourCheck { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 10px; cursor: pointer; }
+.hnTourCheck input { width: 20px; height: 20px; }
+
+/* Choice grids: logos, themes, text sizes */
+.hnTourLogos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.hnTourLogo, .hnTourTheme, .hnTourSize {
+  font: inherit; color: var(--text); background: none; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 12px; padding: 6px; min-height: 44px;
+}
+.hnTourLogo { font-size: 12px; }
+.hnTourLogo img { display: block; margin: 0 auto 2px; width: 40px; height: 40px; }
+.hnTourLogo.isOn, .hnTourTheme.isOn, .hnTourSize.isOn { border-color: var(--accent, #3b82f6); box-shadow: inset 0 0 0 1px var(--accent, #3b82f6); }
+.hnTourIcons { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.hnTourIcons img { width: 34px; height: 34px; }
+.hnTourThemes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.hnTourTheme { font-size: 13px; }
+.hnTourTheme i { display: block; height: 34px; border-radius: 8px; margin-bottom: 4px; border: 1px solid rgba(128, 128, 128, .4); }
+.hnTourTheme[data-id="dark"] i { background: #0f1720; }
+.hnTourTheme[data-id="middle"] i { background: #b9c7b4; }
+.hnTourTheme[data-id="light"] i { background: #f7f9fa; }
+.hnTourSizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.hnTourSize[data-id="small"] { font-size: 12px; }
+.hnTourSize[data-id="large"] { font-size: 17px; }
+.hnTourSize[data-id="larger"] { font-size: 19px; }
+
+/* Place, news and watchlist rows */
+.hnTourRow { display: flex; gap: 8px; }
+.hnTourRow .input { flex: 1; min-width: 0; }
+.hnTourFound { min-height: 20px; font-size: 14px; color: #4ade80; }
+[data-tone="light"] .hnTourFound { color: #15803d; }
+.hnTourFound.isBad { color: #f87171; }
+.hnTourGroup { font-size: 12px; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: .05em; }
+.hnTourItem {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+  border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; font-size: 14px;
+}
+.hnTourName { flex: 1; min-width: 0; }
+.hnTourName small { display: block; font-size: 12px; color: var(--muted); }
+.hnTourAdd {
+  font: inherit; font-size: 13px; color: var(--text); background: none; cursor: pointer; flex: none;
+  border: 1px solid var(--border); border-radius: 16px; padding: 6px 12px; min-height: 36px;
+}
+.hnTourAdd.isOn { background: #166534; border-color: #166534; color: #fff; }
+.hnTourDone { margin: 0 0 10px; padding-left: 20px; font-size: 14px; line-height: 1.7; }

@@ -204,103 +204,54 @@
     if (window.App) window.App.TopBar = { mount: root };
   } catch (err) { /* ignore */ }
 
-  // ── First-run welcome ──────────────────────────────────────────────────────
-  // Show once when the user has no saved config (brand-new visitor).
-  // A separate flag "jas_welcomed_v1" ensures the modal never re-appears even
-  // if the user later clears their location or imports a config.
-  const WELCOMED_KEY = "jas_welcomed_v1";
-  const CFG_KEY      = "jas_cfg_v3";
-
+  // ── First-run welcome and setup tour ───────────────────────────────────────
+  // Since 2026-12-12 (#yygsk, Mike's decision 2b) the welcome shows once on a
+  // first visit to any page (no saved settings, never answered, not turned
+  // off) and offers the setup tour. Settings is the exception: a reader
+  // arriving there (often with a transfer or sync link) came to set up already.
+  // The card and tour live in assets/setup-tour.js, loaded only when needed,
+  // so returning readers never download it. "jas_welcomed_v1" means the
+  // welcome was answered; "hn_tour_v1" is its "Don't show this again".
   function isFirstRun() {
     try {
-      return !localStorage.getItem(CFG_KEY) && !localStorage.getItem(WELCOMED_KEY);
+      return !localStorage.getItem("jas_cfg_v3") && !localStorage.getItem("jas_welcomed_v1") && !localStorage.getItem("hn_tour_v1");
     } catch { return false; }
   }
 
-  function markWelcomed() {
-    try { localStorage.setItem(WELCOMED_KEY, "1"); } catch {}
+  let tourScript = null;
+  function loadTour() {
+    if (window.App?.setupTour) return Promise.resolve(window.App.setupTour);
+    tourScript = tourScript || new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "/assets/setup-tour.js";
+      s.onload = () => resolve(window.App?.setupTour);
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    return tourScript;
   }
 
-  function buildWelcomeModal() {
-    const overlay = document.createElement("div");
-    overlay.id = "hnWelcomeModal";
-    overlay.className = "hnWelcomeModal";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-labelledby", "hnWelcomeTitle");
-
-    overlay.innerHTML = `
-      <div class="hnWelcomeSheet">
-        <div class="hnWelcomeHead">
-          <div class="hnWelcomeDot" aria-hidden="true"></div>
-          <h2 id="hnWelcomeTitle" class="hnWelcomeTitle">Welcome to Happening Now!</h2>
-        </div>
-        <p class="hnWelcomeSub">Your personal dashboard for news, weather and markets. Set your location to see a live weather summary everywhere in the app — pick from ZIP code, city name, or GPS.</p>
-
-        <div class="hnWelcomeActions">
-          <button id="hnWelcomeSetLocBtn" class="btn primary hnWelcomeSetLocBtn" type="button">📍 Set my location</button>
-          <button id="hnWelcomeSkipBtn" class="btn hnWelcomeSkipBtn" type="button">Skip for now</button>
-        </div>
-        <p class="hnWelcomeSettingHint">You can always update your location in <a href="/settings">Settings</a>.</p>
-      </div>
-    `;
-
-    document.body.appendChild(overlay);
-
-    const setLocBtn = overlay.querySelector("#hnWelcomeSetLocBtn");
-    const skipBtn   = overlay.querySelector("#hnWelcomeSkipBtn");
-
-    function closeModal() {
-      overlay.remove();
-    }
-
-    // Delegate to the shared location picker (ZIP / City / GPS tabs). It
-    // already handles geocoding, "Save as home", session overrides, and
-    // permission UX, so the welcome modal stays a friendly intro instead
-    // of duplicating that machinery. #locationPickerModal has a higher
-    // z-index than this overlay so it floats above when invoked.
-    setLocBtn.addEventListener("click", () => {
-      if (typeof window.App?.openLocationPicker !== "function") {
-        console.warn("[welcome] openLocationPicker not available");
-        return;
-      }
-      window.App.openLocationPicker({
-        onApply: () => {
-          markWelcomed();
-          closeModal();
-        }
-      });
-    });
-
-    skipBtn.addEventListener("click", () => {
-      markWelcomed();
-      closeModal();
-    });
-
-    requestAnimationFrame(() => setLocBtn.focus());
-  }
-
-  // Expose the welcome modal so callers (news page when user clicks Local/
-  // Regional, weather page on load) can prompt only when location is
-  // actually needed. No longer fires automatically on first visit — the
-  // bare landing page (News on National scope) doesn't require location,
-  // so prompting then was noise.
-  function openWelcomeIfNeeded(){
-    if(!isFirstRun()) return false;
-    if(document.getElementById("hnWelcomeModal")) return true;
-    if(document.readyState === "loading"){
-      document.addEventListener("DOMContentLoaded", buildWelcomeModal, { once: true });
-    } else {
-      buildWelcomeModal();
-    }
+  // Weather and the Local / State news tabs still call this when they need a
+  // location; after the first answer it does nothing.
+  function openWelcomeIfNeeded() {
+    if (!isFirstRun()) return false;
+    loadTour().then((t) => t?.welcome()).catch(() => {});
     return true;
   }
   try {
-    if(window.App){
+    if (window.App) {
       window.App.openWelcomeIfNeeded = openWelcomeIfNeeded;
       window.App.isFirstRun = isFirstRun;
     }
   } catch {}
+  if (!/^\/settings/.test(location.pathname)) openWelcomeIfNeeded();
+  // Any [data-setup-tour] button (About's "Take the setup tour") runs the
+  // tour, even after "Don't show this again".
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest?.("[data-setup-tour]")) return;
+    e.preventDefault();
+    loadTour().then((t) => t?.open()).catch(() => {});
+  });
   // ── End first-run welcome ──────────────────────────────────────────────────
 
   // Pinned strips (.pageSticky) sit right under the fixed top bar. Its height

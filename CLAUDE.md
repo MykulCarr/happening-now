@@ -122,6 +122,14 @@ runbook and an ops monitoring checklist in `docs/`. Treat changes accordingly.
   settings. Settings: `assets/settings-topic-sources.js` (tap a name in the
   tab-order list); Browse is `NewsPicker.open({ topic })`, which offers only
   that category's curated list. Up to 8 per category
+- `assets/setup-tour.js` + `setup-tour.css` — the welcome card and setup
+  tour (#yygsk, 2026-12-13, from `docs/setup-tour-mockup/`, Mike's answers
+  1a, 2b, 3 as is, 4a, 5 About only, 6 yes). `topbar.js` loads it only on a
+  first visit (no `jas_cfg_v3`, no `jas_welcomed_v1`, no `hn_tour_v1`; never
+  on Settings) or from a `[data-setup-tour]` button (About). "Don't show
+  this again" is `hn_tour_v1`, outside `cfg` like `hn_sync_prefs_v1`. Every
+  step saves at once; Skip restores the step's starting cfg. Not on the
+  Today view or in the app
 - `assets/top-feeds.js` — `App.getTopFeedsForScope`, the "top outlets for one
   news category" picker shared by the news ticker and the Today view. One
   definition on purpose; don't re-copy it into either caller
