@@ -1,0 +1,110 @@
+<!doctype html>
+<!-- Round 2 of the #vhi6p mock-up. Mike picked 1(b), "hand-drawn holiday
+     versions per set" (2026-12-13). This page shows how that would look:
+     each holiday is one drawing (a hat or headpiece) fitted onto every one
+     of the 21 real page pictures, with its own position, size and tilt per
+     picture (FIT below). The base pictures are the real files in
+     assets/logos/pages/. Nothing is built into the site yet. Open it from
+     the dev server (/docs/changing-icons-mockup/round2.html), from disk, or
+     via raw.githack.com once pushed. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Icons that change on their own: round 2 (holiday versions per set)</title>
+<style>
+  body{margin:0;padding:20px;background:#0f1720;color:#e5e7eb;font:15px/1.45 "Segoe UI",Roboto,sans-serif}
+  h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:28px 0 8px;color:#93c5fd}
+  .lead{max-width:900px;margin:0 0 12px;color:#cbd5e1}
+  .pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+  .pick button{font:inherit;padding:8px 14px;border-radius:18px;border:1px solid #334155;background:#1e293b;color:#e5e7eb;cursor:pointer;min-height:44px}
+  .pick button.on{background:#1d4ed8;border-color:#1d4ed8}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .card{background:#1e293b;border-radius:14px;padding:12px}
+  .card h3{margin:0 0 2px;font-size:15px}.card p{margin:0 0 10px;font-size:13px;color:#94a3b8}
+  .trio{display:flex;gap:10px;flex-wrap:wrap}
+  .icon{position:relative;width:70px;height:70px;border-radius:15px;overflow:hidden}
+  .grid.big{grid-template-columns:repeat(auto-fill,minmax(min(100%,410px),1fr))}
+  .big .icon{width:118px;height:118px;border-radius:25px}
+  @media (max-width:500px){.big .icon{width:92px;height:92px;border-radius:20px}}
+  .icon img,.icon svg{position:absolute;inset:0;width:100%;height:100%}
+  .panel{max-width:900px;background:#1e293b;border-radius:14px;padding:14px 16px}
+  .note{color:#94a3b8;font-size:13px}
+  .decide li{margin:8px 0}
+</style>
+
+<h1>Page icons that change on their own: round 2 (#vhi6p)</h1>
+<p class="lead">You picked <b>1(b): holiday versions drawn per set</b>. Here is what that looks like: each holiday gets a hat or headpiece sized, placed and tilted for every one of the 21 pictures, so it sits on the bluebird's head, between the fox's ears or on top of the microphone. Pick a holiday to see it on every set at once, or a set to see every holiday on it. These are drawn for this mock-up; the final ones get polished one by one once you're happy with the direction.</p>
+
+<h2>1 · One holiday, every set</h2>
+<div class="pick" id="hols"></div>
+<div class="grid" id="bySet"></div>
+
+<h2>2 · One set, every holiday (bigger, near the real 59px desktop size and above)</h2>
+<div class="pick" id="sets"></div>
+<div class="grid big" id="byHol"></div>
+
+<h2>3 · Still open for you</h2>
+<div class="panel"><ol class="decide">
+  <li><b>This style, or fully separate drawings?</b> (a) This: one hat per holiday, fitted to each of the 21 pictures (168 fittings, each one adjustable; a new logo set needs only its 3 fittings). (b) Fully separate pictures per holiday (the bird holding a sparkler, the wolf carving a pumpkin): 168 new drawings, much more work, and a new logo set needs 24 more.</li>
+  <li><b>Which holidays.</b> The eight here (New Year's, Valentine's, St. Patrick's, July 4, Halloween, Thanksgiving, Christmas Eve and Day), or fewer / more?</li>
+  <li><b>Seasons, time of day and market hours</b> weren't part of 1(b). (a) Keep them as the round-1 corner extras (snowflakes, moon, sun). (b) Drop them; holidays only. (c) Seasons only.</li>
+  <li><b>Time of day</b> (if kept). (a) Fixed hours: dawn 5-8am, dusk 6-9pm, night 9pm-5am. (b) Real sunrise and sunset for a saved location.</li>
+  <li><b>Admin "override a day" switch.</b> (a) Yes. (b) No, preview only.</li>
+  <li><b>Markets badge</b> (if kept). (a) Small OPEN/CLOSED pill. (b) Colored dot. (c) None.</li>
+  <li><b>Default.</b> (a) On for everyone, Settings switch to turn off. (b) Off until a reader turns it on.</li>
+</ol>
+<p class="note">Round 1 (overlays, the "what runs when" table, admin tile and Settings switch): <a href="index.html" style="color:#93c5fd">index.html</a>.</p></div>
+
+<script>
+// Each prop is drawn 40 units wide, centered on x=0, with its brim on y=0,
+// so FIT can drop it onto any picture by brim point, width and tilt.
+const PROP={
+  newyear:'<path d="M-14 0 L0 -38 L14 0Z" fill="#7C3AED"/><path d="M-10 -10 L10 -10 M-6 -21 L6 -21 M-3 -30 L3 -30" stroke="#FACC15" stroke-width="3.5" stroke-linecap="round"/><circle cy="-39" r="5" fill="#FACC15"/><path d="M-17 0 h34" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/><g fill="#F472B6"><rect x="-26" y="-30" width="4" height="4" transform="rotate(20 -24 -28)"/><rect x="20" y="-24" width="4" height="4"/></g><rect x="17" y="-38" width="3.5" height="3.5" fill="#22D3EE"/>',
+  valentine:'<path d="M-18 0 Q0 -14 18 0" stroke="#BE123C" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M-8 -7 Q-11 -16 -13 -22 M8 -7 Q11 -16 13 -22" stroke="#9F1239" stroke-width="2" fill="none"/><path d="M-13 -20 C-24 -27 -21 -37 -13 -32 C-5 -37 -2 -27 -13 -20Z M13 -20 C2 -27 5 -37 13 -32 C21 -37 24 -27 13 -20Z" fill="#E11D48"/>',
+  stpat:'<path d="M-20 0 h40" stroke="#14532D" stroke-width="5" stroke-linecap="round"/><path d="M-13 -1 L-11 -30 h22 L13 -1Z" fill="#16A34A"/><rect x="-12.5" y="-11" width="25" height="6" fill="#111827"/><rect x="-4" y="-12" width="8" height="8" fill="none" stroke="#FACC15" stroke-width="2"/><g fill="#4ADE80"><circle cx="15" cy="-30" r="3.5"/><circle cx="20" cy="-30" r="3.5"/><circle cx="17.5" cy="-34" r="3.5"/></g>',
+  july4:'<path d="M-20 0 h40" stroke="#1E3A8A" stroke-width="5" stroke-linecap="round"/><path d="M-12 -1 L-11 -34 h22 L12 -1Z" fill="#F8FAFC"/><path d="M-11.5 -25 h23 M-11.8 -17 h23.6 M-12 -9 h24" stroke="#DC2626" stroke-width="4"/><rect x="-12" y="-38" width="24" height="9" fill="#1D4ED8"/><g fill="#fff"><circle cx="-6" cy="-33.5" r="1.5"/><circle cx="0" cy="-33.5" r="1.5"/><circle cx="6" cy="-33.5" r="1.5"/></g>',
+  halloween:'<path d="M-22 0 Q0 -7 22 0 Q0 5 -22 0Z" fill="#1F2937"/><path d="M-12 -2 Q-4 -24 2 -36 Q8 -42 16 -36 Q8 -34 6 -26 L12 -2Z" fill="#111827"/><path d="M-11 -6 Q0 -9 11.5 -6" stroke="#EA580C" stroke-width="3.5" fill="none"/>',
+  thanksgiving:'<path d="M-20 0 h40" stroke="#111827" stroke-width="5" stroke-linecap="round"/><path d="M-12 -1 L-9 -30 h18 L12 -1Z" fill="#1F2937"/><rect x="-11" y="-11" width="22" height="6" fill="#78350F"/><rect x="-4.5" y="-12.5" width="9" height="9" fill="none" stroke="#D6D3D1" stroke-width="2.2"/>',
+  christmas:'<path d="M-16 -3 Q-6 -36 14 -30 Q24 -26 24 -14 L18 -14 Q16 -24 8 -22 Q4 -14 16 -3Z" fill="#DC2626"/><circle cx="21" cy="-12" r="5" fill="#F8FAFC"/><rect x="-19" y="-6" width="38" height="8" rx="4" fill="#F8FAFC"/>'
+};
+// Where the brim sits on each picture (120x120 units): x, y, width, tilt.
+const FIT={
+  'bluebird-news':[76,31,30,-8],    'bluebird-weather':[80,30,26,-8], 'bluebird-markets':[73,24,28,-8],
+  'cardinal-news':[76,35,30,-6],    'cardinal-weather':[75,35,30,-6], 'cardinal-markets':[52,24,24,-6],
+  'vixen-news':[60,18,34,0],        'vixen-weather':[60,30,34,0],     'vixen-markets':[60,27,34,0],
+  'wolf-news':[60,22,34,0],         'wolf-weather':[60,25,34,0],      'wolf-markets':[77,72,22,0],
+  'gnu-news':[61,14,26,0],          'gnu-weather':[83,50,18,0],       'gnu-markets':[41,24,26,0],
+  'on-air-news':[60,36,26,0],       'on-air-weather':[48,38,30,-10],  'on-air-markets':[95,33,20,6],
+  'classic-news':[72,37,28,-6],     'classic-weather':[60,47,24,0],   'classic-markets':[91,30,18,0]
+};
+const HOLS=[
+  ['newyear','New Year\'s Day','Jan 1'],['valentine','Valentine\'s Day','Feb 14'],
+  ['stpat','St. Patrick\'s Day','Mar 17'],['july4','Independence Day','Jul 4'],
+  ['halloween','Halloween','Oct 31'],['thanksgiving','Thanksgiving','4th Thursday of Nov'],
+  ['christmas','Christmas Eve and Day','Dec 24 - 25']
+];
+const SETS=['bluebird','cardinal','vixen','wolf','gnu','on-air','classic'];
+const PAGES=['news','weather','markets'];
+const BASE='../../assets/logos/pages/';
+const q=new URLSearchParams(location.search);
+let hol=q.get('hol')||'christmas', set=q.get('set')||'bluebird';
+
+function icon(s,page,h){
+  const [x,y,w,r]=FIT[`${s}-${page}`];
+  const prop=h?`<g transform="translate(${x} ${y}) rotate(${r}) scale(${w/40})">${PROP[h]}</g>`:'';
+  return `<div class="icon"><img src="${BASE}${s}-${page}.svg" alt="${s} ${page}"><svg viewBox="0 0 120 120">${prop}</svg></div>`;
+}
+function draw(){
+  document.getElementById('hols').innerHTML=HOLS.map(([k,l])=>`<button class="${k===hol?'on':''}" data-hol="${k}">${l}</button>`).join('');
+  document.getElementById('sets').innerHTML=SETS.map(s=>`<button class="${s===set?'on':''}" data-set="${s}">${s}</button>`).join('');
+  const label=HOLS.find(h=>h[0]===hol);
+  document.getElementById('bySet').innerHTML=SETS.map(s=>
+    `<div class="card"><h3>${s}</h3><p>${label[1]} · ${label[2]}</p><div class="trio">${PAGES.map(p=>icon(s,p,hol)).join('')}</div></div>`).join('');
+  document.getElementById('byHol').innerHTML=[['','Plain','Any other day'],...HOLS].map(([k,l,when])=>
+    `<div class="card"><h3>${l}</h3><p>${when}</p><div class="trio">${PAGES.map(p=>icon(set,p,k)).join('')}</div></div>`).join('');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.hol) hol=b.dataset.hol; if(b.dataset.set) set=b.dataset.set; draw();
+});
+draw();
+</script>
