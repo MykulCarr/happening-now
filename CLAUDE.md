@@ -323,8 +323,10 @@ Two traps that both produce confident, wrong answers:
   card (`og-image.svg`) and the default `cfg.logo`. Settings > General also
   offers `classic` (the old concentric-square mark, now
   `assets/logos/classic.svg`, still hidden on phones) and the five other
-  ideas in `assets/logos/<id>.svg`; `topbar.css` swaps the `.hn-dot`
-  picture by attribute. "Show it big" under the picker
+  ideas in `assets/logos/<id>.svg`; **The top bar always shows the gnu** (`.hn-dot`
+  = `icons/icon.svg`, Mike, 2026-12-13), as do the Today view and admin
+  headers (`.hn-logo.siteLogo`); the reader's set draws only the page
+  pictures and the Settings preview. "Show it big" under the picker
   (`assets/settings-logo-show.js`, standalone) shows each logo full size
   for showing off; it reads the picker buttons, so a new logo needs
   nothing extra there. To change the main logo, run

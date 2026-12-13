@@ -333,7 +333,7 @@
     const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
     if (!root.querySelector("[data-part]")) {
       root.innerHTML = `
-        <header class="wTop"><span class="hn-logo wTopLogo" aria-hidden="true"></span><div class="wTopText"><span class="wTopTitle">The Gnus · Today</span><span class="wMeta"></span></div><span class="wClock"></span></header>
+        <header class="wTop"><span class="hn-logo siteLogo wTopLogo" aria-hidden="true"></span><div class="wTopText"><span class="wTopTitle">The Gnus · Today</span><span class="wMeta"></span></div><span class="wClock"></span></header>
         ${showSend ? sendCard() : ""}
         ${Object.keys(PARTS).map((k) => `<section class="wCard" data-part="${k}" style="min-height:${reserved(k)}px"><div class="wEmpty">Loading…</div></section>`).join("")}`;
       if (showSend) App.widgetLink.build().then((built) => {

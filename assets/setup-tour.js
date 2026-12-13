@@ -105,7 +105,7 @@
 
   // ── The five steps ───────────────────────────────────────────────────────
   const STEPS = [null,
-    { title: "Pick a logo", draw: drawLogo },
+    { title: "Pick your page pictures", draw: drawLogo },
     { title: "Where are you?", draw: drawPlace },
     { title: "Your news", draw: drawNews },
     { title: "Your watchlist", draw: drawWatch },
@@ -151,7 +151,7 @@
   }
 
   function drawLogo(el) {
-    el.innerHTML = `<p>It sits in the top bar, and its matching pictures sit beside the News, Weather and Markets headings.</p>
+    el.innerHTML = `<p>Its pictures sit beside the News, Weather and Markets headings. The top bar keeps the gnu, the site's own logo.</p>
       <div class="hnTourLogos"></div>
       <div class="hnTourIcons">Page pictures: <span data-icons></span></div>
       <label class="hnTourCheck"><input type="checkbox" data-icons-on> Show the page pictures</label>`;

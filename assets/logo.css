@@ -17,6 +17,9 @@ html[data-logo="bluebird"] .hn-logo { background-image: url("logos/bluebird.svg"
 html[data-logo="vixen"] .hn-logo { background-image: url("logos/vixen.svg"); }
 html[data-logo="wolf"] .hn-logo { background-image: url("logos/wolf.svg"); }
 html[data-logo="gnu"] .hn-logo { background-image: url("logos/gnu.svg"); }
+/* Where the logo stands for the site itself (Today view and admin headers),
+   it is always the gnu, like the top bar. */
+html[data-logo] .hn-logo.siteLogo { background-image: url("icons/icon.svg"); }
 
 /* News, Weather and Markets: an icon for the page beside its name, from
    the reader's logo set (2026-12-10, from the page-icons mock-up): 88px on
