@@ -11,8 +11,9 @@ that mock-up, because Sports decides the shape the rest copy.
 
 `data/topic-sources.json` has 18 topic tabs with **4 to 10 outlets each**
 (103 in all), every one national or international, none local. A reader can
-turn a tab on or off but not pick its outlets (that question is open as
-#9yv3z on YOUR-TURN.md). By contrast, News has four layers (Local, State,
+now pick each tab's outlets with the same browse-and-peek picker as
+National (#hgcjt, built Dec 12, 2026), so layer 3 below already has its
+tools; what is missing is depth and the local layers. By contrast, News has four layers (Local, State,
 National, International), a 471-feed local list and a browse-and-peek picker.
 
 ## The pattern, in four layers
@@ -27,7 +28,7 @@ plus one new idea, **follows**:
    one local list, not one per category.
 2. **State / regional**: the same, at state level (`_state` entries).
 3. **National and international**: the existing `topic-sources.json` list,
-   grown and given the same peek picker as National/International news.
+   grown (the per-category picker is already built, #hgcjt).
 4. **Follows**: named things a reader picks to follow (a team, a beat, a
    park, a band). Each follow is only a list of real feeds, never a keyword
    filter over someone else's headlines (filters leak, as the Reddit
