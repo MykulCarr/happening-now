@@ -255,11 +255,14 @@
   });
   // ── End first-run welcome ──────────────────────────────────────────────────
 
-  // The logo's pop-up (#288qn): pointing at the logo for a moment, or
-  // tabbing to it, opens a card with the gnu big and a short credo
-  // (assets/logo-pop.js, fetched the first time only). Computers only.
+  // The logo's pop-up (#288qn): pointing at the logo picture for a moment
+  // (not the name, which just goes home), or tabbing to the link, opens a
+  // card with the gnu and a short credo (assets/logo-pop.js, fetched the
+  // first time only). Computers only; Settings > General can turn it off
+  // (cfg.logoPop).
   (function logoPop() {
-    const roomy = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 761px)");
+    const media = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 761px)");
+    const roomy = { get matches() { return media.matches && window.App?.cfg?.logoPop !== false; } };
     let script = null, timer = 0;
     const load = () => (script = script || new Promise((resolve, reject) => {
       const s = document.createElement("script");
@@ -273,11 +276,11 @@
       timer = setTimeout(() => load().then((p) => p?.open(el)).catch(() => {}), wait);
     };
     document.addEventListener("pointerover", (e) => {
-      const el = roomy.matches && e.target.closest?.("#hnBrand");
+      const el = roomy.matches && e.target.closest?.("#hnBrand .hn-dot");
       if (el && !el.contains(e.relatedTarget)) show(el, 300);
     });
     document.addEventListener("pointerout", (e) => {
-      const el = e.target.closest?.("#hnBrand");
+      const el = e.target.closest?.("#hnBrand .hn-dot");
       if (!el || el.contains(e.relatedTarget)) return;
       clearTimeout(timer);
       window.App?.logoPop?.later();

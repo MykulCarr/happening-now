@@ -404,12 +404,13 @@ Two traps that both produce confident, wrong answers:
   span `infobar.js` makes); below 1080px Settings and Location show only
   their icons so the weather card keeps 270px.
 - **The logo's pop-up (#288qn, 2026-12-13).** Pointing at the top bar's
-  logo on a computer (hover + fine pointer, >760px) opens a card with the
+  logo *picture* (`.hn-dot`; the name only goes home) on a computer (hover + fine pointer, >760px) opens a card with the
   gnu big and a short credo; `topbar.js` fetches `assets/logo-pop.js` on
   the first hover only, and the card's CSS is at the end of `topbar.css`.
   The card goes on `<body>` because the bar's backdrop-filter would trap a
-  fixed element. Phones get nothing (a tap goes home). Keep its words in
-  step with About's credo.
+  fixed element. Phones get nothing (a tap goes home). Off with
+  `cfg.logoPop` (Settings > General > Logo card, or the card's own "Don't
+  show this card"). Keep its words in step with About's credo.
 - **Page pictures that change on their own (#vhi6p, 2026-12-13).**
   `assets/page-extras.js` (News, Weather, Markets, /admin) puts one extra
   over `.pageHeadLogo`: an override for the day > a holiday hat fitted per
