@@ -269,7 +269,7 @@ Two traps that both produce confident, wrong answers:
   "Checking your browser..." wall (`/__challenge/probes.js`) aimed at clients
   that claim to be a browser and can't run JavaScript. Measured from a Worker
   IP across all 471 feeds: Chrome UA 420 worked, the honest
-  `happening-now.net feed reader` UA 457. Only CBC (and Yahoo's JSON) need the
+  `happening-now.net feed reader` UA 457 (renamed `thegnus.net feed reader` on 2026-12-13; CalMatters, VTDigger, WyoFile, CT Mirror, MinnPost, CBC, ProPublica, NPR, Ars, the Verge and the Texas Tribune all checked fine after). Only CBC (and Yahoo's JSON) need the
   browser UA, and they're in `BROWSER_FIRST_HOSTS`. All of it lives in
   `fetchFeedUpstream` in `upstream-headers.mjs` — don't go back to a single
   disguised UA.
