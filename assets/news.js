@@ -1043,6 +1043,8 @@
     international: "news-international",
   };
   document.getElementById("manageSourcesBtn")?.addEventListener("click", () => {
+    // A category tab: Settings opens with that category's outlets showing.
+    if (!SOURCES_SECTION[currentScope]) try { sessionStorage.setItem("hn_topic_edit_v1", currentScope); } catch {}
     window.location.href = `/settings#${SOURCES_SECTION[currentScope] || "news-topic-sources-body"}`;
   });
 

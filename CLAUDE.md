@@ -112,6 +112,16 @@ runbook and an ops monitoring checklist in `docs/`. Treat changes accordingly.
 - `widget.html` + `assets/widget.js` — standalone widget pages. `/widget?w=all`
   is the **Today view** (weather, headlines by category, markets + watchlist);
   `w=weather|headlines|markets|watchlist` are the single ones
+- **Outlets per news category (#hgcjt, 2026-12-12, option A of
+  `docs/topic-picker-mockup/`).** `cfg.topicSources` holds a list only for
+  categories the reader changed; any other category follows
+  `data/topic-sources.json`, so outlets added there reach untouched readers.
+  `App.getTopicSources(id)` (common-sources.js) is the one reader (the grid,
+  the ticker's first 4, the Today view and the widget link all go through
+  top-feeds.js); `embed` comes from the curated entry, never from saved
+  settings. Settings: `assets/settings-topic-sources.js` (tap a name in the
+  tab-order list); Browse is `NewsPicker.open({ topic })`, which offers only
+  that category's curated list. Up to 8 per category
 - `assets/top-feeds.js` — `App.getTopFeedsForScope`, the "top outlets for one
   news category" picker shared by the news ticker and the Today view. One
   definition on purpose; don't re-copy it into either caller

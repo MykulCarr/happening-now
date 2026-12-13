@@ -99,6 +99,18 @@
     return data?.topics?.[id]?.entries || [];
   }
 
+  // The outlets a category shows, in order: the reader's own list once they
+  // have changed it (cfg.topicSources), otherwise our curated entries. `embed`
+  // (render the feed's images, for comics) always comes from the curated
+  // entry, never from saved settings, so a pasted feed can't turn it on.
+  async function getTopicSources(id) {
+    const entries = await getTopicEntries(id);
+    const saved = window.App?.cfg?.topicSources?.[id];
+    if (!Array.isArray(saved)) return entries.map((e) => ({ ...e, headlinesCount: 6 }));
+    const embedded = new Set(entries.filter((e) => e.embed === true).map((e) => e.rss));
+    return saved.map((s) => (embedded.has(s.rss) ? { ...s, embed: true } : s));
+  }
+
   // True when `scope` names a topic rather than one of the four geographic
   // scopes. Callers use this to branch instead of hardcoding topic ids.
   async function isTopicScope(scope) {
@@ -318,6 +330,7 @@
     getAllTopics,
     getEnabledTopics,
     getTopicEntries,
+    getTopicSources,
     isTopicScope,
     getStationsForGeo,
     getNearestCities,

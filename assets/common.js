@@ -309,6 +309,9 @@
     // remember a user's choice to fall back to auto-search instead.
     localSources: [],
     regionalSources: [],
+    // { science: [source...] }, only for categories the reader changed (#hgcjt);
+    // the rest follow data/topic-sources.json. Read via App.getTopicSources.
+    topicSources: {},
     // Topic tabs the user has turned on (ids from data/topic-sources.json).
     // These render as buttons in the scope bar and only fetch when one is
     // clicked, so the list costs nothing on first paint — it is chosen for a
@@ -551,6 +554,11 @@
     }
     out.localSources = normalizeSourceList(out.localSources);
     out.regionalSources = normalizeSourceList(out.regionalSources);
+    const savedTopicSources = out.topicSources && typeof out.topicSources === "object" && !Array.isArray(out.topicSources) ? out.topicSources : {};
+    out.topicSources = {};
+    for (const [id, list] of Object.entries(savedTopicSources)) {
+      if (/^[a-z0-9-]+$/.test(id) && Array.isArray(list)) out.topicSources[id] = normalizeSourceList(list);
+    }
     // Ids only — anything else in saved config is discarded rather than
     // trusted, since these become tab names and scope keys.
     // ISO 4217 codes only; a malformed saved value falls back to the default

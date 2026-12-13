@@ -25,10 +25,10 @@
     if (scope === "national") return NATIONAL;
     if (scope === "international") return INTERNATIONAL;
 
-    // Topics (science, music, comics...) come straight from
-    // data/topic-sources.json — curated and verified, no geo to resolve.
+    // Topics (science, music, comics...): the reader's list for that
+    // category, or our curated one (App.getTopicSources). No geo to resolve.
     if (await App.isTopicScope(scope)) {
-      const entries = await App.getTopicEntries(scope);
+      const entries = await App.getTopicSources(scope);
       const label = (await App.getAllTopics()).find((x) => x.id === scope)?.label || scope.toUpperCase();
       return entries.slice(0, 4).map((e) => ({ rss: e.rss, name: e.name, scope, label }));
     }
@@ -75,7 +75,7 @@
   // page decides whether to open the source picker; the widget link only reads.
   async function getCategorySources(scope, cfg, getGeo) {
     if (await App.isTopicScope(scope)) {
-      const entries = await App.getTopicEntries(scope);
+      const entries = await App.getTopicSources(scope);
       return { widgets: entries.slice(0, 8), reason: entries.length ? "" : "no-sources" };
     }
     if (scope === "local" || scope === "regional") {

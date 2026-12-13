@@ -1534,11 +1534,7 @@
 /* Categories: the tab order, as a row of pills that wraps, read left to
    right like the news page's tab bar (it used to be one tall row per tab). */
 .topicGrid + .sourceCardHint { margin-top: 16px; }
-.topicOrder {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 6px;
-}
+.topicOrder { flex-direction: row; flex-wrap: wrap; gap: 6px; }
 .topicOrder li {
   gap: 4px;
   padding: 2px;
@@ -1548,7 +1544,7 @@
   font-size: 13px;
 }
 .topicOrder .topicEmoji { font-size: 15px; }
-.topicOrder .topicOrderName { flex: none; padding-right: 2px; }
+.topicOrder .topicOrderName { flex: none; padding: 0 6px; font-size: 13px; font-weight: 600; } /* picks the category whose outlets show below (#hgcjt) */
 .topicOrder button {
   min-width: 28px;
   min-height: 28px;
@@ -1560,3 +1556,7 @@
 @media (pointer: coarse) {
   .topicOrder button { min-width: 40px; min-height: 40px; } /* finger-sized */
 }
+.topicOrder .topicOrderName.isSel { outline: 2px solid #fbbf24; outline-offset: -2px; }
+.topicOutlets:not(:empty) { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(127, 127, 127, .28); }
+.topicOutletsTitle { margin: 0 0 6px; font-size: 15px; }
+.topicOutletsFollow { font-size: 12.5px; margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

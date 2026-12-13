@@ -10,6 +10,7 @@
   S.renderStocks = renderStocks;
   const { renderCurrencies, renderMarketIndices } = S;
   S.setStatus = setStatus;
+  S.lookupRssSourceMeta = lookupRssSourceMeta;
 
   // Apply theme, density, and font size on page load
   applyThemeDensity(cfg);
@@ -719,9 +720,10 @@
         // point the way the tab moves.
         li.innerHTML = `<button type="button" data-dir="-1" aria-label="Move ${escapeHtmlSafe(t.label)} earlier" ${i === 0 ? "disabled" : ""}>◀</button>
           <span class="topicEmoji">${escapeHtmlSafe(t.emoji)}</span>
-          <span class="topicOrderName">${escapeHtmlSafe(t.label)}</span>
+          <button type="button" class="topicOrderName" data-edit="${escapeHtmlSafe(t.id)}" aria-label="Choose ${escapeHtmlSafe(t.label)} outlets">${escapeHtmlSafe(t.label)}</button>
           <button type="button" data-dir="1" aria-label="Move ${escapeHtmlSafe(t.label)} later" ${i === ids.length - 1 ? "disabled" : ""}>▶</button>`;
-        li.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+        li.querySelector("[data-edit]").addEventListener("click", () => S.showTopicSources?.(id));
+        li.querySelectorAll("[data-dir]").forEach(btn => btn.addEventListener("click", () => {
           const order = [...ids];
           const j = i + Number(btn.dataset.dir);
           [order[i], order[j]] = [order[j], order[i]];
@@ -729,6 +731,7 @@
         }));
         list.appendChild(li);
       });
+      S.renderTopicSources?.();  // the outlets of the category being edited, below this list
     }
 
     function paint(){

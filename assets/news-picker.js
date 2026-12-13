@@ -15,7 +15,10 @@
  *                     remove(rss), addCustom(rss) -> Promise<errorText>,
  *                     returnFocus, onClose,
  *                     // Local / State only:
- *                     addMany(entries) -> count, skip() })
+ *                     addMany(entries) -> count, skip(),
+ *                     // A news category (Science, Sports...): scope is its id
+ *                     topic: { title, emoji, entries } })
+ * A category browses only its own curated, free-to-read list (#hgcjt).
  */
 (function () {
   "use strict";
@@ -108,7 +111,8 @@
 
   function open(opts) {
     if (document.getElementById("npOverlay")) return;
-    const scope = ["national", "international", "local", "regional"].includes(opts.scope) ? opts.scope : "national";
+    const topic = opts.topic || null;
+    const scope = topic ? opts.scope : ["national", "international", "local", "regional"].includes(opts.scope) ? opts.scope : "national";
     const intl = scope === "international";
     const geoMode = scope === "local" || scope === "regional";
 
@@ -121,7 +125,7 @@
     overlay.innerHTML = `
       <div class="npSheet">
         <div class="npHead">
-          <h2 id="npTitle" class="npTitle">${TITLES[scope]}</h2>
+          <h2 id="npTitle" class="npTitle">${topic ? esc(`${topic.emoji || ""} ${topic.title} sources`.trim()) : TITLES[scope]}</h2>
           <button type="button" class="npClose" aria-label="Close">✕</button>
         </div>
         ${geoMode ? `
@@ -131,7 +135,7 @@
             <button type="button" class="btn primary npAddAll"></button>
             <button type="button" class="btn npSkip">Use automatic picks</button>
           </div>`
-        : `<p class="npLead">Every source here is free to read, with no paywall. Tap one to peek at what it's publishing right now.</p>`}
+        : `<p class="npLead">${topic ? "Our checked list for this category. " : ""}Every source here is free to read, with no paywall. Tap one to peek at what it's publishing right now.</p>`}
         <input type="search" class="input npSearch" placeholder="${geoMode ? "Filter, or search a place" : "Search by name or subject"}" aria-label="Search sources">
         <div class="npChips" role="group" aria-label="Filter"></div>
         <div class="npStatus" aria-live="polite"></div>
@@ -172,7 +176,7 @@
 
     // What a chip filters on: region (international), beat (national), kind (local/state).
     const tagsOf = (s) => (geoMode ? [s.kind] : intl ? s.regions : s.beats) || [];
-    const chipLabels = geoMode ? GROUP_LABELS : intl ? REGION_LABELS : BEAT_LABELS;
+    const chipLabels = topic ? {} : geoMode ? GROUP_LABELS : intl ? REGION_LABELS : BEAT_LABELS;
 
     function matches(src) {
       if (filter !== "all" && !tagsOf(src).includes(filter)) return false;
@@ -183,6 +187,7 @@
     }
 
     function renderChips() {
+      if (topic) return;  // one short list, nothing to filter by
       const present = Object.keys(chipLabels).filter((k) => sources.some((s) => tagsOf(s).includes(k)));
       chipsEl.innerHTML = ["all", ...present].map((k) =>
         `<button type="button" class="npChip${k === filter ? " active" : ""}" data-k="${k}" aria-pressed="${k === filter}">${k === "all" ? "All" : esc(chipLabels[k])}</button>`
@@ -217,7 +222,7 @@
             <span class="npCardText">
               <span class="npName">${esc(src.name)}${src.default ? `<span class="npBadge">Starter</span>` : ""}${src.suggested ? `<span class="npBadge">Suggested</span>` : ""}</span>
               ${src.blurb ? `<span class="npBlurb">${esc(src.blurb)}</span>` : ""}
-              <span class="npMeta">${esc(KIND_LABELS[src.kind] || "")}${where ? ` · ${esc(where)}` : ""} · <span class="npPeekHint">Peek ▾</span></span>
+              <span class="npMeta">${[KIND_LABELS[src.kind], where].filter(Boolean).map((t) => `${esc(t)} · `).join("")}<span class="npPeekHint">Peek ▾</span></span>
             </span>
           </button>
           <button type="button" class="btn npAdd"></button>
@@ -379,6 +384,9 @@
 
     if (geoMode) {
       loadGeo();
+    } else if (topic) {
+      sources = topic.entries || [];
+      renderList();
     } else {
       loadCatalog().then((all) => {
         sources = all.filter((s) => s.scope === scope);
