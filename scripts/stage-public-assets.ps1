@@ -95,7 +95,7 @@ New-Item -ItemType Directory -Force -Path $kitDst | Out-Null
 function Get-KitDocs($pdfDir, $odtDir, $rel, $odtRel, $suffix) {
   Get-ChildItem -File $pdfDir -Filter *.pdf | Sort-Object Name | ForEach-Object {
     $base = $_.BaseName
-    $kind = $base -replace '^Happening-Now-', ''
+    $kind = $base -replace '^(Happening-Now|The-Gnus)-', ''
     if ($suffix) { $kind = $kind -replace ("-" + [regex]::Escape($suffix) + '$'), '' }
     $odt = Join-Path $odtDir ($base + ".odt")
     [ordered]@{
@@ -107,7 +107,7 @@ function Get-KitDocs($pdfDir, $odtDir, $rel, $odtRel, $suffix) {
   }
 }
 $sets = @()
-$logoDirs = Get-ChildItem -Directory (Join-Path $kitSrc "logos") | Sort-Object { if ($_.Name -eq "bluebird") { 0 } else { 1 } }, Name
+$logoDirs = Get-ChildItem -Directory (Join-Path $kitSrc "logos") | Sort-Object { if ($_.Name -eq "gnu") { 0 } else { 1 } }, Name
 foreach ($d in $logoDirs) {
   $id = $d.Name
   $out = Join-Path $kitDst ("logos/" + $id)

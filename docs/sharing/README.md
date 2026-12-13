@@ -1,4 +1,4 @@
-# Sharing Happening Now
+# Sharing The Gnus
 
 Printable and pasteable material for telling people about the site. Edit the
 `.odt` files in LibreOffice (bracketed parts are yours to fill in); the `.pdf`
@@ -21,7 +21,7 @@ Every QR code was read back by a scanner from the printed PDF before it was kept
 
 ## Without a logo
 
-The main logo is the **Eastern bluebird** (`logos/bluebird/`). The first,
+The main logo is the **gnu** (`logos/gnu/`; it was the bluebird until the rename on 2026-12-13). Every set was rebuilt that day for THE GNUS! and thegnus.net, with the credit line "brought to you by an implausibility of gnus" under the name on the flyer, the letterheads and the Product Hunt cover. The first,
 no-logo flyer, cards and letters were retired on 2026-12-09 (they came from a
 one-off script, so they could not be kept in step); they are in git history.
 What is left here:
@@ -30,7 +30,7 @@ What is left here:
 
 ## Product Hunt art: `product-hunt/`
 
-`thumbnail-240.png` (the bluebird, 240 x 240, the square Product Hunt asks
+`thumbnail-240.png` (the gnu, 240 x 240, the square Product Hunt asks
 for) and five 1270 x 760 gallery images: a cover card, then real screenshots
 of the live News, Weather, Markets and Today pages with only ZIP 60601
 (downtown Chicago) set. Rebuild with `node tools/product-hunt.js` from this

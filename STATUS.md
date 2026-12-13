@@ -6,7 +6,7 @@ write freely.
 
 updated: 2026-12-13
 health: ok
-next: rebuild the sharing kit for THE GNUS! and thegnus.net (credit line); Mike: switch on Cloudflare Web Analytics for thegnus.net, GA4 stream URL, test email, install widget 1.12; left on happening-now.net before Apr 9, 2027: the feed-reader name, local previews' data address, and (other projects, requested) FlightTrack and analytics; Sports ideas are on hold
+next: Mike: switch on Cloudflare Web Analytics for thegnus.net, GA4 stream URL, test email, install widget 1.12; left on happening-now.net before Apr 9, 2027: the feed-reader name, local previews' data address, and (other projects, requested) FlightTrack and analytics; Sports ideas are on hold
 blocked: 
 capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 

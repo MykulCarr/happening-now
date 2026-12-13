@@ -8,7 +8,7 @@ const os = require("os");
 const { spawn } = require("child_process");
 const { svg } = require("./logos");
 
-const SITE = "https://happening-now.net";
+const SITE = "https://thegnus.net";
 const OUT = path.join(__dirname, "..", "product-hunt");
 const W = 1270, H = 760;
 // A neutral, well-known place for the weather shots (downtown Chicago, not
@@ -24,9 +24,10 @@ svg{border-radius:56px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 h1{margin:0;font-size:84px;letter-spacing:1px;color:#4ADE80;font-weight:800}
 p{margin:14px 0 0;font-size:36px;color:#E2E8F0}
 .url{margin-top:34px;font-size:30px;color:#FBBF24}
-</style></head><body>${svg("bluebird", 300)}
-<div><h1>HAPPENING NOW!</h1><p>Free news, weather and markets</p><p>on one calm page. No account, no ads.</p>
-<p class="url">happening-now.net</p></div></body></html>`;
+.by{margin-top:10px;font-size:24px;font-style:italic;color:#E8DCC4}
+</style></head><body>${svg("gnu", 300)}
+<div><h1>THE GNUS!</h1><p>Free news, weather and markets</p><p>on one calm page. No account, no ads.</p>
+<p class="url">thegnus.net</p><p class="by">brought to you by an implausibility of gnus</p></div></body></html>`;
 
 const SHOTS = [
   ["gallery-2-news.png", "/"],
@@ -65,7 +66,7 @@ const SHOTS = [
 
   // Thumbnail and cover are drawn from local HTML.
   const tmp = path.join(OUT, "_page.html");
-  fs.writeFileSync(tmp, `<!doctype html><style>html,body{margin:0}svg{display:block}</style>${svg("bluebird", 240)}`);
+  fs.writeFileSync(tmp, `<!doctype html><style>html,body{margin:0}svg{display:block}</style>${svg("gnu", 240)}`);
   await show("file:///" + tmp.replace(/\\/g, "/"), [240, 240], 500);
   await shot("thumbnail-240.png", [240, 240]);
   fs.writeFileSync(tmp, COVER);

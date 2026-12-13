@@ -9,7 +9,7 @@ const jsQR = require("jsqr");
 const { PNG } = require("pngjs");
 const { IDS, svg, inner } = require("./logos");
 
-const URL = "https://happening-now.net";
+const URL = "https://thegnus.net";
 const OUT = path.join(__dirname, "art");
 const PX = 1024;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

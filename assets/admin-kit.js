@@ -18,7 +18,7 @@
   function create({ esc, rerender, currentView }) {
     let kit = null;      // files.json once loaded
     let failed = "";     // why it could not load
-    let picked = "bluebird";
+    let picked = "gnu";
     let loading = false;
 
     async function load() {
@@ -57,7 +57,7 @@
       const set = sets.find((s) => s.id === picked) || sets[0];
       if (!set) return `<p class="adSmall">The kit is empty.</p>`;
       const tabs = sets.map((s) => `<button type="button" class="adKitSet${s.id === set.id ? " active" : ""}" data-kit-set="${esc(s.id)}" aria-pressed="${s.id === set.id}">
-          ${s.logo ? `<img src="${esc(KIT + s.logo)}" alt="" width="28" height="28">` : ""}${esc(setName(s.id))}${s.id === "bluebird" ? " · main" : ""}</button>`).join("");
+          ${s.logo ? `<img src="${esc(KIT + s.logo)}" alt="" width="28" height="28">` : ""}${esc(setName(s.id))}${s.id === "gnu" ? " · main" : ""}</button>`).join("");
       const images = (set.images || []).map((i) => `<a href="${esc(KIT + i.href)}" download>${esc(i.name)}</a>`).join("");
       return `<p class="adSmall">Edit the .odt in LibreOffice (fill in the [BRACKETED] parts), print the PDF. Rebuilt from <code>docs/sharing</code>; its README says how.</p>
         <div class="adKitSets" role="group" aria-label="Logo set">${tabs}</div>

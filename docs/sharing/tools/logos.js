@@ -1,5 +1,5 @@
 // The logo ideas (scoop and hummingbird retired 2026-12-10) as standalone SVG (120 x 120, dark rounded tile).
-// Same drawings as the "Happening Now logo ideas" canvas.
+// Same drawings as the logo ideas canvas (now assets/logos/).
 const TILE = '<rect width="120" height="120" rx="26" fill="#0C3142"/>';
 const PAPER = (x, y, rot, cx, cy) => `<g transform="rotate(${rot} ${cx} ${cy})"><rect x="${x}" y="${y}" width="26" height="30" rx="2" fill="#F5F1E6" stroke="#0C3142" stroke-width="1.5"/><rect x="${x + 4}" y="${y + 4}" width="18" height="4" fill="#0C3142"/><rect x="${x + 4}" y="${y + 11}" width="18" height="2" fill="#94A3B8"/><rect x="${x + 4}" y="${y + 16}" width="18" height="2" fill="#94A3B8"/><rect x="${x + 4}" y="${y + 21}" width="12" height="2" fill="#94A3B8"/></g>`;
 
