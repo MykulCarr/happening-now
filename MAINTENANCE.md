@@ -52,7 +52,7 @@ done by hand, so they have no `auto:`.
 - dep: Health watch: GA4 property G-XL3C28KRQX (tag inline on every page) | why: Google-side analytics; its web stream URL should read thegnus.net
 - dep: Health watch: Google Search Console, thegnus.net domain property (Change of Address filed from happening-now.net) | why: indexing, sitemap and crawl errors; Google's only way to tell us a page dropped out
 - dep: Health watch: Bing Webmaster Tools, thegnus.net (BingSiteAuth.xml at the root) | why: Bing and DuckDuckGo indexing; deleting that file un-verifies the site
-- dep: Health watch: Cloudflare Web Analytics (RUM beacon) for thegnus.net | why: real visitors' page speed and traffic; off for thegnus.net until switched on in the dashboard
+- dep: Health watch: Cloudflare Web Analytics (RUM beacon) for thegnus.net | why: real visitors' page speed and traffic; on for thegnus.net since 2026-12-13
 - dep: Health watch: Cloudflare analytics behind /admin (CF_ANALYTICS_TOKEN, zone thegnus.net) | why: Worker requests against the 100,000 daily free limit, errors, traffic
 - dep: Health watch: the daily digest and ops reminder emails (digest@thegnus.net through Email Routing) | why: feed rot and overdue check-ins; the admin Upkeep tile can send a test
 - dep: Health watch: Projects Dashboard probes and run: checks in this file | why: check-live, /v1/health, npm test and the rest run on their own and email when they fail
