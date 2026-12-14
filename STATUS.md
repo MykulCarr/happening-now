@@ -4,7 +4,7 @@ Read by the Projects Dashboard's sync and used to rank what to work on next.
 Only the `key: value` lines below are parsed; prose around them is ignored, so
 write freely.
 
-updated: 2026-12-13
+updated: 2026-12-14
 health: ok
 next: nothing urgent; flyer approvals when Mike is ready; only the analytics collector (site-analytics project, requested) is left on happening-now.net before Apr 9, 2027; Sports ideas are on hold
 blocked: 

@@ -81,17 +81,18 @@ before it.
 Mike is the only reader, so the redirect only has to last until then.
 Before that date, everything still on the old domain must move:
 
-- **FlightTrack** (`flights.happening-now.net`): its own project; asked by
-  `REQUESTS.md`.
+Where it stands (checked 2026-12-14): **only the analytics collector is
+left for this project.**
+
 - **site-analytics** (`analytics.happening-now.net`): its own project; asked
-  by `REQUESTS.md`. Then update the collector address in every page and CSP.
-- **Digest and reminder email** (`digest@happening-now.net`): Email
-  Routing on thegnus.net (Mike), then `MAIL_FROM` in `mailer.mjs`.
-- **The Android widget app**: `SITE` in `Fetch.kt` to thegnus.net, release,
-  install. Until then it uses `happening-now.net/v1`, which works until the
-  domain lapses.
-- **Cloudflare analytics on /admin**: `CF_ZONE_ID` and `SITE_HOST` to the
-  thegnus.net zone.
+  by `REQUESTS.md` (marked handled there). **Still open here:** once it has
+  a new address, update the collector address in every page and CSP.
+- **FlightTrack** (`flights.happening-now.net`): its own project; asked by
+  `REQUESTS.md` (handled). Nothing to do in this repo.
+- Done: **digest and reminder email** (`MAIL_FROM` is `digest@thegnus.net`),
+  **the Android widget app** (`SITE` in `Fetch.kt` is thegnus.net since
+  1.12), **Cloudflare analytics on /admin** (`SITE_HOST` in
+  `cf-analytics.mjs` is thegnus.net; the zone was switched 2026-12-13).
 - **The API route** `happening-now.net/v1/*` and the redirect Worker can go
   once all of the above is done.
 
