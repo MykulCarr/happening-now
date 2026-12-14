@@ -6,9 +6,9 @@ write freely.
 
 updated: 2026-12-13
 health: ok
-next: Mike: GA4 stream URL, test email and Cloudflare tile on /admin, install widget 1.13 (gear on every size, folding panels); only the analytics collector (site-analytics project, requested) is left on happening-now.net before Apr 9, 2027; Sports ideas are on hold
+next: nothing urgent; flyer approvals when Mike is ready; only the analytics collector (site-analytics project, requested) is left on happening-now.net before Apr 9, 2027; Sports ideas are on hold
 blocked: 
-capabilities: public news/weather/stocks aggregation at happening-now.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
+capabilities: public news/weather/stocks aggregation at thegnus.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
 2026-12-13 (#vhi6p page pictures that change on their own): holiday hats fitted per set, seasons, dawn/dusk/night, a US market pill on Markets (NYSE calendar computed, npm run test:page-extras), the admin Page pictures tile with an override for a day (/v1/extras), a Settings switch. Checked at 390px and 1100px.
 

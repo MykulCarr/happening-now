@@ -1,5 +1,17 @@
 # Notes
 
+## 2026-12-13 — Admin rounds 1-5, the move to thegnus.net finished, widget 1.12/1.13
+
+- Admin: all five rounds live (page pictures schedule, notice bar, Feeds, Upkeep, reports handled/drop + What's new), side menu on every width, dark dropdowns fixed.
+- Logo: the top bar shows the reader's set on phones; the gnu card pops from the logo picture only, smaller, with an off switch; page pictures grow on hover.
+- Move off happening-now.net done for this project: email from digest@thegnus.net (Mike confirmed the test), admin Cloudflare view on the thegnus.net zone, feed reader named thegnus.net (11 touchy feeds re-checked fine), local previews read thegnus.net. Only the analytics collector (site-analytics project, requested) is left before Apr 9, 2027.
+- Health watch: every outside monitor is a "Health watch" dep in MAINTENANCE.md and listed on the Upkeep tile. Cloudflare Web Analytics switched on for thegnus.net (it was off since the move; the beacon only shows to browser-like requests). GA4 stream moved by Mike.
+- Sharing kit rebuilt for THE GNUS! (gnu main, credit line, all QR codes scan to thegnus.net); posts doc renamed The-Gnus-posts-and-listings.
+- About: credo opens with Gary Gnu's "No gnews is good gnews!", plus a no-connection note in the fine print.
+- Widget 1.12: thegnus.net, settings scroll clear of the nav bar (edge-to-edge insets), version shown. 1.13: gear on every size and the reader, every panel on the full-page widget folds (all start open; a second layout because RemoteViews can't change weights; plain <View> is not allowed in a widget), gnu icon and name. Mike installed it.
+- Phone-only: Today start page hidden and ignored on computers (hover + fine pointer); the widget section in Settings shows on Android only. The Today view got News / Weather / Markets / Settings links after Mike got stuck in it as a start page.
+- Next: flyer approvals (Mike, later); Sports still on hold.
+
 ## 2026-12-12 — How the top bar's middle works (#bklwy, question only)
 
 - The middle is `#hnTimeSection`, filled by `assets/infobar.js` with the time (seconds, 12h unless the 24-hour setting) and a short date, in `cfg.timezone` (set from the ZIP by `syncTimezoneFromZip`). No other text goes there, and it is the same on every page; measured on 7 pages at 390/860/1050/1280/1440/1920px: identical except `/admin`, which doesn't load `infobar.js` so its middle is empty.
