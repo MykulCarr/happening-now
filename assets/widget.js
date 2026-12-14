@@ -334,6 +334,7 @@
     if (!root.querySelector("[data-part]")) {
       root.innerHTML = `
         <header class="wTop"><span class="hn-logo siteLogo wTopLogo" aria-hidden="true"></span><div class="wTopText"><span class="wTopTitle">The Gnus · Today</span><span class="wMeta"></span></div><span class="wClock"></span></header>
+        <nav class="wNav" aria-label="Site"><a href="/" target="_top">News</a><a href="/weather" target="_top">Weather</a><a href="/markets" target="_top">Markets</a><a href="/settings" target="_top" class="wNavSettings">⚙ Settings</a></nav>
         ${showSend ? sendCard() : ""}
         ${Object.keys(PARTS).map((k) => `<section class="wCard" data-part="${k}" style="min-height:${reserved(k)}px"><div class="wEmpty">Loading…</div></section>`).join("")}`;
       if (showSend) App.widgetLink.build().then((built) => {

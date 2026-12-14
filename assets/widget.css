@@ -28,6 +28,13 @@
   .wTopTitle { font-size: 1.2rem; }
   .wClock { font-size: 1.25rem; }
 }
+/* The way out of the Today view (it has no top bar): as a start page it
+   was a dead end, with no route to Settings (Mike, 2026-12-13). */
+.wNav { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px; }
+.wNav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--border, rgba(255,255,255,.15)); color: var(--text); text-decoration: none; font-weight: 600; font-size: .9rem; }
+.wNav a:hover { border-color: var(--accent); }
+.wNav .wNavSettings { margin-left: auto; }
 .wHead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .wTitle { font-weight: 600; font-size: 1rem; }
 .wMeta { color: var(--muted); font-size: .75rem; white-space: nowrap; }
