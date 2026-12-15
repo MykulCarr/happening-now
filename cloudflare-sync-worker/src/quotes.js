@@ -11,14 +11,22 @@
 // Caching per symbol rather than per request is what makes a shared watchlist
 // nearly free: two visitors holding NVDA cost one upstream call between them,
 // and only the tickers nobody else watches are ever fetched fresh.
+//
+// Cache API, not KV (2026-12-14). Every refresh of a stale symbol was a KV
+// write, and the free plan allows 1,000 a day for the whole account: one
+// phone widget waking every 30 minutes with 18 symbols is ~860 by itself,
+// and Cloudflare emailed that half the day's writes were gone. Cache API
+// writes have no daily cap. Entries are per data centre, so a reader in a
+// cold one pays one Yahoo call; for a 5-minute quote that is nothing.
 
 import { fetchYahooChartQuote, mapWithConcurrency } from "./markets.js";
 
-const CACHE_PREFIX = "public:quote:v1:";
+// Cache API keys are URLs that are never fetched; any constant host of ours.
+const KEY_ORIGIN = "https://quote-cache.happening-now.net";
 const FRESH_MS = 5 * 60 * 1000;
 // Kept well past FRESH_MS on purpose, so a bad minute upstream still has a
 // stale copy to fall back on rather than blanking the card.
-const KV_TTL_S = 60 * 60;
+const KEEP_S = 60 * 60;
 const MAX_SYMBOLS = 25;
 const FETCH_CONCURRENCY = 6;
 
@@ -39,16 +47,22 @@ export function parseSymbols(raw) {
   return Array.from(seen).slice(0, MAX_SYMBOLS);
 }
 
-async function readCached(env, symbol) {
+const quoteKey = (symbol) => new Request(`${KEY_ORIGIN}/v1/${encodeURIComponent(symbol)}`);
+
+async function readCached(cache, symbol) {
   try {
-    return await env.HN_STATE_DATA.get(CACHE_PREFIX + symbol, "json");
+    const hit = await cache.match(quoteKey(symbol));
+    return hit ? await hit.json() : null;
   } catch {
     return null;
   }
 }
 
-export async function getQuotes(env, symbols) {
-  const cached = await mapWithConcurrency(symbols, FETCH_CONCURRENCY, (s) => readCached(env, s));
+// `cache` is a parameter so the test can hand in a stand-in.
+export async function getQuotes(env, symbols, cache = globalThis.caches?.default) {
+  const cached = cache
+    ? await mapWithConcurrency(symbols, FETCH_CONCURRENCY, (s) => readCached(cache, s))
+    : symbols.map(() => null);
 
   const quotes = {};
   const stale = {};
@@ -71,9 +85,9 @@ export async function getQuotes(env, symbols) {
 
     const entry = { symbol, ...quote, fetchedAt: new Date().toISOString() };
     try {
-      await env.HN_STATE_DATA.put(CACHE_PREFIX + symbol, JSON.stringify(entry), {
-        expirationTtl: KV_TTL_S,
-      });
+      await cache?.put(quoteKey(symbol), new Response(JSON.stringify(entry), {
+        headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${KEEP_S}` },
+      }));
     } catch {
       // A cache write failing shouldn't cost the caller a quote it already has.
     }

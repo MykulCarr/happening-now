@@ -733,6 +733,10 @@ Two different shapes, for two different problems:
   are whatever each visitor added — so `quotes.js` caches **per symbol** with a
   5-minute freshness window instead. Two people holding NVDA cost one upstream
   call between them, and the browser makes one request rather than one per row.
+  **That cache is the Cache API, not KV (2026-12-14):** every refresh was a
+  KV write, the phone widget alone made ~860 a day, and Cloudflare warned the
+  account's 1,000 free daily writes were half gone. `npm run test:quotes`
+  fails if quotes touch KV again.
 
 Both need the browser User-Agent — Yahoo answers a bare API client from a Worker
 IP with an error page rather than JSON. They parse the same `meta` block through
