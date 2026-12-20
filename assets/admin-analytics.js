@@ -1,6 +1,6 @@
 /* /admin: the Cloudflare analytics view (Web Analytics + zone traffic,
  * /v1/admin/cloudflare). Our own usage counts moved to site-analytics
- * (analytics.happening-now.net/admin). admin.js owns the page; this file
+ * (analytics.thegnus.net/admin). admin.js owns the page; this file
  * only renders.
  *
  * Exposes window.HNAdminAnalytics.create(ctx), where ctx gives back the

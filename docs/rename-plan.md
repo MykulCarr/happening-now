@@ -63,8 +63,7 @@ before it.
     and only the listed keys. `npm run test:move` covers all of it.
   - The address is swapped everywhere it should be (pages, sitemap, robots,
     security.txt, CSP, IndexNow, the digest's data URLs, the check scripts).
-    Kept on purpose: `analytics.happening-now.net` (another project),
-    `digest@happening-now.net` (email routing), the feed reader's User-Agent
+    Kept on purpose: `digest@happening-now.net` (email routing), the feed reader's User-Agent
     (publishers accept it; change it with a check-feeds run), the dev
     server's data address, the API's cache key name.
   - At the switch, `wrangler deploy` kept `happening-now.net/*` on
@@ -81,12 +80,11 @@ before it.
 Mike is the only reader, so the redirect only has to last until then.
 Before that date, everything still on the old domain must move:
 
-Where it stands (checked 2026-12-14): **only the analytics collector is
-left for this project.**
+Where it stands (checked 2026-12-19): **nothing is left for this project.**
 
-- **site-analytics** (`analytics.happening-now.net`): its own project; asked
-  by `REQUESTS.md` (marked handled there). **Still open here:** once it has
-  a new address, update the collector address in every page and CSP.
+- **site-analytics**: done 2026-12-19. It moved to `analytics.thegnus.net`
+  and the old name stopped resolving, so counts were lost until every page,
+  the Today view and the CSP were switched that day.
 - **FlightTrack** (`flights.happening-now.net`): its own project; asked by
   `REQUESTS.md` (handled). Nothing to do in this repo.
 - Done: **digest and reminder email** (`MAIL_FROM` is `digest@thegnus.net`),
@@ -108,7 +106,7 @@ The current address appears in 62 files outside `docs/`. The name appears in
 | Beta | `beta.<new>` with its own Access app, as now |
 | Access app "HN Admin" | add the new `/admin` and beta hosts |
 | `.well-known/security.txt`, IndexNow key, Wayback list | the new address |
-| site-analytics (`analytics.happening-now.net`) | **another project.** Either it stays on the old address (it works) or it moves in its own session: a `todo site-analytics` request |
+| site-analytics | moved to `analytics.thegnus.net`; pages and CSP switched 2026-12-19 |
 | GA4, Search Console, Bing | add the new property; Search Console's **Change of Address** tool (Mike) |
 | Email (digest sender), `mailto:` links | the new domain, once Email Routing is set up there |
 | `docs/sharing` kit, flyers, QR codes | rebuilt; **the flyer step (#yfqfo) waits for this** |

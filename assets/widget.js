@@ -434,7 +434,7 @@
   // the app has no analytics. Every other widget view is the website.
   const counter = document.createElement("script");
   counter.defer = true;
-  counter.src = "https://analytics.happening-now.net/analytics.js";
+  counter.src = "https://analytics.thegnus.net/analytics.js";
   counter.dataset.site = "happening-now";
   counter.dataset.page = name === "all" ? "today" : `widget-${name}`.slice(0, 24);
   document.head.appendChild(counter);

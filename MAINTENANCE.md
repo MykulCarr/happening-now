@@ -48,7 +48,8 @@ done by hand, so they have no `auto:`.
 - dep: embed.windy.com | why: the click-to-load radar map
 - dep: Google favicon service through /v1/favicon | why: source icons
 - dep: BEA iCalendar and the Fed's FOMC page | why: the Economic Calendar on Markets
-- dep: Health watch: site-analytics project (analytics.happening-now.net) | why: anonymous usage counts; owned by another project, asked to move off happening-now.net before it expires | expires: 2027-04-09
+- check: Analytics collector answers (analytics.thegnus.net) | every: 7d | probe: https://analytics.thegnus.net/analytics.js
+- dep: Health watch: site-analytics project (analytics.thegnus.net) | why: anonymous usage counts; owned by another project
 - dep: Health watch: GA4 property G-XL3C28KRQX (tag inline on every page) | why: Google-side analytics; its web stream URL should read thegnus.net
 - dep: Health watch: Google Search Console, thegnus.net domain property (Change of Address filed from happening-now.net) | why: indexing, sitemap and crawl errors; Google's only way to tell us a page dropped out
 - dep: Health watch: Bing Webmaster Tools, thegnus.net (BingSiteAuth.xml at the root) | why: Bing and DuckDuckGo indexing; deleting that file un-verifies the site

@@ -120,7 +120,7 @@
       <p class="adSmall adGap">Reports last emailed through ${esc(data.reportsThrough || "never")}. The digest goes out when a round finishes.</p>`;
   }
 
-  // Cloudflare lives in admin-analytics.js; usage is on analytics.happening-now.net.
+  // Cloudflare lives in admin-analytics.js; usage is on analytics.thegnus.net.
   const analytics = window.HNAdminAnalytics.create({
     esc, row, getData: () => data, rerender: (v) => show(v), currentView: () => currentView(),
   });

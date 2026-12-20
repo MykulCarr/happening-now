@@ -61,7 +61,7 @@ const SHOTS = [
 
   await send("Page.enable");
   await send("Network.enable");
-  await send("Network.setBlockedURLs", { urls: ["*googletagmanager.com*", "*google-analytics.com*", "*analytics.happening-now.net*", "*cloudflareinsights.com*"] });
+  await send("Network.setBlockedURLs", { urls: ["*googletagmanager.com*", "*google-analytics.com*", "*analytics.happening-now.net*", "*analytics.thegnus.net*", "*cloudflareinsights.com*"] });
   await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } }); // transparent tile corners
 
   // Thumbnail and cover are drawn from local HTML.

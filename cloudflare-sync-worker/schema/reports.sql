@@ -24,4 +24,4 @@ CREATE INDEX IF NOT EXISTS pulse_day ON pulse (day);
 
 -- The usage / salts / visitors tables that used to follow here were retired
 -- on 2026-10-25 when usage counting moved to site-analytics
--- (analytics.happening-now.net). History is in backups/ on OEMMEO.
+-- (analytics.thegnus.net). History is in backups/ on OEMMEO.

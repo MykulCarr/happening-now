@@ -517,13 +517,13 @@ origin-less request through only with the app's User-Agent and only for
 `get`. Don't widen that to writes.
 
 **Anonymous usage counts — now site-analytics (switched 2026-10-25).** Every
-public page loads `https://analytics.happening-now.net/analytics.js` with
+public page loads `https://analytics.thegnus.net/analytics.js` with
 `data-site="happening-now"` and a `data-page` name (`news`, `weather`, ...;
 without it the homepage would count as `home`). That collector is the
 owner's separate **site-analytics** project, generalised from this site's
 old `usage.js` / `usage.mjs` / `visitors.mjs` (counters plus a one-UTC-day
 visitor hash). It is not ours to edit from here; its numbers are on
-`analytics.happening-now.net/admin` behind Access. What it counts is
+`analytics.thegnus.net/admin` behind Access. What it counts is
 **declared in our markup**, so nothing is counted that isn't labelled:
 
 - `data-analytics-tab="x"` on a tab → a move to `page:x` (ticker scopes and
