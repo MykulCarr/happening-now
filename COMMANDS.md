@@ -4,6 +4,12 @@ Commands for working on happening-now. The Projects Dashboard reads only the
 `- cmd:` lines. All run from the repo root (`C:\TEMP\Projects\happening-now`)
 unless the command itself changes folder.
 
+## Sites
+- site: The Gnus, the live public site | external: https://thegnus.net
+- site: Admin page (Cloudflare Access login) | external: https://thegnus.net/admin
+- site: Beta site for trying changes (Cloudflare Access login) | external: https://beta.thegnus.net
+- site: Old address, 301s to thegnus.net until the domain expires Apr 9, 2027 | external: https://happening-now.net
+
 ## Run locally
 - cmd: Serve the site with clean URLs (port 8080 is the only one the Worker's CORS allows) | where: OEMMEO, PowerShell | run: python scripts/dev-server.py 8080
 - cmd: Build the deploy bundle into .deploy-public without deploying, to inspect what would ship | where: OEMMEO, PowerShell | run: pwsh -File scripts/stage-public-assets.ps1
