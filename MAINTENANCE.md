@@ -36,7 +36,7 @@ done by hand, so they have no `auto:`.
 ## Dependencies
 
 - dep: thegnus.net domain (Cloudflare Registrar, registered 2026-12-13) | why: the whole site and its Worker routes; renews yearly (check auto-renew is on) | expires: 2027-12-13
-- dep: happening-now.net domain (Cloudflare Registrar, auto-renew off) | why: redirects old links to thegnus.net and serves /v1 to widget apps older than 1.12; renew or let go (YOUR-TURN) | expires: 2027-04-09
+- dep: happening-now.net domain (Cloudflare Registrar, auto-renew off) | why: redirects old links to thegnus.net and serves /v1 to widget apps older than 1.12; letting it lapse (Mike, 2026-12-20: phone and tablet are on 1.12+) | expires: 2027-04-09
 - dep: .well-known/security.txt Expires | why: an expired file is invalid under RFC 9116; any deploy renews it | expires: 2027-11-21
 - dep: Cloudflare account — Workers, assets, KV, D1 (hn-reports, sync), Cache API, Email Routing, Access | why: hosting, the RSS proxy and its last-good cache, reports, settings sync, the digest email and /admin all run on it
 - dep: Cloudflare free-plan limits (50 subrequests per Worker request, 1,000 KV writes a day) | why: the board's batching and the Cache-API-not-KV choice exist to stay under them
