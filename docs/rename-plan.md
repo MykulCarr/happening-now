@@ -84,9 +84,19 @@ Where it stands (checked 2026-12-19): **nothing is left for this project.**
 
 - **site-analytics**: done 2026-12-19. It moved to `analytics.thegnus.net`
   and the old name stopped resolving, so counts were lost until every page,
-  the Today view and the CSP were switched that day.
-- **FlightTrack** (`flights.happening-now.net`): its own project; asked by
-  `REQUESTS.md` (handled). Nothing to do in this repo.
+  the Today view and the CSP were switched that day. The deploy of
+  2026-12-20 removed the old custom domain; only its row in the Access app
+  is left (Mike).
+- **FlightTrack**: on `flights.thegnus.net`; the old tunnel rules were
+  removed 2026-12-20, so `flights.happening-now.net` answers 404.
+- **What still answers on the old domain:** the redirect Worker (301 to
+  thegnus.net) and the API route `happening-now.net/v1/*`, which widget
+  apps older than 1.12 call. **The risk if the domain lapses:** someone
+  else can register it, and any app still on 1.11 or older would then send
+  that stranger its watchlist symbols, feed list and sync id (not the sync
+  key, so the stored settings stay sealed) and open that stranger's pages
+  when tapped. An update from a stranger can't install (different signing
+  key). Mike is the only reader, so checking his own devices settles it.
 - Done: **digest and reminder email** (`MAIL_FROM` is `digest@thegnus.net`),
   **the Android widget app** (`SITE` in `Fetch.kt` is thegnus.net since
   1.12), **Cloudflare analytics on /admin** (`SITE_HOST` in
@@ -111,7 +121,7 @@ The current address appears in 62 files outside `docs/`. The name appears in
 | Email (digest sender), `mailto:` links | the new domain, once Email Routing is set up there |
 | `docs/sharing` kit, flyers, QR codes | rebuilt; **the flyer step (#yfqfo) waits for this** |
 | Android app | `SITE` in `Fetch.kt`, texts, version bump, release. The app id `net.happeningnow.widget` **stays**: changing it would make it a different app that can't update the old one |
-| FlightTrack (`flights.happening-now.net`) | **another project.** It can stay where it is as long as the old domain is renewed |
+| FlightTrack | **another project.** Moved to `flights.thegnus.net`; old rules removed 2026-12-20 |
 
 **Never changes:** the settings-sync salt (`"happening-now settings sync v1"`
 in `cloud-sync.js`). It is part of every reader's encryption key. Renaming it

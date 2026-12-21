@@ -6,7 +6,7 @@ write freely.
 
 updated: 2026-12-20
 health: ok
-next: Mike: check the Cloudflare KV usage graph to confirm quote writes stopped after 2026-12-14; nothing is left on happening-now.net for this project (analytics moved to analytics.thegnus.net 2026-12-19); flyer approvals when Mike is ready; Sports ideas are on hold
+next: Mike: decide to renew happening-now.net or let it lapse Apr 9, 2027 (check the widget app on phone and tablet shows 1.12+; YOUR-TURN); old analytics and FlightTrack addresses retired 2026-12-20; KV usage check; flyer approvals when ready; Sports on hold
 blocked: 
 capabilities: public news/weather/stocks aggregation at thegnus.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 408-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
