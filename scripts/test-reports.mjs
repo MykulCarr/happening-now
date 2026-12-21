@@ -41,9 +41,9 @@ function fakeD1(rows = [], pulse = []) {
   return db;
 }
 
-const ORIGINS = ["https://happening-now.net"];
+const ORIGINS = ["https://thegnus.net"];
 const respond = (body, status) => ({ body, status });
-const req = (body, { method = "POST", origin = "https://happening-now.net" } = {}) => ({
+const req = (body, { method = "POST", origin = "https://thegnus.net" } = {}) => ({
   method,
   headers: { get: (h) => (h === "Origin" ? origin : null) },
   text: async () => body,

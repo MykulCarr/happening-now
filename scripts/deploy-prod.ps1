@@ -19,7 +19,7 @@ if ($LASTEXITCODE -ne 0) { throw "Not deploying: update the tools above, re-test
 Push-Location $repoRoot
 try {
   wrangler deploy
-  # happening-now.net: 301s to thegnus.net and the /carry page (after the
+  # happening-now.net: 301s to thegnus.net (after the
   # site, so the new address answers before the old one points at it).
   wrangler deploy -c wrangler.old-domain.jsonc
 }

@@ -5,10 +5,13 @@ A live, public news/weather/stocks dashboard at **happening-now.net**.
 logo). Phase 1 (name and logo, same address) is done; phase 2 moves the site
 to **thegnus.net** (registered 2026-12-13): see `docs/rename-plan.md`.
 **Phase 2 went live 2026-12-13: the site is on thegnus.net and
-happening-now.net 301s to it** (`wrangler.old-domain.jsonc`, settings carried
-by `/carry` + `look.js`; `npm run test:move`). The old domain expires
-2027-04-09 (auto-renew off); what still lives on it is listed in
-`docs/rename-plan.md`. Gotcha from the switch: `wrangler deploy` does not
+happening-now.net 301s to it** (`wrangler.old-domain.jsonc`;
+`npm run test:move`). The old domain **lapses 2027-04-09 on purpose** (Mike,
+2026-12-20); what still lives on it is listed in `docs/rename-plan.md`.
+**Nothing on thegnus.net may trust happening-now.net** once a stranger can
+buy it: the settings hand-off (`/carry` + `look.js`), its `ALLOWED_ORIGINS`
+entries and its CSP `connect-src` entry were removed 2026-12-20, and
+`test:move` fails if any comes back. Gotcha from the switch: `wrangler deploy` does not
 drop a zone route it no longer lists, so the redirect Worker could not claim
 `happening-now.net/*`; the route was re-pointed through the Cloudflare API. Never
 rename the sync salt, localStorage keys or `data-site="happening-now"`. Static
@@ -594,7 +597,7 @@ stopped nothing. It now names every origin the client actually reaches:
 | Directive | Allowed beyond `'self'` | Why |
 | --- | --- | --- |
 | `script-src` | `static.cloudflareinsights.com`, `*.googletagmanager.com` | RUM beacon (injected by the CF edge, so it never appears in a local build) and the GA4 tag |
-| `connect-src` | `happening-now.net`, `cloudflareinsights.com`, `static.cloudflareinsights.com`, `*.googletagmanager.com`, `*.google-analytics.com`, `*.analytics.google.com`, `api.open-meteo.com`, `geocoding-api.open-meteo.com`, `api.weather.gov`, `api.zippopotam.us`, `api.bigdatacloud.net`, `nominatim.openstreetmap.org` | the Worker plus the six geo/weather APIs the browser calls directly |
+| `connect-src` | `thegnus.net`, `cloudflareinsights.com`, `static.cloudflareinsights.com`, `*.googletagmanager.com`, `*.google-analytics.com`, `*.analytics.google.com`, `api.open-meteo.com`, `geocoding-api.open-meteo.com`, `api.weather.gov`, `api.zippopotam.us`, `api.bigdatacloud.net`, `nominatim.openstreetmap.org` | the Worker plus the six geo/weather APIs the browser calls directly |
 | `frame-src` | `embed.windy.com` | the radar map, the only iframe on the site |
 | `img-src` | `https:` (wildcard) | **deliberate** — the Comic widget renders images from whatever webcomic host a feed names, so the set is unknowable. Images can't execute; this is the cheap wildcard |
 | `font-src` | *(nothing)* | system fonts only |
@@ -613,7 +616,7 @@ on 2026-11-17: every key was empty (FMP's demo key answered 401), so none of
 it could run. Every stock and feed call that looks third-party goes through
 `/v1/rss/raw`, which is `'self'`.
 
-**`https://happening-now.net` is listed in `connect-src` even though it is
+**`https://thegnus.net` is listed in `connect-src` even though it is
 `'self'` in production.** That is for previews: a staged build served from
 127.0.0.1 still calls the production Worker for `/v1` data (`API_ORIGIN` in
 `assets/common.js`), which is cross-origin there. Note `wrangler dev` rewrites

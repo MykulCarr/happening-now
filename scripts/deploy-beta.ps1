@@ -27,7 +27,7 @@ Push-Location (Join-Path $repoRoot "cloudflare-sync-worker")
 try { wrangler deploy --env beta } finally { Pop-Location }
 
 # 3. The beta site (beta.thegnus.net), then the old beta address, which
-#    301s to it and serves /carry (wrangler.old-domain.jsonc).
+#    301s to it (wrangler.old-domain.jsonc).
 Push-Location $repoRoot
 try {
   wrangler deploy --env beta

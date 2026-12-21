@@ -36,7 +36,7 @@ const fetchImpl = async (url) => {
 const env = { ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, HN_STATE_DATA: { get: async () => null } };
 const respond = (body, status) => ({ body, status });
 const req = (tok, { method = "GET", path = "/v1/admin/summary" } = {}) => ({
-  method, url: `https://happening-now.net${path}`,
+  method, url: `https://thegnus.net${path}`,
   headers: { get: (h) => (h === "Cf-Access-Jwt-Assertion" ? tok : null) },
 });
 
@@ -67,8 +67,8 @@ const store = new Map();
 const kv = { get: async (k) => (store.has(k) ? JSON.parse(store.get(k)) : null),
   put: async (k, v) => { store.set(k, v); }, delete: async (k) => { store.delete(k); } };
 const benv = { ...env, HN_STATE_DATA: kv };
-const post = (tok, body, origin = "https://happening-now.net") => ({
-  method: "POST", url: "https://happening-now.net/v1/admin/breaking",
+const post = (tok, body, origin = "https://thegnus.net") => ({
+  method: "POST", url: "https://thegnus.net/v1/admin/breaking",
   headers: { get: (h) => (h === "Cf-Access-Jwt-Assertion" ? tok : h === "Origin" ? origin : null) },
   json: async () => body,
 });
@@ -85,10 +85,10 @@ check("breaking: an ended switch reads as off", (await readBreaking(benv)) === n
 const off = await handleAdmin(post(t, { hours: 0 }), benv, respond, fetchImpl);
 check("breaking: turned off clears it", off.body.breaking === null && !store.size);
 check("breaking: a broken KV reads as off, not an error", (await readBreaking({ HN_STATE_DATA: { get: async () => { throw new Error("x"); } } })) === null);
-check("breaking: POST to another admin path is still refused", (await status({ ...post(t, {}), url: "https://happening-now.net/v1/admin/summary" })) === 405);
+check("breaking: POST to another admin path is still refused", (await status({ ...post(t, {}), url: "https://thegnus.net/v1/admin/summary" })) === 405);
 
 // The page pictures' schedule (admin round 1).
-const xpost = (tok, body, origin = "https://happening-now.net") => ({ ...post(tok, body, origin), url: "https://happening-now.net/v1/admin/extras" });
+const xpost = (tok, body, origin = "https://thegnus.net") => ({ ...post(tok, body, origin), url: "https://thegnus.net/v1/admin/extras" });
 const soon = new Date(Date.now() + 2 * 86400e3).toISOString().slice(0, 10);
 const plan = (over = {}) => ({
   holidays: [{ id: "christmas", name: "Christmas", on: true, from: "12-24", to: "12-25", hat: "christmas" },
@@ -116,7 +116,7 @@ check("extras: reading drops overrides whose day is over", (await readExtras(ben
 check("extras: reset removes it", (await handleAdmin(xpost(t, { reset: true }), benv, respond, fetchImpl)).body.extras === null && !store.has(KEY));
 
 // The notice to readers (admin round 2).
-const npost = (tok, body, origin = "https://happening-now.net") => ({ ...post(tok, body, origin), url: "https://happening-now.net/v1/admin/notice" });
+const npost = (tok, body, origin = "https://thegnus.net") => ({ ...post(tok, body, origin), url: "https://thegnus.net/v1/admin/notice" });
 const inHours = (h) => new Date(Date.now() + h * 3600e3).toISOString();
 const note = { title: "Moving day", message: "News may pause for a few minutes.", until: inHours(2) };
 check("notice: POST without a token is refused", (await handleAdmin(npost("", note), benv, respond, fetchImpl)).status === 401 && !store.has("notice"));
@@ -150,8 +150,8 @@ globalThis.fetch = async (u) => {
   if (target.startsWith("https://dead.example")) return new Response("gone", { status: 404 });
   return new Response(target.startsWith("https://old.example") ? FEED_OLD : FEED_OK);
 };
-const fget = (path) => ({ method: "GET", url: `https://happening-now.net${path}`, headers: { get: (h) => (h === "Cf-Access-Jwt-Assertion" ? t : null) } });
-const fpost = (body, origin = "https://happening-now.net") => ({ ...post(t, body, origin), url: "https://happening-now.net/v1/admin/feeds/check" });
+const fget = (path) => ({ method: "GET", url: `https://thegnus.net${path}`, headers: { get: (h) => (h === "Cf-Access-Jwt-Assertion" ? t : null) } });
+const fpost = (body, origin = "https://thegnus.net") => ({ ...post(t, body, origin), url: "https://thegnus.net/v1/admin/feeds/check" });
 store.set("public:markets-snapshot:v2", JSON.stringify({ fetchedAt: "2026-12-13T12:00:00Z", count: 1, items: [{ symbol: "^DJI" }] }));
 const fl = await handleAdmin(fget("/v1/admin/feeds"), benv, respond, fetchImpl);
 check("feeds: lists every catalog feed, unchecked at first", fl.status === 200 && fl.body.feeds.length === 3 && fl.body.feeds.every((f) => f.check === null));
@@ -183,7 +183,7 @@ const upFetch = async (u, o) => {
 const ren = await handleAdmin(fget("/v1/admin/renewals"), benv, respond, upFetch);
 check("upkeep: domain expiry from RDAP, and a failure is said, not hidden", ren.body.renewals.domains[0].expires === "2027-12-13T19:16:40Z" && /RDAP 404/.test(ren.body.renewals.domains[1].error));
 check("upkeep: security.txt Expires", ren.body.renewals.security.expires === "2027-12-01T00:00:00Z");
-const ppost = (body, origin = "https://happening-now.net") => ({ ...post(t, body, origin), url: "https://happening-now.net/v1/admin/probe" });
+const ppost = (body, origin = "https://thegnus.net") => ({ ...post(t, body, origin), url: "https://thegnus.net/v1/admin/probe" });
 check("upkeep: run now passes a 2xx", (await handleAdmin(ppost({ url: "https://thegnus.net/v1/health" }), benv, respond, upFetch)).body.probe.ok === true);
 check("upkeep: run now fails a 5xx", (await handleAdmin(ppost({ url: "https://thegnus.net/broken" }), benv, respond, upFetch)).body.probe.ok === false);
 check("upkeep: run now only fetches our own addresses", (await handleAdmin(ppost({ url: "https://evil.example/" }), benv, respond, upFetch)).status === 400
@@ -192,7 +192,7 @@ check("upkeep: run now only fetches our own addresses", (await handleAdmin(ppost
 check("upkeep: run now refuses another site", (await handleAdmin(ppost({ url: "https://thegnus.net/v1/health" }, "https://evil.example"), benv, respond, upFetch)).status === 403);
 
 // Content (admin round 5): reports marked, What's new.
-const cpost = (path, body, origin = "https://happening-now.net") => ({ ...post(t, body, origin), url: `https://happening-now.net${path}` });
+const cpost = (path, body, origin = "https://thegnus.net") => ({ ...post(t, body, origin), url: `https://thegnus.net${path}` });
 const FEED = "https://good.example/feed";
 check("reports: marking refuses another site", (await handleAdmin(cpost("/v1/admin/reports/mark", { feed: FEED, reason: "paywall", action: "drop" }, "https://evil.example"), benv, respond, fetchImpl)).status === 403);
 const mk = await handleAdmin(cpost("/v1/admin/reports/mark", { feed: FEED, reason: "paywall", action: "drop" }), benv, respond, fetchImpl);

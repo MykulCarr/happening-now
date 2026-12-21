@@ -52,15 +52,15 @@ before it.
     service binding, as beta always did. Beta: `beta.thegnus.net`.
   - `wrangler.old-domain.jsonc` + `scripts/old-domain-worker.js`: takes over
     `happening-now.net/*` and `beta.happening-now.net`. Every page **301s**
-    to the same path on the new site with `#moved` (search engines get real
-    301s, which Change of Address needs). It serves `/carry`, and a `sw.js`
-    that retires the old service worker. `/v1/*` on the old address stays
+    to the same path on the new site (search engines get real 301s, which
+    Change of Address needs), and serves a `sw.js` that retires the old
+    service worker. `/v1/*` on the old address stays
     with the API Worker's own route, so installed widget apps keep working.
-  - `assets/look.js` (now loaded before the analytics tags on every page):
-    with `#moved` and no settings yet, it hops once to the old `/carry`,
-    which sends the reader's settings back after `#moved-carry=`. They are
-    accepted only from the old site (referrer), only into a browser with none,
-    and only the listed keys. `npm run test:move` covers all of it.
+  - Settings used to come across too (`/carry` on the old address, received
+    by `assets/look.js`). **Removed 2026-12-20**, with the old domain's
+    `ALLOWED_ORIGINS` and CSP entries, because the domain lapses and a
+    stranger who bought it could have planted a sync code. In git history
+    before that date.
   - The address is swapped everywhere it should be (pages, sitemap, robots,
     security.txt, CSP, IndexNow, the digest's data URLs, the check scripts).
     Kept on purpose: `digest@happening-now.net` (email routing), the feed reader's User-Agent

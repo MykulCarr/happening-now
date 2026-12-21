@@ -66,9 +66,9 @@ ok("read survives a throwing cache", await readLastGood(brokenCache, target) ===
 ok("write survives a throwing cache", await writeLastGood(brokenCache, target, FEED) === false);
 
 // --- the health-sweep bypass
-ok("readers may be served stale", staleAllowed("https://happening-now.net/v1/rss/raw?url=x") === true);
-ok("nostale=1 forbids stale", staleAllowed("https://happening-now.net/v1/rss/raw?url=x&nostale=1") === false);
-ok("nostale=0 still allows stale", staleAllowed("https://happening-now.net/v1/rss/raw?url=x&nostale=0") === true);
+ok("readers may be served stale", staleAllowed("https://thegnus.net/v1/rss/raw?url=x") === true);
+ok("nostale=1 forbids stale", staleAllowed("https://thegnus.net/v1/rss/raw?url=x&nostale=1") === false);
+ok("nostale=0 still allows stale", staleAllowed("https://thegnus.net/v1/rss/raw?url=x&nostale=0") === true);
 ok("a malformed url defaults to allowing stale", staleAllowed("not a url") === true);
 
 // --- one key per feed, whatever the browser's cache-buster says
