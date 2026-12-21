@@ -24,4 +24,16 @@ const results = await Promise.all(PATHS.map(async (path) => {
 const bad = results.filter((r) => r.status !== 200);
 for (const r of results) console.log(`${r.status === 200 ? "ok  " : "FAIL"} ${r.status} ${r.path}`);
 console.log(`${results.length - bad.length} of ${results.length} answered 200`);
-if (bad.length) process.exit(1);
+
+// http:// must forward to https://, or Google indexes a second copy of every
+// page ("Alternate page with proper canonical tag", Search Console, 2026-12-20).
+// The fix is Cloudflare's "Always Use HTTPS" on the thegnus.net zone.
+let httpOk = false;
+try {
+  const res = await fetch("http://thegnus.net/", { redirect: "manual", signal: AbortSignal.timeout(20000) });
+  httpOk = res.status >= 300 && res.status < 400 && (res.headers.get("location") || "").startsWith("https://");
+  console.log(`${httpOk ? "ok  " : "FAIL"} ${res.status} http://thegnus.net/ -> ${res.headers.get("location") || "(no redirect)"}`);
+} catch (err) {
+  console.log(`FAIL http://thegnus.net/ error: ${err.message}`);
+}
+if (bad.length || !httpOk) process.exit(1);
