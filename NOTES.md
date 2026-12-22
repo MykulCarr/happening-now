@@ -1,5 +1,9 @@
 # Notes
 
+## 2026-12-22 — Sports stays on hold (#1g2ft, #7h9cw)
+
+- Mike answered both steps on the dashboard: (a) keep the Sports page and follow-your-teams on hold. Nothing built; the mock-up stays in `docs/sports-page-mockup/` for when he picks it up. He unticks "Do first" for both on the dashboard so the unattended worker stops picking them up.
+
 ## 2026-12-13 — Admin rounds 1-5, the move to thegnus.net finished, widget 1.12/1.13
 
 - Admin: all five rounds live (page pictures schedule, notice bar, Feeds, Upkeep, reports handled/drop + What's new), side menu on every width, dark dropdowns fixed.
