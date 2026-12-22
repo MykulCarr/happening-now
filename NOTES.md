@@ -1162,3 +1162,10 @@ logo set; the "what runs when" rules and priority order; the admin tile
 Mike (YOUR-TURN). Nothing built in the site. Market pill is too small at
 59px and sits on the bluebird's coin (decision 5). The Android widget
 dateline waits for the next app release; no release was made.
+
+## 2026-12-22: category build-out stays on hold (#rggqu)
+
+Building every news category out the way Sports would be (local, state,
+national, follow lists) used Sports as its pattern. Mike kept the Sports page
+and follow-your-teams on hold today, so this stays on hold with them; the
+plan is still in `docs/category-buildout-plan.md`. Nothing built.
