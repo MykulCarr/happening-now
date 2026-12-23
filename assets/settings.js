@@ -139,7 +139,6 @@
     "thenextweb.com": "TNW",
     "venturebeat.com": "VentureBeat",
     // Science & Nature
-    "nature.com": "Nature",
     "scientificamerican.com": "Scientific American",
     "nationalgeographic.com": "Nat Geo",
     "newscientist.com": "New Scientist",

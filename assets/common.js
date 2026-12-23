@@ -459,7 +459,6 @@
     // before 2026-10-18 that lacks `scopes` still files them correctly.
     const defaultScopesByRss = {
       "https://feeds.bbci.co.uk/news/rss.xml": ["international"],
-      "https://www.nature.com/nature.rss": ["international"],
       "https://theconversation.com/global/articles.atom": ["international"]
     };
     for (const dw of DEFAULTS.widgets || []) {
@@ -493,6 +492,12 @@
       }
     };
 
+    // Sources taken off the site: a saved copy is dropped on load. Reddit
+    // ended its RSS feeds on 2026-11-13 (a permanently empty slot); Nature
+    // is a full paywall (removed 2026-12-23, #1wyid).
+    const isRetiredFeed = rss => /^https?:\/\/(www\.|old\.)?reddit\.com\//i.test(rss)
+      || /^https?:\/\/([a-z0-9-]+\.)?nature\.com\//i.test(rss);
+
     out.widgets = out.widgets.map(w => {
       const rawRss = String(w?.rss || "").trim();
       const rawName = String(w?.name || "").trim();
@@ -522,7 +527,7 @@
         headlinesCount: Math.max(1, Math.min(20, Number(w?.headlinesCount || 6))),
         scopes
       };
-    }).filter(w => w.rss);
+    }).filter(w => w.rss && !isRetiredFeed(w.rss));
     // Dedupe by rss URL — keep first occurrence. Heals saved configs that
     // accumulated duplicate entries (e.g. an Atlantic widget seeded twice).
     {
@@ -550,9 +555,7 @@
           site: String(s?.site || "").trim(),
           headlinesCount: Math.max(1, Math.min(20, Number(s?.headlinesCount || 8)))
         };
-      // Reddit ended its RSS feeds on 2026-11-13, so a saved r/ feed is a
-      // permanently empty slot; drop it rather than keep showing nothing.
-      }).filter(s => s.rss && !/^https?:\/\/(www\.|old\.)?reddit\.com\//i.test(s.rss)).slice(0, 8);
+      }).filter(s => s.rss && !isRetiredFeed(s.rss)).slice(0, 8);
     }
     out.localSources = normalizeSourceList(out.localSources);
     out.regionalSources = normalizeSourceList(out.regionalSources);

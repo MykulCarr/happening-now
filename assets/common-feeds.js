@@ -271,12 +271,10 @@
       // Hosts whose CDN/origin redirects to auth or 4xx/5xx when an unknown
       // query param is present. For these feeds we skip the cache-buster
       // and rely on the proxy's own cache semantics. Past offenders: Bridge
-      // Michigan (303 to canonical feed only when query is empty), Nature
-      // (303 to idp.nature.com when an unrecognized param is set), and
+      // Michigan (303 to canonical feed only when query is empty) and
       // Google News RSS (503 when its search URL carries an unknown param,
       // which broke both the stocks "market news" and weather news widgets).
       const NO_CACHE_BUST_HOSTS = new Set([
-        "www.nature.com", "nature.com",
         "news.google.com",
         // Vox Media (The Verge, Eater), Business Insider and hnrss.org answer
         // 404/502 to *any* query param they don't recognise, so the buster made

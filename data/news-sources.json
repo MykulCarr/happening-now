@@ -28,7 +28,8 @@
         "The Atlantic, NYT, WSJ, Washington Post, FT, Bloomberg, The Economist, SCMP, The Hindu, Haaretz, Business Insider, MarketWatch, Fortune": "hard or metered paywalls",
         "The Dispatch, The Free Press, The Bulwark": "substantial subscriber-only share",
         "CNBC": "CNBC Pro (subscriber) stories appear in the top-news feed",
-        "Le Monde in English": "subscriber-only articles mixed into the front-page feed — 2026-12-12"
+        "Le Monde in English": "subscriber-only articles mixed into the front-page feed — 2026-12-12",
+        "Nature": "full paywall; articles need a subscription — 2026-12-23"
       },
       "dead_or_unreachable": {
         "CNN": "rss.cnn.com parses but its newest item is from 2023",
