@@ -1,0 +1,7 @@
+{
+  // The Android widget app is Kotlin, built by scripts/release-widget.ps1 with
+  // gradlew. VS Code's Java extension can't help with Kotlin, so skip its slow
+  // Gradle/Maven import ("Java: Build Status") every time the folder opens.
+  "java.import.gradle.enabled": false,
+  "java.import.maven.enabled": false
+}
