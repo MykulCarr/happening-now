@@ -41,7 +41,7 @@ done by hand, so they have no `auto:`.
 - dep: Cloudflare account — Workers, assets, KV, D1 (hn-reports, sync), Cache API, Email Routing, Access | why: hosting, the RSS proxy and its last-good cache, reports, settings sync, the digest email and /admin all run on it
 - dep: Cloudflare free-plan limits (50 subrequests per Worker request, 1,000 KV writes a day) | why: the board's batching and the Cache-API-not-KV choice exist to stay under them
 - dep: FINNHUB_KEY Worker secret | why: per-symbol fallback for watchlist quotes the Yahoo batch misses
-- dep: CF_ANALYTICS_TOKEN Worker secret | why: the Cloudflare view on /admin; its expiry, if any, is set in the Cloudflare dashboard and not recorded here
+- dep: CF_ANALYTICS_TOKEN Worker secret | why: the Cloudflare view on /admin; it is the user API token "happening-now admin analytics" (no expiration, seen 2026-12-28); its Zone policy must include thegnus.net, or the tile says "does not have permission"
 - dep: Yahoo Finance spark (v7, 20 symbols max) and chart (v8) endpoints, unofficial | why: the board, watchlist, movers charts and price pop-up; Yahoo can change them without notice
 - dep: Publisher RSS feeds in data/news-sources.json and data/local-stations.json | why: every headline on the site; they rot (13% in four months in 2026)
 - dep: Open-Meteo, api.weather.gov, zippopotam.us, BigDataCloud, Nominatim | why: forecasts, alerts, ZIP lookup and reverse geocoding on the Weather page
