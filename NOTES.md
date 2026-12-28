@@ -3,7 +3,7 @@
 ## 2026-12-28 (night) — common.js: dead code out instead of a split (#p1vuc)
 
 - 1,525 -> 1,184 lines, deletions only: the pre-`topbar.js` top bar with its clock and weather, `createPageHeader`, and unused copies of the location helpers (the working ones are in `common-weather.js`). `App.renderTopbar` and `App.createPageHeader` are gone; nothing called them.
-- Compared all 13 pages before and after at 390 and 1440px: same top bar, headings and content, no errors; ZIP, reverse geocoding and time zone answers the same. File-size check passes.
+- Compared all 13 pages before and after at 390 and 1440px: same top bar, headings and content, no errors; ZIP, reverse geocoding and time zone answers the same. File-size check passes. Live 2026-12-28; checked on thegnus.net, no errors.
 - Left over: about 19 rules for the old top bar in the stylesheets (`.topbarInner`, `.topClock*`, `.topWeather*`, `.navCenter`); check each is unused before trimming styles.css.
 
 ## 2026-12-28 (later) — Weekly check-in, two Madison sources, phone dateline fixed
