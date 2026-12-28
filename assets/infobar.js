@@ -104,14 +104,14 @@
     // (.weatherWidgetTemp, .weatherWidgetRange, .weatherDetail*) so axe's
     // label-content-name-mismatch rule passes regardless of weather state.
     weatherWidget.addEventListener("click", () => {
-      window.location.href = "weather.html";
+      window.location.href = "/weather";
     });
     weatherWidget.setAttribute("role", "button");
     weatherWidget.setAttribute("tabindex", "0");
     weatherWidget.addEventListener("keydown", (e) => {
       if(e.key === "Enter" || e.key === " "){
         e.preventDefault();
-        window.location.href = "weather.html";
+        window.location.href = "/weather";
       }
     });
 

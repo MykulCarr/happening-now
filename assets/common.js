@@ -1160,7 +1160,7 @@
         const weatherEl = document.getElementById("topWeather");
         if (weatherEl) {
           weatherEl.innerHTML = `
-            <a href="settings.html#weather" class="topWeatherSetLoc" aria-label="Set location for weather">
+            <a href="/settings#weather" class="topWeatherSetLoc" aria-label="Set location for weather">
               <span class="topWeatherSetLocIcon">📍</span>
               <span class="topWeatherSetLocText">Set location</span>
             </a>

@@ -6,7 +6,7 @@ write freely.
 
 updated: 2026-12-28
 health: ok
-next: Mike finishes the weekly check-in (Cloudflare, Search Console, Bing; YOUR-TURN.md); happening-now.net lapses 2027-04-09 (nothing on thegnus.net trusts it since 2026-12-20; the redirect and old /v1 route go with it); flyer approvals when ready; Sports page, follow-your-teams and the other-categories build-out on hold (Mike, 2026-12-22)
+next: production deploy waiting for Mike's go (phone dateline fix, Madison sources, clean weather links; on beta 2026-12-28); Mike finishes the weekly check-in (Cloudflare, Search Console, Bing; YOUR-TURN.md); happening-now.net lapses 2027-04-09 (nothing on thegnus.net trusts it since 2026-12-20; the redirect and old /v1 route go with it); flyer approvals when ready; Sports page, follow-your-teams and the other-categories build-out on hold (Mike, 2026-12-22)
 blocked: 
 capabilities: public news/weather/stocks aggregation at thegnus.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 485-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
