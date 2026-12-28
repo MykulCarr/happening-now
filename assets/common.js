@@ -2,7 +2,6 @@
   "use strict";
 
   const LS_KEY = "jas_cfg_v3";
-  const GEO_PREF_KEY = "jas_geo_pref_v1";
 
   // Empty in production so /v1 stays same-origin; absolute when the page is
   // served from a local dev server, which has no /v1 routes of its own. This is
@@ -722,164 +721,6 @@
     return clean;
   }
 
-  function hasValidDeviceCoords(config) {
-    return Number.isFinite(Number(config?.deviceLat)) && Number.isFinite(Number(config?.deviceLon));
-  }
-
-  function loadGeoPref() {
-    try {
-      const raw = localStorage.getItem(GEO_PREF_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  }
-
-  function saveGeoPref(pref) {
-    try {
-      localStorage.setItem(GEO_PREF_KEY, JSON.stringify(pref || {}));
-    } catch { }
-  }
-
-  function shouldAutoDetectLocation(config) {
-    if (typeof navigator === "undefined" || !navigator.geolocation) return false;
-    if (typeof window !== "undefined" && window.isSecureContext === false) return false;
-    if (hasValidDeviceCoords(config) && config?.useDeviceLocation) return false;
-
-    // Only silently re-use geolocation if the user has previously explicitly granted it.
-    // Never trigger the browser permission prompt without a direct user gesture.
-    const pref = loadGeoPref();
-    return pref?.granted === true;
-  }
-
-  function getCurrentPositionAsync(options = {}) {
-    return new Promise((resolve, reject) => {
-      if (typeof navigator === "undefined" || !navigator.geolocation) {
-        reject(new Error("Geolocation unavailable"));
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(resolve, reject, {
-        enableHighAccuracy: true,
-        timeout: Number(options.timeoutMs) || 10000,
-        maximumAge: Number(options.maximumAgeMs) || (5 * 60 * 1000)
-      });
-    });
-  }
-
-  async function reverseGeocodeCoords(lat, lon) {
-    try {
-      // Try Nominatim first (more reliable for city names)
-      try {
-        const nominatimUrl =
-          `https://nominatim.openstreetmap.org/reverse` +
-          `?lat=${encodeURIComponent(lat)}` +
-          `&lon=${encodeURIComponent(lon)}` +
-          `&format=json&language=en&zoom=10&addressdetails=1`;
-
-        const res = await fetch(nominatimUrl, {
-          cache: "no-store",
-          headers: { "User-Agent": "HAPPENING-NOW/1.0" }
-        });
-
-        if (res.ok) {
-          const j = await res.json();
-          const address = j?.address || {};
-
-          // Try to extract city/town from Nominatim response (in priority order)
-          const city = String(
-            address.city ||
-            address.town ||
-            address.village ||
-            address.hamlet ||
-            address.county ||
-            address.municipality ||
-            address.district ||
-            ""
-          ).trim();
-
-          const state = String(address.state || address.province || "").trim();
-          const abbrevState = abbreviateState(state);
-          const zip = String(address.postcode || "").trim();
-          const label = [city, abbrevState].filter(Boolean).join(", ");
-
-          if (city) {
-            console.log("[geocode] Nominatim found:", { city, state });
-            return {
-              city,
-              state,
-              zipCode: /^\d{5}$/.test(zip) ? zip : "",
-              label: label || city
-            };
-          }
-        }
-      } catch (nomErr) {
-        console.log("[geocode] Nominatim error:", nomErr.message);
-      }
-
-      // Fallback: try open-meteo reverse geocoding
-      try {
-        const openMeteoUrl =
-          `https://geocoding-api.open-meteo.com/v1/reverse` +
-          `?latitude=${encodeURIComponent(lat)}` +
-          `&longitude=${encodeURIComponent(lon)}` +
-          `&language=en&format=json`;
-
-        const res = await fetch(openMeteoUrl, { cache: "no-store" });
-        if (res.ok) {
-          const j = await res.json();
-          const row = Array.isArray(j?.results) ? j.results[0] : null;
-
-          if (row && String(row.name || "").trim()) {
-            const city = String(row.name || "").trim();
-            const state = String(row.admin1 || "").trim();
-            const abbrevState = abbreviateState(state);
-            const zip = String(row.postcode || "").trim();
-            const label = [city, abbrevState].filter(Boolean).join(", ");
-
-            console.log("[geocode] OpenMeteo found:", { city, state });
-            return {
-              city,
-              state,
-              zipCode: /^\d{5}$/.test(zip) ? zip : "",
-              label: label || city
-            };
-          }
-        }
-      } catch (omErr) {
-        console.log("[geocode] OpenMeteo error:", omErr.message);
-      }
-
-      // Return null if both services failed
-      console.log("[geocode] No city found for", { lat, lon });
-      return null;
-    } catch (e) {
-      console.error("[geocode] reverseGeocodeCoords error:", e);
-      return null;
-    }
-  }
-
-  function startTopClock(getCfg) {
-    const timeEl = document.getElementById("topClockTime");
-    const dateEl = document.getElementById("topClockDate");
-    const tzEl = document.getElementById("topClockTz");
-    if (!timeEl || !dateEl || !tzEl) return;
-
-    if (window.__jasTopClockTimer) clearInterval(window.__jasTopClockTimer);
-
-    const tick = () => {
-      const cfgNow = (typeof getCfg === "function" ? getCfg() : null) || loadConfig();
-      const tz = cfgNow.timezone || DEFAULTS.timezone;
-      const now = new Date();
-      timeEl.textContent = formatTime(now, tz);
-      dateEl.textContent = formatDate(now, tz);
-      tzEl.textContent = getTimezoneAbbrev(tz);
-      tzEl.title = getTimezoneLabel(tz);
-    };
-
-    tick();
-    window.__jasTopClockTimer = setInterval(tick, 1000);
-  }
-
   function applyThemeDensity(cfg) {
     document.documentElement.setAttribute("data-theme", cfg.theme);
     // Light and middle share the light-surface rules (styles.css: data-tone).
@@ -1070,144 +911,6 @@
     element.appendChild(errorEl);
   }
 
-  // The real implementation is in common-weather.js, which has
-  // fetchCurrentWeather. This copy used to duplicate it and call both helpers
-  // by bare name, so it threw and silently left the clock on the default zone.
-  async function syncTimezoneFromZip(cfg) {
-    const sync = window.App?.syncTimezoneFromZip;
-    return typeof sync === "function" && sync !== syncTimezoneFromZip ? sync(cfg) : cfg;
-  }
-
-  function renderTopbar(cfg) {
-    const key = (p) => String(p || "").toLowerCase();
-    const path = key(location.pathname.split("/").pop());
-    const active = (name) => {
-      if (name === "news" && (path === "" || path === "index.html" || path === "index")) return true;
-      return path === `${name}.html` || path === name;
-    };
-
-    const topbar = document.getElementById("topbar");
-    if (!topbar) return;
-
-    topbar.innerHTML = `
-      <div class="topbarInner">
-        <a href="/" class="brand" aria-label="Home">
-          <div class="dot" aria-hidden="true"></div>
-          <div>
-            <div class="brandTitle">The Gnus!</div>
-            <div class="brandSub">News • Weather • Stocks</div>
-          </div>
-        </a>
-
-        <div class="navCenter">
-          <form class="searchForm" action="https://duckduckgo.com/" method="GET" target="_blank" rel="noopener noreferrer">
-            <span class="ddgLogo" aria-hidden="true">🦆</span>
-            <input type="text" name="q" class="searchBar" placeholder="Search DuckDuckGo..." aria-label="Search">
-          </form>
-          
-          <nav class="nav" role="navigation" aria-label="Main navigation">
-            <div class="navMain">
-              ${active("news")
-        ? `<span class="btn btnMain btnActive btnDisabled" aria-current="page">News</span>`
-        : `<a class="btn btnMain" href="/">News</a>`}
-
-              ${active("weather")
-        ? `<span class="btn btnMain btnActive btnDisabled" aria-current="page">Weather</span>`
-        : `<a class="btn btnMain" href="/weather">Weather</a>`}
-
-              ${active("markets")
-        ? `<span class="btn btnMain btnActive btnDisabled" aria-current="page">Markets</span>`
-        : `<a class="btn btnMain" href="/markets">Markets</a>`}
-            </div>
-
-            <div class="navSettings">
-              ${active("settings")
-        ? `<span class="btn btnSettings btnActive btnDisabled" aria-current="page">Settings</span>`
-        : `<a class="btn btnSettings" href="/settings">Settings</a>`}
-            </div>
-          </nav>
-        </div>
-
-        <div class="topRight">
-          <a class="topClockLink" href="/settings" aria-label="Open settings">
-            <div class="topClock" aria-label="Local time and date">
-              <div class="topClockDate" id="topClockDate">—</div>
-              <div class="topClockTime" id="topClockTime">--:--:--</div>
-              <div class="topClockTz" id="topClockTz">--</div>
-            </div>
-          </a>
-        </div>
-      </div>
-    `;
-    // start/refresh the clock after topbar markup exists
-    syncTimezoneFromZip(cfg).then(() => {
-      startTopClock(() => window.App?.cfg || cfg);
-    });
-  }
-
-  async function fetchAndDisplayWeather(_cfg) {
-    try {
-      // Always read the latest cfg so stale references after saveConfig don't break this
-      const cfg = window.App?.cfg || loadConfig();
-      console.log("[topbar] fetchAndDisplayWeather start", cfg);
-      const loc = await resolvePreferredLocation({
-        cfg,
-        autoDetect: false,
-        weatherDefault: true
-      });
-      if (!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lon))) {
-        console.warn("[topbar] fetchAndDisplayWeather: unable to resolve location");
-        const weatherEl = document.getElementById("topWeather");
-        if (weatherEl) {
-          weatherEl.innerHTML = `
-            <a href="/settings#weather" class="topWeatherSetLoc" aria-label="Set location for weather">
-              <span class="topWeatherSetLocIcon">📍</span>
-              <span class="topWeatherSetLocText">Set location</span>
-            </a>
-          `;
-        }
-        return;
-      }
-
-      const url =
-        `https://api.open-meteo.com/v1/forecast` +
-        `?latitude=${Number(loc.lat)}&longitude=${Number(loc.lon)}` +
-        `&current=temperature_2m,weather_code,temperature_2m_min,temperature_2m_max` +
-        `&daily=temperature_2m_max,temperature_2m_min` +
-        `&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;
-
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) return;
-
-      const data = await res.json();
-      const current = data.current || {};
-      const daily = (data.daily?.temperature_2m_max || [])[0];
-      const dailyMin = (data.daily?.temperature_2m_min || [])[0];
-
-      const weatherEl = document.getElementById("topWeather");
-      if (!weatherEl) return;
-
-      const temp = current.temperature_2m;
-      const code = current.weather_code;
-      const icon = getWeatherIcon(code);
-      const hi = daily;
-      const lo = dailyMin;
-
-      const tempTxt = Number.isFinite(temp) ? `${Math.round(temp)}°` : "--";
-      const hiTxt = Number.isFinite(hi) ? `${Math.round(hi)}` : "--";
-      const loTxt = Number.isFinite(lo) ? `${Math.round(lo)}` : "--";
-
-      weatherEl.innerHTML = `
-        <div class="weatherIcon">${icon}</div>
-        <div class="weatherInfo">
-          <div class="weatherTemp">${tempTxt}</div>
-          <div class="weatherRange">L: ${loTxt} H: ${hiTxt}</div>
-          <div class="weatherLoc">${escapeHtml(loc.city || loc.label || "Current")}</div>
-        </div>
-      `;
-    } catch {/* best-effort only */ }
-  }
-
   // Reusable component: News Card Header
   function createCardHeader({ name, site, onOpen }) {
     const head = document.createElement("div");
@@ -1252,30 +955,6 @@
     head.appendChild(open);
 
     return head;
-  }
-
-  // Reusable component: Page Header
-  function createPageHeader({ title, subtitle, actions = [] }) {
-    const header = document.createElement("section");
-    header.className = "pageHead";
-
-    const titleSection = document.createElement("div");
-    const h1 = document.createElement("h1");
-    h1.textContent = title;
-    const sub = document.createElement("div");
-    sub.className = "sub";
-    if (subtitle) sub.textContent = subtitle;
-    titleSection.appendChild(h1);
-    titleSection.appendChild(sub);
-
-    const actionsSection = document.createElement("div");
-    actionsSection.className = "pageHeadActions";
-    actions.forEach(action => actionsSection.appendChild(action));
-
-    header.appendChild(titleSection);
-    header.appendChild(actionsSection);
-
-    return { header, subtitleEl: sub };
   }
 
   // Timezone utilities
@@ -1326,19 +1005,6 @@
     return tz ? tz.label : timezone.split("/").pop();
   }
 
-  function getTimezoneAbbrev(timezone) {
-    const full = getTimezoneLabel(timezone);       // e.g. "Eastern (ET)"
-    const m = /\(([^)]+)\)/.exec(full);
-    return m ? m[1] : full;                         // => "ET"
-  }
-
-  function maybeRenderLegacyTopbar(cfg) {
-    const topbar = document.getElementById("topbar");
-    if (!topbar) return;
-    if (topbar.classList.contains("hn-topbar")) return;
-    renderTopbar(cfg);
-  }
-
   // Global App API
   const cfg = loadConfig();
   applyThemeDensity(cfg);
@@ -1355,11 +1021,6 @@
       const START_PATHS = { stocks: "/markets", weather: "/weather", today: "/widget?w=all" };
       window.location.replace(START_PATHS[cfg.startupPage] || "/");
     }
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => maybeRenderLegacyTopbar(cfg), { once: true });
-  } else {
-    maybeRenderLegacyTopbar(cfg);
   }
 
   function cacheSet(key, value) {
@@ -1446,7 +1107,6 @@
     saveConfig,
     normalizeConfig,
     applyThemeDensity,
-    renderTopbar,
     escapeHtml,
     stripTags,
     faviconUrl,
@@ -1454,7 +1114,6 @@
     handleError,
     showError,
     createCardHeader,
-    createPageHeader,
     getCached,
     setCached,
     getCachedStale,

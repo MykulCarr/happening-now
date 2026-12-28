@@ -1,5 +1,11 @@
 # Notes
 
+## 2026-12-28 (night) — common.js: dead code out instead of a split (#p1vuc)
+
+- 1,525 -> 1,184 lines, deletions only: the pre-`topbar.js` top bar with its clock and weather, `createPageHeader`, and unused copies of the location helpers (the working ones are in `common-weather.js`). `App.renderTopbar` and `App.createPageHeader` are gone; nothing called them.
+- Compared all 13 pages before and after at 390 and 1440px: same top bar, headings and content, no errors; ZIP, reverse geocoding and time zone answers the same. File-size check passes.
+- Left over: about 19 rules for the old top bar in the stylesheets (`.topbarInner`, `.topClock*`, `.topWeather*`, `.navCenter`); check each is unused before trimming styles.css.
+
 ## 2026-12-28 (later) — Weekly check-in, two Madison sources, phone dateline fixed
 
 - Weekly check-in, the parts a session can do, all pass: 18 of 18 live addresses, certificates (to Feb 2027, self-renewing), domains (thegnus.net to 2027-12-13), board 148 of 148, no reader reports, no notice posted, feeds swept today. Left for Mike (YOUR-TURN.md): Cloudflare traffic, Search Console, Bing. `last:` was stuck at 12-03 although Mike ticked a check-in made on Dec 22; now 12-22, and it moves again when he has done these.

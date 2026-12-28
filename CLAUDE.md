@@ -243,7 +243,7 @@ Two traps that both produce confident, wrong answers:
 
 - **Internal links must use clean paths (`/weather`), never `.html`.** The
   topbar (`scripts/topbar-template.html` + its dev-time fallback
-  `assets/topbar.js`, plus the legacy renderer in `assets/common.js`) and
+  `assets/topbar.js`) and
   every page's footer used to link to `index.html`/`weather.html`/etc.
   Those still worked — `_redirects` 301s them to the clean path — but it meant
   the site perpetually re-fed Google its own non-canonical URLs, which is
@@ -385,7 +385,7 @@ Two traps that both produce confident, wrong answers:
   `top`, never `all`. Firefox has no cross-page transitions, so (1) and
   (2) are its whole fix. Check with a frame-by-frame recording (CDP
   `Page.startScreencast`) of a nav click on a **staged** build: the dev
-  server builds the top bar in JS and flashes the legacy one first.
+  server builds the top bar in JS, so it appears late there.
 - **Hover hints (#xshhy, 2026-12-10).** `assets/hints.js` (News, Weather,
   Markets, Today view) holds one table of selector -> hint and applies it
   to controls drawn later too; it never overwrites a `title`. A new control
