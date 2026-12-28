@@ -2593,12 +2593,6 @@
         },
         "entries": [
           {
-            "name": "Patch Harrisburg",
-            "rss": "https://patch.com/feeds/pennsylvania/harrisburg",
-            "site": "https://patch.com/pennsylvania/harrisburg",
-            "type": "community"
-          },
-          {
             "name": "PennLive (Harrisburg Patriot-News)",
             "rss": "https://www.pennlive.com/arc/outboundfeeds/rss/",
             "site": "https://www.pennlive.com",
@@ -3156,12 +3150,6 @@
           "lon": -89.4012
         },
         "entries": [
-          {
-            "name": "Wisconsin State Journal",
-            "rss": "https://madison.com/search/?f=rss&t=article&c=news",
-            "site": "https://madison.com",
-            "type": "paper"
-          },
           {
             "name": "WKOW 27 (Madison, ABC)",
             "rss": "https://www.wkow.com/search/?f=rss&t=article&c=news",
