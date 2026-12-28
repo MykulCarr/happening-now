@@ -306,11 +306,11 @@
 }
 
 .statLow {
-  color: #ef4444;
+  color: var(--down);
 }
 
 .statHigh {
-  color: #10b981;
+  color: var(--up);
 }
 
 .statSep {

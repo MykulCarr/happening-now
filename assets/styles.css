@@ -69,6 +69,9 @@ html { scrollbar-gutter: stable; }
   /* Orange small enough to read as text (links, the open tab): 4.5:1 or
      better on every surface of its theme. --accent is for fills. */
   --linkText: #f7a745;
+  /* Price moves as text. */
+  --up: #34d399;
+  --down: #f87171;
   /* Secondary accent for things that should NOT be confused with the
      primary action (e.g. info badges, the WORLD ticker label). Pulls
      from the same palette so the page hangs together. */
@@ -104,6 +107,8 @@ html { scrollbar-gutter: stable; }
      surfaces than the brighter mid-orange used in dark mode. */
   --accent: var(--orange-deep);
   --accentHover: var(--orange);
+  --up: #065f46;
+  --down: #a31616;
   --accent2: var(--blue-bright);
   --shadow: 0 8px 32px rgba(0, 0, 0, .13), 0 2px 8px rgba(0, 0, 0, .08);
   --shadowHover: 0 12px 48px rgba(0, 0, 0, .18), 0 4px 12px rgba(0, 0, 0, .10);
@@ -914,8 +919,8 @@ h2 {
 .btnActive {
   padding: 14px 28px;
   font-size: 16px;
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--orange-deep);
+  border-color: var(--orange-deep);
   color: #fff;
 }
 
@@ -1193,7 +1198,7 @@ h2 {
 .alertHoverPopup .popupLink {
   display: inline-block;
   padding: 8px 14px;
-  background: var(--accent);
+  background: var(--orange-deep);
   color: #fff;
   border-radius: 8px;
   text-decoration: none;
@@ -1848,8 +1853,8 @@ html:has(#newsGrid) { overscroll-behavior-x: none; }
 }
 
 .weatherMapLoadBtn {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--orange-deep);
+  border-color: var(--orange-deep);
   color: #fff;
   font-weight: 700;
   /* Comfortable finger target on a phone. */
@@ -2756,13 +2761,9 @@ body.stockLookupModalOpen {
   flex: 0 0 auto;
 }
 
-.indexChange.positive {
-  color: #10b981;
-}
+.indexChange.positive { color: var(--up); }
 
-.indexChange.negative {
-  color: #ef4444;
-}
+.indexChange.negative { color: var(--down); }
 
 .indexUnavailable {
   color: var(--muted);
@@ -2911,7 +2912,7 @@ body.stockLookupModalOpen {
 }
 
 .tabPill.active {
-  background: var(--accent);
+  background: var(--orange-deep);
   color: #fff;
   box-shadow: 0 2px 8px rgba(198, 111, 28, 0.3);
 }
@@ -3021,12 +3022,12 @@ body.stockLookupModalOpen {
 
 .stockChange.positive {
   background: rgba(16, 185, 129, 0.15);
-  color: #10b981;
+  color: var(--up);
 }
 
 .stockChange.negative {
   background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  color: var(--down);
 }
 
 .stockChange.neutral {
@@ -3087,13 +3088,9 @@ body.stockLookupModalOpen {
 
 /* Mover Item (Gainers/Losers/Trending) */
 
-.moverChange.positive {
-  color: #10b981;
-}
+.moverChange.positive { color: var(--up); }
 
-.moverChange.negative {
-  color: #ef4444;
-}
+.moverChange.negative { color: var(--down); }
 
 /* Location Picker — modal backdrop override (floats as card, no dark overlay) */
 #locationPickerModal {
@@ -4255,7 +4252,7 @@ button, select, .btn, a.btn { touch-action: manipulation; }
 .widgetLinkBar span { flex: 1; }
 .widgetLinkBar a {
   display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
-  border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600;
+  border-radius: 10px; background: var(--orange-deep); color: #fff; font-weight: 600;
   text-decoration: none; white-space: nowrap;
 }
 .widgetLinkBar button { min-width: 40px; min-height: 40px; border: 0; background: transparent; color: #fff; font-size: 1rem; cursor: pointer; }
