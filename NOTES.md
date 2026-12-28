@@ -1,8 +1,16 @@
 # Notes
 
+## 2026-12-28 (later) — Weekly check-in, two Madison sources, phone dateline fixed
+
+- Weekly check-in, the parts a session can do, all pass: 18 of 18 live addresses, certificates (to Feb 2027, self-renewing), domains (thegnus.net to 2027-12-13), board 148 of 148, no reader reports, no notice posted, feeds swept today. Left for Mike (YOUR-TURN.md): Cloudflare traffic, Search Console, Bing. `last:` was stuck at 12-03 although Mike ticked a check-in made on Dec 22; now 12-22, and it moves again when he has done these.
+- The phone spot-check found News, Weather and Markets 8px too wide at 390px: the dateline with the default town, New York City. Side lines can shrink now and a long town wraps. Checked at 320 to 1440px and at Larger text.
+- Madison gained FOX 47 (local-only feed) and Isthmus. Passed over: Channel 3000 and WMTV 15 (lots of out-of-town stories), Cap Times (mostly opinion), Madison365 (some national wire), Tone Madison (stopped in April).
+- `styles.css` and `settings.css` lost their runs of empty lines (no rule touched), so the file-size check passes again; ceilings lowered.
+- Test trap: Weather holds its loading while its tab is hidden, so opening several tabs at once in headless Chrome makes it look stuck.
+
 ## 2026-12-28 — Four feeds dropped, the "source integrity" false alarm fixed (#zxb44, #nydcw)
 
-- Full sweep: 484 of 487 feeds fine. Dropped Politico Europe and The Times of Israel (403 through the proxy and from a home IP), Patch Harrisburg (empty), Wisconsin State Journal (posts every few weeks). Madison is down to one source, WKOW.
+- Full sweep: 484 of 487 feeds fine. Dropped Politico Europe and The Times of Israel (403 through the proxy and from a home IP), Patch Harrisburg (empty), Wisconsin State Journal (our feed address was the stale part, not the paper: `/search/?f=rss&t=article&l=25&s=start_time&sd=desc` is fresh, but it is subscriber-only and mostly national wire, so it stays out).
 - Catalog only: readers who already saved one of the four keep it (the two 403s may be temporary), and see the "isn't picking up" notice.
 - The dashboard showed the check overdue because the daily sweep never wrote `last:`. `scripts/check-sweep-alive.mjs` is now its `run:`; it fails when the sweep stops or doesn't get through the list in 21 days. Broken feeds stay the digest email's job.
 - Nature removal shipped to production in the same deploy; wrangler 4.177.0.

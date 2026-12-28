@@ -13,9 +13,9 @@ import { join } from "node:path";
 
 const TARGET = 1500;
 const CEILINGS = {
-  "assets/styles.css": 4490,
+  "assets/styles.css": 4289,
   "assets/weather.js": 1632,
-  "assets/settings.css": 1562,
+  "assets/settings.css": 1553,
 };
 const DIRS = ["assets", "cloudflare-sync-worker/src", "scripts"];
 const root = join(new URL(".", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), "..");

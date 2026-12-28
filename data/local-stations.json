@@ -3151,6 +3151,18 @@
         },
         "entries": [
           {
+            "name": "FOX 47 Madison (WMSN)",
+            "rss": "https://fox47.com/news/local.rss",
+            "site": "https://fox47.com",
+            "type": "tv"
+          },
+          {
+            "name": "Isthmus (Madison)",
+            "rss": "https://isthmus.com/news/index.rss",
+            "site": "https://isthmus.com",
+            "type": "paper"
+          },
+          {
             "name": "WKOW 27 (Madison, ABC)",
             "rss": "https://www.wkow.com/search/?f=rss&t=article&c=news",
             "site": "https://www.wkow.com",
