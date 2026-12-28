@@ -1,5 +1,12 @@
 # Notes
 
+## 2026-12-28 — Four feeds dropped, the "source integrity" false alarm fixed (#zxb44, #nydcw)
+
+- Full sweep: 484 of 487 feeds fine. Dropped Politico Europe and The Times of Israel (403 through the proxy and from a home IP), Patch Harrisburg (empty), Wisconsin State Journal (posts every few weeks). Madison is down to one source, WKOW.
+- Catalog only: readers who already saved one of the four keep it (the two 403s may be temporary), and see the "isn't picking up" notice.
+- The dashboard showed the check overdue because the daily sweep never wrote `last:`. `scripts/check-sweep-alive.mjs` is now its `run:`; it fails when the sweep stops or doesn't get through the list in 21 days. Broken feeds stay the digest email's job.
+- Nature removal shipped to production in the same deploy; wrangler 4.177.0.
+
 ## 2026-12-22 — Sports stays on hold (#1g2ft, #7h9cw)
 
 - Mike answered both steps on the dashboard: (a) keep the Sports page and follow-your-teams on hold. Nothing built; the mock-up stays in `docs/sports-page-mockup/` for when he picks it up. He unticks "Do first" for both on the dashboard so the unattended worker stops picking them up.
