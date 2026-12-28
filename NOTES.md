@@ -5,7 +5,7 @@
 - Weekly check-in, the parts a session can do, all pass: 18 of 18 live addresses, certificates (to Feb 2027, self-renewing), domains (thegnus.net to 2027-12-13), board 148 of 148, no reader reports, no notice posted, feeds swept today. Left for Mike (YOUR-TURN.md): Cloudflare traffic, Search Console, Bing. `last:` was stuck at 12-03 although Mike ticked a check-in made on Dec 22; now 12-22, and it moves again when he has done these.
 - The phone spot-check found News, Weather and Markets 8px too wide at 390px: the dateline with the default town, New York City. Side lines can shrink now and a long town wraps. Checked at 320 to 1440px and at Larger text.
 - Madison gained FOX 47 (local-only feed) and Isthmus. Passed over: Channel 3000 and WMTV 15 (lots of out-of-town stories), Cap Times (mostly opinion), Madison365 (some national wire), Tone Madison (stopped in April).
-- `styles.css` and `settings.css` lost their runs of empty lines (no rule touched), so the file-size check passes again; ceilings lowered.
+- `styles.css` and `settings.css` lost their runs of empty lines (no rule touched), ceilings lowered. The file-size check still fails on `common.js` (1,525 lines, limit 1,500; already over before today): it needs a real split, in TODO.md. Commit 9450676 wrongly says the check passes.
 - Test trap: Weather holds its loading while its tab is hidden, so opening several tabs at once in headless Chrome makes it look stuck.
 
 ## 2026-12-28 — Four feeds dropped, the "source integrity" false alarm fixed (#zxb44, #nydcw)
