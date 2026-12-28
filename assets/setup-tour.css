@@ -43,7 +43,7 @@
 .hnTourGap { flex: 1; }
 .hnTourLink {
   font: inherit; font-size: 13px; background: none; border: 0; cursor: pointer;
-  color: var(--accent, #3b82f6); padding: 8px 4px; min-height: 40px; text-align: left;
+  color: var(--linkText, #3b82f6); padding: 8px 4px; min-height: 40px; text-align: left;
 }
 @media (max-width: 760px) {
   .hnTourFoot > .hnTourLink { order: 3; width: 100%; text-align: center; }

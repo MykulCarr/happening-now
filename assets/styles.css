@@ -66,6 +66,9 @@ html { scrollbar-gutter: stable; }
   --card-bg: rgba(255, 255, 255, .08);
   --accent: var(--orange);
   --accentHover: var(--amber-light);
+  /* Orange small enough to read as text (links, the open tab): 4.5:1 or
+     better on every surface of its theme. --accent is for fills. */
+  --linkText: #f7a745;
   /* Secondary accent for things that should NOT be confused with the
      primary action (e.g. info badges, the WORLD ticker label). Pulls
      from the same palette so the page hangs together. */
@@ -116,6 +119,7 @@ html { scrollbar-gutter: stable; }
   --border: rgba(12, 49, 66, .15);
   --text: #14232e;
   --muted: #56636e;
+  --linkText: #a3480a;
   --card-bg: #ffffff;
   --shadow: 0 4px 16px rgba(12, 49, 66, .07), 0 1px 3px rgba(12, 49, 66, .06);
   --shadowHover: 0 8px 28px rgba(12, 49, 66, .11), 0 2px 6px rgba(12, 49, 66, .08);
@@ -130,7 +134,8 @@ html { scrollbar-gutter: stable; }
   --panelHover: #edf3ed;
   --border: rgba(0, 0, 0, .14);
   --text: #10201a;
-  --muted: #3d4f45;
+  --muted: #394a41;
+  --linkText: #6b2d05;
   --card-bg: #e3ece3;
 }
 
@@ -497,20 +502,7 @@ body {
   max-width: 1550px;
   margin: 0 auto;
   padding: 10px 0 32px;
-  animation: fadeIn 0.4s ease-out;
   width: 100%;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px)
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0)
-  }
 }
 
 a {
@@ -992,14 +984,14 @@ h2 {
 }
 
 .pageHead .sub .subLink {
-  color: var(--accentHover);
+  color: var(--linkText);
   text-decoration: none;
   font-weight: 800;
 }
 
 .pageHead .sub .subLink:hover,
 .pageHead .sub .subLink:focus-visible {
-  color: var(--accent);
+  color: var(--linkText);
   text-decoration: underline;
 }
 
@@ -1081,14 +1073,14 @@ h2 {
 }
 
 .page-footer a {
-  color: var(--accentHover);
+  color: var(--linkText);
   text-decoration: none;
   font-weight: 700;
 }
 
 .page-footer a:hover,
 .page-footer a:focus-visible {
-  color: var(--accent);
+  color: var(--linkText);
   text-decoration: underline;
 }
 
@@ -2044,7 +2036,7 @@ html:has(#newsGrid) { overscroll-behavior-x: none; }
 
 .tickerScopeBtn.active {
   background: rgba(6, 98, 132, .2);
-  color: var(--accent);
+  color: var(--linkText);
   border-color: rgba(6, 98, 132, .5);
 }
 
