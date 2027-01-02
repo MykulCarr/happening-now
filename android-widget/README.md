@@ -58,7 +58,9 @@ a server.
    sent, it shows an "Update phone widget" bar. One tap.
 
 Site pages always open in the installed PWA (`Site.kt`), never the default
-browser: the settings live in Chrome's storage.
+browser: the settings live in Chrome's storage. `Site.tagged` adds
+`?from=widget` to them, which the site's visit counts read (publisher links are
+never touched).
 
 ## Files
 

@@ -34,7 +34,7 @@ object MarketPanel {
     fun quoteUrl(sym: String) = "${Fetch.SITE}/widget?w=quote&s=${Uri.encode(sym)}"
 
     private fun openQuote(c: Context, sym: String) = PendingIntent.getActivity(c, 0,
-        Intent(c, ReaderActivity::class.java).setData(Uri.parse(quoteUrl(sym))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), FLAGS)
+        Intent(c, ReaderActivity::class.java).setData(Site.tagged(quoteUrl(sym))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), FLAGS)
 
     private fun money(p: Double, wide: Boolean) = String.format(Locale.US, if (!wide && p >= 10000) "%,.0f" else "%,.2f", p)
     private fun color(c: Context, pct: Double) = c.getColor(when { Math.abs(pct) < 0.005 -> R.color.muted; pct > 0 -> R.color.up; else -> R.color.down })

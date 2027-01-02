@@ -179,6 +179,12 @@ function cacheKey(request) {
     url.searchParams.delete('v');
     return url.toString();
   }
+  // The Android widget opens pages with ?from=widget (for the visit counts).
+  // It is the same page, so it shares the plain address's offline copy.
+  if (url.searchParams.has('from')) {
+    url.searchParams.delete('from');
+    return url.toString();
+  }
   const feed = url.pathname === '/v1/rss/raw' && url.searchParams.get('url');
   if (!feed || !feed.includes('_hn=')) return request;
   try {
