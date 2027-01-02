@@ -6,8 +6,8 @@ write freely.
 
 updated: 2027-01-02
 health: ok
-next: deploy the 2027-01-02 clean-up (now with the old top bar rules gone from styles.css, and the Weather page moon phase fixed) to production (Mike OKd it 2027-01-02: "deploy live"); in that same deploy, release widget app 1.14 (signed, committed and on beta; its links carry ?from=widget so visits from the widget can be counted, and the privacy wording for it ships together), tried by Mike on his phone; re-check the missing cotton tile on or after 2027-01-05; happening-now.net lapses 2027-04-09 (nothing on thegnus.net trusts it since 2026-12-20; the redirect and old /v1 route go with it); on hold (Mike): flyer approvals (2026-12-28), Sports page, follow-your-teams and the other-categories build-out (2026-12-22)
-blocked: the production deploy itself: Mike runs it or asks a session to (his open step on the Your turn page); the unattended worker may not deploy to production
+next: re-check the missing cotton tile on or after 2027-01-05; happening-now.net lapses 2027-04-09 (nothing on thegnus.net trusts it since 2026-12-20; the redirect and old /v1 route go with it); on hold (Mike): flyer approvals (2026-12-28), Sports page, follow-your-teams and the other-categories build-out (2026-12-22)
+blocked:
 capabilities: public news/weather/stocks aggregation at thegnus.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 485-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
 2026-12-13 (#vhi6p page pictures that change on their own): holiday hats fitted per set, seasons, dawn/dusk/night, a US market pill on Markets (NYSE calendar computed, npm run test:page-extras), the admin Page pictures tile with an override for a day (/v1/extras), a Settings switch. Checked at 390px and 1100px.

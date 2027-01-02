@@ -1,5 +1,15 @@
 # Notes
 
+## 2027-01-02 — The January update is live (#er17v)
+
+- Mike ran the production deploy at 1:19 pm (build `20270102181906`). Checked
+  afterwards: every top-level script and stylesheet, `sw.js` and six pages on
+  thegnus.net are byte-identical to the staged build, the widget APK matches
+  the committed 1.14, the privacy wording is there, and `check-live` is 18 of 18.
+- The API Worker was not redeployed and did not need it: no change to its code
+  since its Dec 28 deploy.
+- Next: the cotton tile, on or after 2027-01-05 (#78tnt); still 147 of 148.
+
 ## 2027-01-02 — Mike OKd the deploy; it still has to be run (#er17v)
 
 Mike tried widget app 1.14 on his phone and answered "deploy live". The
