@@ -1154,7 +1154,7 @@
     every(renderMovers, 5 * 60 * 1000);
     
     // Update "last updated" every 10 seconds
-    setInterval(updateLastUpdated, 10000);
+    every(updateLastUpdated, 10000);
   }
 
   console.log("Document ready state:", document.readyState);

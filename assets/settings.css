@@ -4,28 +4,6 @@
    styles.css. Moving a rule between the two files changes the cascade order,
    so re-run the computed-style comparison when you do (see CLAUDE.md). */
 
-.usageGuideIcon {
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .22);
-  background: rgba(255, 255, 255, .08);
-  font-size: 11px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
-  flex: 0 0 18px;
-}
-
-.stockEditorStack {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.stockEditorToolbar,
 .newsEditorToolbar {
   display: flex;
   align-items: center;
@@ -33,150 +11,10 @@
   margin-bottom: 12px;
 }
 
-/* Stock lookup modal */
-.stockLookupModal {
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 80px;
-}
-
-.stockLookupModal[hidden] {
-  display: none;
-}
-
-.stockLookupModalBackdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, .55);
-  backdrop-filter: blur(2px);
-}
-
-.stockLookupModalSheet {
-  position: relative;
-  z-index: 1;
-  width: min(680px, 96vw);
-  max-height: calc(100vh - 110px);
-  display: flex;
-  flex-direction: column;
-  border: 1px solid rgba(255, 255, 255, .14);
-  border-radius: 18px;
-  background: var(--panel, #1e1b3a);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
-  overflow: hidden;
-}
-
-.stockLookupModalHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, .09);
-  flex-shrink: 0;
-}
-
-.stockLookupModalTitle {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.stockLookupModalBody {
-  overflow-y: auto;
-  padding: 16px 18px 20px;
-  flex: 1 1 auto;
-}
-
-.stockLookupPanel {
-  display: grid;
-  gap: 10px;
-}
-
-.stockLookupForm {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-}
-
-.stockLookupAssignRow {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-}
-
-.stockLookupAssignLabel {
-  font-size: 12px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, .82);
-  letter-spacing: .04em;
-  text-transform: uppercase;
-}
-
 .stockLookupResults {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 8px;
-}
-
-.stockOrderBadge {
-  grid-area: badge;
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .18);
-  background: rgba(255, 255, 255, .08);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 3px;
-  opacity: .95;
-}
-
-.stockEditorFields {
-  grid-area: fields;
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-
-@media (max-width:1320px) {
-  .stockEditorStack {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width:980px) {
-  .stockLookupForm {
-    grid-template-columns: 1fr;
-  }
-
-  .stockLookupAssignRow {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-
-  .stockEditorStack {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width:720px) {
-  .stockEditorStack {
-    grid-template-columns: 1fr;
-  }
-
-  .stockOrderBadge {
-    width: 22px;
-    height: 22px;
-    font-size: 11px;
-  }
 }
 
 .settLocRefreshRow {
@@ -189,22 +27,6 @@
   font-size: 13px;
   color: var(--muted);
   margin-bottom: 8px;
-}
-
-/* Settings Enhancements */
-.settingsTabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 14px;
-  padding: 8px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
-  overflow-x: auto;
-}
-
-.settingsTabsWrap {
-  margin-bottom: 20px;
 }
 
 .settingsUnitSuffix {
@@ -404,105 +226,6 @@
   left: 22px;
 }
 
-.checkboxLabel {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-.checkboxLabel:hover {
-  background: var(--panel2);
-  border-color: var(--accent);
-}
-
-.checkboxLabel input[type="checkbox"] {
-  cursor: pointer;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-}
-
-.checkboxLabel span {
-  flex: 1;
-}
-
-.marketIndexToggle {
-  width: 100%;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    "check text"
-    "drag  text";
-  column-gap: 10px;
-  row-gap: 4px;
-  align-items: start;
-}
-
-.marketIndexToggle input[type="checkbox"] {
-  grid-area: check;
-  margin-top: 2px;
-}
-
-.marketIndicesControls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.marketIndicesSortLabel {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.marketIndicesSortCurrent {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  margin-top: -2px;
-}
-
-.marketIndexText {
-  grid-area: text;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.marketIndexName {
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.marketIndexMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  font-size: 11px;
-  color: var(--muted);
-  font-weight: 600;
-  line-height: 1.15;
-}
-
-.marketMetaType,
-.marketMetaRegion {
-  display: block;
-}
-
 @media (max-width: 980px) {
 
   .weatherPanelGrid {
@@ -517,70 +240,11 @@
     grid-column: auto;
     flex-direction: column;
   }
-
-  .marketIndicesSelector {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .marketIndexToggle {
-    column-gap: 8px;
-    row-gap: 2px;
-  }
-
-  .marketIndexName {
-    font-size: 11px;
-    line-height: 1.15;
-  }
-
-  .marketIndexMeta {
-    font-size: 10px;
-    line-height: 1.1;
-  }
-
-  .marketDragHandle {
-    font-size: 16px;
-  }
-}
-
-.marketDragHandle {
-  grid-area: drag;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: center;
-  align-self: start;
-  width: auto;
-  padding: 2px 4px;
-  color: var(--muted);
-  font-weight: 800;
-  letter-spacing: 1px;
-  font-size: 18px;
-  line-height: 1;
-  cursor: grab;
-  -webkit-user-select: none;
-  user-select: none;
 }
 
 .settingRowGroup {
   display: grid;
   gap: 8px;
-}
-
-@media (max-width: 980px) {
-
-  .marketIndicesControls {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-  }
-
-  .marketIndicesSortLabel {
-    position: absolute;
-    top: 0;
-    left: 0;
-    text-align: left;
-  }
 }
 
 .settingLabel {

@@ -4,9 +4,9 @@ Read by the Projects Dashboard's sync and used to rank what to work on next.
 Only the `key: value` lines below are parsed; prose around them is ignored, so
 write freely.
 
-updated: 2026-12-28
+updated: 2027-01-02
 health: ok
-next: trim the old top bar's leftover rules from styles.css (check each is unused); happening-now.net lapses 2027-04-09 (nothing on thegnus.net trusts it since 2026-12-20; the redirect and old /v1 route go with it); on hold (Mike): flyer approvals (2026-12-28), Sports page, follow-your-teams and the other-categories build-out (2026-12-22)
+next: deploy the 2027-01-02 clean-up to production once Mike OKs it; trim the old top bar's leftover rules from styles.css (check each is unused); happening-now.net lapses 2027-04-09 (nothing on thegnus.net trusts it since 2026-12-20; the redirect and old /v1 route go with it); on hold (Mike): flyer approvals (2026-12-28), Sports page, follow-your-teams and the other-categories build-out (2026-12-22)
 blocked: 
 capabilities: public news/weather/stocks aggregation at thegnus.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 485-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 

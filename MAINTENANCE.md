@@ -30,8 +30,8 @@ done by hand, so they have no `auto:`.
 - check: No source waiting to be dropped (Mike asks on /admin, Reports; the catalogs are files here, so a session drops it) | every: 1d | run: node scripts/check-admin-requests.mjs | auto: the dashboard runs it daily; it fails while an asked-for source is still in data/*.json and clears itself once it is gone
 - check: Stock board count matches expected in /v1/markets/snapshot (a shortfall means a dead symbol, like the Bulgarian lev in 2026) | every: 3m | last: 2026-11-30 | run: node scripts/check-board-count.mjs
 - check: Android widget app still installs and updates from /android on a real phone | every: 3m | last: 2026-12-06
-- check: Clean-up pass — delete scratch and rebuildable caches (.wrangler, .deploy-public, Android build output), split files that have grown too big, and make sure no timer, poll or job runs more often than needed or while nobody is looking | every: 1m | last: 2026-12-09
-- check: Files stay lean — no source file past 1,500 lines; styles.css, weather.js and settings.css are held at their 2026-12-09 size until trimmed (when one shrinks, lower its ceiling in the script) | every: 1m | run: node scripts/check-file-sizes.mjs
+- check: Clean-up pass — delete scratch and rebuildable caches (.wrangler, .deploy-public, Android build output), split files that have grown too big, and make sure no timer, poll or job runs more often than needed or while nobody is looking | every: 1m | last: 2027-01-02
+- check: Files stay lean — no source file past 1,500 lines; styles.css is held at its current size until trimmed (when one shrinks, lower its ceiling in the script) | every: 1m | run: node scripts/check-file-sizes.mjs
 
 ## Dependencies
 

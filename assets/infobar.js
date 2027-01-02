@@ -369,15 +369,17 @@
       });
     }
     
-    // Update time immediately and then every second
-    updateTime();
-    timeInterval = setInterval(updateTime, 1000);
-
-    // Refresh weather every 5 minutes while the page is seen.
+    // Both timers below rest while the page is hidden.
     // A plain timer if this browser still holds a common.js from before
     // everyWhileVisible existed (assets may be cached for an hour; 2026-12-09
     // that mismatch blanked the Weather page's forecasts).
     const every = window.App.everyWhileVisible || ((fn, ms) => { const id = setInterval(fn, ms); return () => clearInterval(id); });
+
+    // Update time immediately and then every second
+    updateTime();
+    timeInterval = every(updateTime, 1000);
+
+    // Refresh weather every 5 minutes
     weatherInterval = every(loadWeather, 5 * 60 * 1000);
 
     // No timezone dropdown: city display is updated after geocode in loadWeather
@@ -385,7 +387,7 @@
 
   // Cleanup on page unload
   window.addEventListener("beforeunload", () => {
-    if(timeInterval) clearInterval(timeInterval);
+    if(timeInterval) timeInterval();
     if(weatherInterval) weatherInterval();
   });
 

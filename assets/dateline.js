@@ -60,6 +60,6 @@
   new ResizeObserver(fit).observe(box);
   // A page left open past midnight turns the page, and a new location changes the edition.
   let today = dayKey();
-  setInterval(() => { if (dayKey() !== today) { today = dayKey(); draw(); } }, 60000);
+  App.everyWhileVisible(() => { if (dayKey() !== today) { today = dayKey(); draw(); } }, 60000);
   window.addEventListener("hn:config-saved", draw);
 })();
