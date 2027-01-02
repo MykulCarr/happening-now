@@ -16,7 +16,7 @@
 - Headers and CSP: live CSP is identical to `_headers`. Eleven public pages loaded in Chrome at 390px with no violations, including the weather and location services and the Windy map after its click; unlisted hosts, a script and an iframe were still refused. Not tested: the Google Analytics tag, because this PC's DNS does not resolve www.googletagmanager.com.
 - Rollback: drilled for real on the two beta Workers, one version back and then restored (confirmed). Production untouched; its earlier versions are listed. The runbook still told you to verify on happening-now.net; now thegnus.net.
 - APIs: 18 of 18 live addresses, the six weather and location services, Windy, an RSS feed, Yahoo spark and chart, Finnhub fallback, calendar and favicons all answer. Spot checks, not a load or quota test. `npm test` passes.
-- Board 147 of 148: cotton is missing. Yahoo's `CT=F` comes back with no price and the wrong exchange (NYM), while the contract itself (`CTH27.NYB`) is priced. Left alone: a dated contract would expire in March. Re-check is in TODO.md.
+- Board 147 of 148: cotton is missing. Yahoo's `CT=F` comes back with no price and the wrong exchange (NYM), while the contract itself (`CTH27.NYB`) is priced. Left alone: a dated contract would expire in March. Re-check is in TODO.md. Checked again later on 2027-01-02 (markets shut since Dec 31, so not a fair test yet): still 147. If it is still missing on or after 2027-01-05, the lasting fix looks like working out the current contract from the date: Mar, May, Jul and Dec 2027 and Mar 2028 (`CTH27`, `CTK27`, `CTN27`, `CTZ27`, `CTH28`, all `.NYB`) are all priced through the proxy.
 
 ## 2027-01-02 — Monthly clean-up pass (#g3mmk)
 
