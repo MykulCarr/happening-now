@@ -1,5 +1,11 @@
 # Notes
 
+## 2027-01-02 — Ready to deploy, waiting on Mike (#er17v)
+
+- Not deployed: it waits on his phone test of widget 1.14 (his open step, #jqcz5). Beta was built from the same site files and APK as the current commit; production still serves 1.13.
+- Pre-deploy checks pass: `npm test`, `check-real-data`, `npm audit` (0), deploy tools current. Re-run them if the deploy is days away.
+- Cotton still missing (147 of 148); its re-check stays on or after 2027-01-05 (#78tnt).
+
 ## 2027-01-02 — Widget app 1.14 is built and on beta (#r0ka2)
 
 - Signed 1.14 (versionCode 17, same key as 1.13) is in `assets/widget-app/`; About's What's new has a January 2027 line. Not in production: waits on Mike trying it on his phone. The privacy wording is not live yet either, and goes out in the same deploy.
