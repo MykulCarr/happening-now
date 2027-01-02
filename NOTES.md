@@ -1,5 +1,15 @@
 # Notes
 
+## 2027-01-02 — Mike OKd the deploy; it still has to be run (#er17v)
+
+Mike tried widget app 1.14 on his phone and answered "deploy live". The
+unattended worker may not deploy to production, so nothing is live yet: the
+command is his open Your-turn step, or any session he starts can run
+`pwsh -File scripts/deploy-prod.ps1`. Checked first: all tests, the real-data
+check, deploy tools and npm audit pass, and the staged bundle holds the signed
+1.14 APK, its privacy wording and its What's new line. Afterwards,
+`https://thegnus.net/assets/widget-app/version.json` must say 1.14.
+
 ## 2027-01-02 — Ready to deploy, waiting on Mike (#er17v)
 
 - Not deployed: it waits on his phone test of widget 1.14 (his open step, #jqcz5). Beta was built from the same site files and APK as the current commit; production still serves 1.13.
