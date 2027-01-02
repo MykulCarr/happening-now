@@ -1,5 +1,14 @@
 # Notes
 
+## 2027-01-02 — Monthly clean-up pass (#g3mmk)
+
+- `weather.js` 1,632 -> 1,346 lines: its own old copy of the location picker is gone. It only ran if `App.openLocationPicker` was missing, and `common-location.js` loads before it on the page.
+- `settings.css` 1,553 -> 1,217 lines: rules for the retired watchlist editor, tabs and market-strip picker, whose class names appear in no page or script. `css-compare settings`: no differences in all 9 states. Both files are under the 1,500 target, so their ceilings are gone; only `styles.css` is still over (#n6wgb).
+- Timers: everything that fetches already rested while hidden. The top bar clock, the dateline's midnight check and Markets' "Updated ... ago" now do too. The Worker has one daily cron; the widget asks Android for a refresh every 30 minutes, the most often Android allows.
+- Deleted `.wrangler` (both), `.deploy-public` and the Android build output and Gradle cache (about 34 MB). Left alone: `docs/sharing/tools` scratch (`art/`, `kit/`, `node_modules/`, about 38 MB), rebuildable per its README.
+- Checked Weather and Markets at 390 and 1440px (clock ticks, rests and catches up; change location works) and `npm test`'s ten suites. On beta, not in production yet.
+- Test trap: eight headless Chromes on one dev server drop stylesheets and scripts, and the comparison then reports hundreds of false differences. Use one server per browser, four at most, and check the element counts agree.
+
 ## 2026-12-28 (night) — common.js: dead code out instead of a split (#p1vuc)
 
 - 1,525 -> 1,184 lines, deletions only: the pre-`topbar.js` top bar with its clock and weather, `createPageHeader`, and unused copies of the location helpers (the working ones are in `common-weather.js`). `App.renderTopbar` and `App.createPageHeader` are gone; nothing called them.
