@@ -1,5 +1,10 @@
 # Notes
 
+## 2027-01-02 — Cotton re-check came up early (#oppn4)
+
+- Not decided, no code changed: the re-check is for 2027-01-05 or later, and markets have been shut since Dec 31 (they reopen Monday, Jan 4). Board still 147 of 148; Yahoo's `CT=F` still has no price, though its daily history is filled in through Dec 31.
+- #78tnt stays open for the real check: run `node scripts/check-board-count.mjs`; if cotton is still missing, the likely fix is the dated-contract idea in the monthly check-in entry below.
+
 ## 2027-01-02 — The January update is live (#er17v)
 
 - Mike ran the production deploy at 1:19 pm (build `20270102181906`). Checked

@@ -7,7 +7,7 @@ write freely.
 updated: 2027-01-02
 health: ok
 next: re-check the missing cotton tile on or after 2027-01-05; happening-now.net lapses 2027-04-09 (nothing on thegnus.net trusts it since 2026-12-20; the redirect and old /v1 route go with it); on hold (Mike): flyer approvals (2026-12-28), Sports page, follow-your-teams and the other-categories build-out (2026-12-22)
-blocked:
+blocked: the cotton re-check waits for 2027-01-05 (markets reopen Jan 4; checked early on 2027-01-02, still missing)
 capabilities: public news/weather/stocks aggregation at thegnus.net, per-symbol price charts (1D/1W/1M/1Y) from Yahoo through the site proxy, Cloudflare Pages and Workers hosting, installable PWA, RSS proxy with last-good caching, curated 485-feed local and topic news catalog, privacy-first usage analytics with daily visitor hash (reference for site-analytics), admin dashboard for Cloudflare analytics, Today view at /widget?w=all, Android home-screen widget app distributed at /android (android-widget/), settings backup and transfer links for any browser, end-to-end encrypted settings sync
 
 2026-12-13 (#vhi6p page pictures that change on their own): holiday hats fitted per set, seasons, dawn/dusk/night, a US market pill on Markets (NYSE calendar computed, npm run test:page-extras), the admin Page pictures tile with an override for a day (/v1/extras), a Settings switch. Checked at 390px and 1100px.
