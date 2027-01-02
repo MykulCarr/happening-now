@@ -1,10 +1,10 @@
 # Rollback Runbook (Happening Now)
 
-Last updated: 2026-11-30 (was written for Cloudflare Pages; the site has been
+Last updated: 2027-01-02 (was written for Cloudflare Pages; the site has been
 Workers static assets since, so Pages steps are gone)
 
 ## Scope
-Use this when a production issue is visible on https://happening-now.net after deploy.
+Use this when a production issue is visible on https://thegnus.net after deploy.
 
 ## Severity Decision
 - P1: Site down, blank pages, critical data failures on core pages.
@@ -19,7 +19,13 @@ Two Workers, rolled back independently:
 - `happening-now-sync` (`cloudflare-sync-worker/wrangler.jsonc`): every `/v1/*` route.
 
 Cloudflare keeps every uploaded version, so a rollback is one command and no
-rebuild. Checked 2026-11-30: both Workers list earlier versions.
+rebuild. Drilled 2027-01-02 on the two beta Workers (`news-pages-beta`,
+`happening-now-sync-beta`): rolled back one version, then restored the same way.
+Both production Workers list earlier versions.
+
+`deployments list` prints oldest first, so the live version is the last one;
+`npx wrangler deployments status --name <worker>` shows only the live one.
+`wrangler rollback` asks questions; add `-y -m "why"` to skip them.
 
 ## Preconditions
 - Confirm issue is reproducible on production URL.
@@ -32,14 +38,14 @@ rebuild. Checked 2026-11-30: both Workers list earlier versions.
 3. `npx wrangler rollback <version-id> --name news-pages`
    (or Dashboard -> Workers & Pages -> news-pages -> Deployments -> Rollback).
 4. Verify:
-   - https://happening-now.net/
-   - https://happening-now.net/weather
-   - https://happening-now.net/markets
+   - https://thegnus.net/
+   - https://thegnus.net/weather
+   - https://thegnus.net/markets
 
 ## Procedure B: Roll back the API (`happening-now-sync`)
 1. From `cloudflare-sync-worker/`: `npx wrangler deployments list`
 2. `npx wrangler rollback <version-id>`
-3. Verify https://happening-now.net/v1/health returns HTTP 200 and `"ok": true`.
+3. Verify https://thegnus.net/v1/health returns HTTP 200 and `"ok": true`.
 
 A rollback does not touch KV, D1 or secrets. If the bad deploy changed a D1
 schema or KV shape, check the older code still reads it.

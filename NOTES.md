@@ -1,5 +1,12 @@
 # Notes
 
+## 2027-01-02 — Monthly check-in (#fx9uu)
+
+- Headers and CSP: live CSP is identical to `_headers`. Eleven public pages loaded in Chrome at 390px with no violations, including the weather and location services and the Windy map after its click; unlisted hosts, a script and an iframe were still refused. Not tested: the Google Analytics tag, because this PC's DNS does not resolve www.googletagmanager.com.
+- Rollback: drilled for real on the two beta Workers, one version back and then restored (confirmed). Production untouched; its earlier versions are listed. The runbook still told you to verify on happening-now.net; now thegnus.net.
+- APIs: 18 of 18 live addresses, the six weather and location services, Windy, an RSS feed, Yahoo spark and chart, Finnhub fallback, calendar and favicons all answer. Spot checks, not a load or quota test. `npm test` passes.
+- Board 147 of 148: cotton is missing. Yahoo's `CT=F` comes back with no price and the wrong exchange (NYM), while the contract itself (`CTH27.NYB`) is priced. Left alone: a dated contract would expire in March. Re-check is in TODO.md.
+
 ## 2027-01-02 — Monthly clean-up pass (#g3mmk)
 
 - `weather.js` 1,632 -> 1,346 lines: its own old copy of the location picker is gone. It only ran if `App.openLocationPicker` was missing, and `common-location.js` loads before it on the page.
