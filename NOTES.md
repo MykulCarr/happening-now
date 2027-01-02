@@ -1,5 +1,11 @@
 # Notes
 
+## 2027-01-02 — Widget app 1.14 is built and on beta (#r0ka2)
+
+- Signed 1.14 (versionCode 17, same key as 1.13) is in `assets/widget-app/`; About's What's new has a January 2027 line. Not in production: waits on Mike trying it on his phone. The privacy wording is not live yet either, and goes out in the same deploy.
+- Checked on the emulator (no phone was plugged in): installs over 1.13 and keeps its settings; the medium and full-page widgets draw weather, news and watchlist. Android's list of tap targets (`adb shell dumpsys activity intents`) shows `from=widget` on the home, weather and stock links and on no publisher link. `npm test`'s ten suites pass.
+- "Can't load widget" came up once, after two installs seconds apart while Android was still starting: the launcher was looking for the 1.13 file, already replaced. It cleared after a restart and a single install.
+
 ## 2027-01-02 — The Weather page's moon phase was days off (#riyi5)
 
 - `moonPhaseText` in `weather.js` mixed two Julian-day formulas, so the moon's age came out days wrong (Waning Crescent on Dec 28, when it was Waning Gibbous). It now works out the real moon-sun angle (Meeus, ch. 48); New, Full and the quarters show for about 12 hours either side of the exact moment.
