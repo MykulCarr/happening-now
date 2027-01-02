@@ -13,7 +13,7 @@ import { join } from "node:path";
 
 const TARGET = 1500;
 const CEILINGS = {
-  "assets/styles.css": 4278,
+  "assets/styles.css": 3983,
 };
 const DIRS = ["assets", "cloudflare-sync-worker/src", "scripts"];
 const root = join(new URL(".", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), "..");

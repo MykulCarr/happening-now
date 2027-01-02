@@ -1,5 +1,11 @@
 # Notes
 
+## 2027-01-02 — The old top bar's rules are out of styles.css (#n6wgb)
+
+- `styles.css` 4,278 -> 3,983 lines, ceiling lowered: 45 rules for the pre-`topbar.js` top bar (`.topbarInner`, `.brand*`, `.nav*`, `.btnMain` and friends, `.topClock*`, `.topWeather*`, `.weatherTemp`...) and a duplicate `pulse` animation a later one already overrode. Each name checked against every page and script. `.searchBar` stays: today's bar uses it.
+- `css-compare`, all 12 pages in 9 states: no differences. Four states had differed in a first run with pages only partly loaded; repeated twice each at full load, clean. `npm test`'s ten suites pass. On beta, not in production.
+- Left over, not touched: the old bar's weather code in `common-weather.js` (it looks for `#topWeather`, which no page has), and about 65 other class names in `styles.css` that a name search finds nowhere (old watchlist editor, market picker, stock lookup); some may be built at run time, so check each.
+
 ## 2027-01-02 — Monthly check-in (#fx9uu)
 
 - Headers and CSP: live CSP is identical to `_headers`. Eleven public pages loaded in Chrome at 390px with no violations, including the weather and location services and the Windy map after its click; unlisted hosts, a script and an iframe were still refused. Not tested: the Google Analytics tag, because this PC's DNS does not resolve www.googletagmanager.com.
