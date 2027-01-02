@@ -1,5 +1,10 @@
 # Notes
 
+## 2027-01-02 — The Weather page's moon phase was days off (#riyi5)
+
+- `moonPhaseText` in `weather.js` mixed two Julian-day formulas, so the moon's age came out days wrong (Waning Crescent on Dec 28, when it was Waning Gibbous). It now works out the real moon-sun angle (Meeus, ch. 48); New, Full and the quarters show for about 12 hours either side of the exact moment.
+- Checked against all 99 US Naval Observatory phases for 2026 and 2027: every one right, and right again 18 hours before and after. In Chrome at 390px and 1440px, with the clock set to Dec 28, 7 pm ET: Waning Gibbous. `npm test` passes.
+
 ## 2027-01-02 — The old top bar's rules are out of styles.css (#n6wgb)
 
 - `styles.css` 4,278 -> 3,983 lines, ceiling lowered: 45 rules for the pre-`topbar.js` top bar (`.topbarInner`, `.brand*`, `.nav*`, `.btnMain` and friends, `.topClock*`, `.topWeather*`, `.weatherTemp`...) and a duplicate `pulse` animation a later one already overrode. Each name checked against every page and script. `.searchBar` stays: today's bar uses it.

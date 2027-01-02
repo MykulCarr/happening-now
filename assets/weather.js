@@ -274,29 +274,26 @@
     catch(e){ return iso }
   }
 
-  // Simple moon phase calculator (returns text)
-  function moonPhaseText(d){
-    // d: Date
-    const year = d.getUTCFullYear();
-    const month = d.getUTCMonth() + 1; // 1-12
-    const day = d.getUTCDate();
-    let c = 0, e = 0, jd = 0, b = 0;
-    if (month < 3) { c = year - 1; e = Math.floor((c + 1) / 100); jd = Math.floor(365.25 * c) - 679006; }
-    else { c = year; e = Math.floor((c) / 100); jd = Math.floor(365.25 * (c)) - 679006; }
-    jd += Math.floor(30.6001 * (month + 1)) + day;
-    jd += 1720995;
-    b = 0;
-    const days = jd - 2451550.1;
-    const newMoons = days / 29.53058867;
-    const phase = newMoons - Math.floor(newMoons);
-    if (phase < 0.03) return 'New Moon';
-    if (phase < 0.25) return 'Waxing Crescent';
-    if (phase < 0.27) return 'First Quarter';
-    if (phase < 0.49) return 'Waxing Gibbous';
-    if (phase < 0.51) return 'Full Moon';
-    if (phase < 0.74) return 'Waning Gibbous';
-    if (phase < 0.76) return 'Last Quarter';
-    return 'Waning Crescent';
+  // Moon phase name for a moment in time. The angle is how far the moon is
+  // ahead of the sun (0 new, 90 first quarter, 180 full, 270 last quarter),
+  // from Meeus, "Astronomical Algorithms", ch. 48. The sine terms matter: the
+  // moon's uneven orbit shifts a phase by up to ~14 hours from the average.
+  function moonPhaseText(date){
+    const days = date.getTime() / 86400000 - 10957.5; // since Jan 1, 2000, noon UTC
+    const sin = deg => Math.sin(deg * Math.PI / 180);
+    const d = 297.8502 + 12.19074912 * days;    // average moon-sun angle
+    const sun = 357.5291 + 0.98560028 * days;   // sun's place in its orbit
+    const moon = 134.9634 + 13.06499295 * days; // moon's place in its orbit
+    const angle = d + 6.289 * sin(moon) - 2.1 * sin(sun) + 1.274 * sin(2 * d - moon)
+      + 0.658 * sin(2 * d) + 0.214 * sin(2 * moon) + 0.11 * sin(d);
+    const phase = ((angle % 360) + 360) % 360;
+    // The four exact phases are instants; each name shows for about 12 hours
+    // either side (the moon gains ~6 degrees on the sun in that time).
+    const quarter = Math.round(phase / 90);
+    if (Math.abs(phase - quarter * 90) < 6) {
+      return ['New Moon', 'First Quarter', 'Full Moon', 'Last Quarter'][quarter % 4];
+    }
+    return ['Waxing Crescent', 'Waxing Gibbous', 'Waning Gibbous', 'Waning Crescent'][Math.floor(phase / 90)];
   }
 
   function moonPhaseIcon(phase){
